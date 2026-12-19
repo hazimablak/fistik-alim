@@ -183,3 +183,16 @@ def test_EK_HKA08_suren_odemede_odenmis_teslimat_duzeltilmez(api):
     assert api.duzelt(t1, brutKg="100.0", gerekce="kantar ayarı bozuk").status == 201
     # Yeni ödeme borcu da içerir: 193.600,00 hakediş − 341.510,40 borç (K-17: kalan borç devreder)
     assert api.odeme_hazirla(uid).json["odenecek"] == "-147910.40"
+
+
+def test_EK_kisi_tokeni_rol_verir_ve_gunluge_ad_yazar(api):
+    """QS-3 denetim izi: giriş yapan kişinin adı işlem günlüğünde görünür."""
+    kisiler = {k["kullaniciId"]: k for k in api.istek("GET", "/kullanicilar").json}
+    assert kisiler["hasan"]["rol"] == "KANTARCI" and kisiler["fatma"]["rol"] == "YONETICI"
+    uid = api.kur()
+    api.saat("2026-09-15T10:00:00")
+    assert api.tart(uid, "100.0", 0, rol="KISI:hasan").status == 201
+    son = api.istek("GET", "/kayitlar", "YONETICI").json[0]
+    assert (son["olay"], son["rol"], son["kisi"]) == ("Tartım", "KANTARCI", "Hasan Öztürk")
+    assert api.fiyat("A", "410", rol="KISI:hasan").hata == "YETKI_YOK"   # rol listeden gelir
+    assert api.istek("GET", "/stok", "KISI:yok").status == 401

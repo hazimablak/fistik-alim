@@ -1,12 +1,14 @@
 """REST API bağdaştırıcısı: Spesifikasyon Paketi'ndeki arayüz sözleşmesi.
 
 Taban adres /api/v1. Her istek `Authorization: Bearer <token>` taşır:
+  KISI:<kullanici-id> (giriş yapan personel; günlüğe adı yazılır)
   KANTARCI · EKSPER · MUHASEBE · YONETICI · BANKA · URETICI:<uretici-id>
 Ondalık değerler metin olarak gider ve gelir ("1000.0", "388080.00").
 Hatalar: {"hata": KOD, "mesaj": ..., "ayrinti": {...}}.
 """
 from __future__ import annotations
 
+import contextvars
 import os
 import threading
 from pathlib import Path
@@ -17,11 +19,13 @@ from fastapi.responses import FileResponse, JSONResponse
 
 from fistik.alan import avans, fiyat, kalite, odeme, rapor, stok, tartim, uretici, yetki
 from fistik.alan.temel import Hata, Teslimat, iz, kg, metin, sayi, tl
+from fistik.baglastiricilar import kullanicilar
 from fistik.baglastiricilar.bellek import BellekDepo, SahteSaat, SistemSaati
 
 TZ = "+03:00"
 PARAM_ONDALIK = {"DARA": 1, "KAPASITE": 1, "A_ESIK": 2, "B_ESIK": 2, "NEM_ESIK": 1, "NEM_RED": 1,
                  "AVANS_BP": 2, "STOPAJ_BP": 2, "BORSA_BP": 2, "BAGKUR_BP": 2}
+KISI: contextvars.ContextVar[str | None] = contextvars.ContextVar("kisi", default=None)
 WEB = Path(__file__).resolve().parents[2] / "web" / "index.html"
 
 
@@ -138,6 +142,13 @@ def uygulama_olustur(test_modu: bool | None = None) -> FastAPI:
         if not h.startswith("Bearer "):
             raise Hata(401, "KIMLIK_YOK", "Authorization: Bearer <token> başlığı gerekli")
         tok = h[7:].strip()
+        KISI.set(None)
+        if tok.startswith("KISI:"):
+            k = kullanicilar.bul(tok[5:])
+            if not k:
+                raise Hata(401, "KIMLIK_YOK", "Bilinmeyen kullanıcı")
+            KISI.set(k[0])
+            return k[1], None
         if tok.startswith("URETICI:"):
             return "URETICI", tok[8:]
         if tok in yetki.ROLLER or tok == "BANKA":
@@ -153,9 +164,21 @@ def uygulama_olustur(test_modu: bool | None = None) -> FastAPI:
             raise Hata(400, "GECERSIZ_ISTEK", "Gövde bir JSON nesnesi olmalı")
         return b
 
+    def damgala(d, once: int) -> None:
+        """Bu istekte eklenen günlük kayıtlarına giriş yapan kişinin adını yazar."""
+        kisi = KISI.get()
+        if kisi:
+            for k in d.kayit[: len(d.kayit) - once]:
+                k["kisi"] = kisi
+
     def islem(f):
         with kilit:
-            return f(durum["d"], durum["saat"].simdi())
+            d = durum["d"]
+            once = len(d.kayit)
+            try:
+                return f(d, durum["saat"].simdi())
+            finally:
+                damgala(d, once)
 
     A = "/api/v1"
 
@@ -402,6 +425,11 @@ def uygulama_olustur(test_modu: bool | None = None) -> FastAPI:
             return {"surum": 1, "sezon": {"yil": d.sezon_yil, "kapali": d.sezon_kapali},
                     **{k: _arayuz_bicimi(getattr(d, k)) for k in alanlar},
                     "sayac": dict(d.sayac), "saat": durum["saat"].simdi(), "testModu": test_modu}
+
+    @app.get(A + "/kullanicilar")
+    async def kullanici_listesi():
+        """Giriş ekranı için gösterim kullanıcıları (şifresiz; ders projesi)."""
+        return kullanicilar.liste()
 
     @app.get(A + "/saat")
     async def saat_oku():
