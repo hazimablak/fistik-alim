@@ -46,6 +46,8 @@ Spesifikasyonun geri kalanı bu 20 karara dayanır. Hepsi "Önerildi" durumundad
 | BORSA\_ORANI | %0,2 | K-14 |
 | BAGKUR\_ORANI | %1 (yalnızca MÜSTAHSİL) | K-14 |
 
+**Geçerli aralıklar.** Çıtlak eşikleri ve nem red sınırı en fazla %100, avans oranı en fazla %100, stopaj + borsa + Bağ-Kur oranlarının toplamı en fazla %50, kantar kapasitesi sıfırdan büyük olmalıdır; aksi 422 GECERSIZ\_PARAMETRE döner. Bu sınırlar `lean/` içindeki teoremlerin varsayımlarıdır: onlar olmadan hakediş eksiye düşebilir ya da avans hak edileni aşabilir (HKA-09).
+
 ## Ortak dil
 
 Belgedeki, testlerdeki ve koddaki her terim tam olarak bu anlamdadır. Bir terim burada yoksa kullanılmaz.
@@ -404,7 +406,7 @@ Yedi işlevsel olmayan gereksinim dört soruyla ölçülebilir hale getirildi (H
 
 ## Arayüz sözleşmesi
 
-Sunucu 32 uç noktalı bir REST API sunar; web ekranları ve kara kutu testleri yalnızca bu sözleşme üzerinden konuşur. Hoca kendi sözleşmesini verirse uç noktalar ona göre yeniden adlandırılır; davranış ve hata kodları aynı kalır.
+Sunucu 36 uç noktalı bir REST API sunar; web ekranları ve kara kutu testleri yalnızca bu sözleşme üzerinden konuşur. Hoca kendi sözleşmesini verirse uç noktalar ona göre yeniden adlandırılır; davranış ve hata kodları aynı kalır.
 
 **Genel kurallar.** Taban adres `/api/v1`. Her istek `Authorization: Bearer <token>` taşır; token kullanıcıyı ve rolünü belirler. Ondalık sayılar JSON'da metin olarak gider ("1000.0", "388080.00") ki kayan nokta hatası olmasın. Zamanlar ISO 8601, Türkiye saati (+03:00). Tartım anını istemci değil sunucu belirler. Listeler aksi yazılmadıkça en yeniden eskiye sıralanır; bu sıra sözleşmenin parçasıdır (Hyrum yasası, Hafta 9). İstemciler hata mesajının metnine değil, hata koduna bakar; metin değişebilir.
 
@@ -447,7 +449,7 @@ Sunucu 32 uç noktalı bir REST API sunar; web ekranları ve kara kutu testleri 
 | GET /arayuz/ozet | tüm personel | 200 {bütün kayıtlar}; yalnızca web arayüzü için | — |
 | GET /saat | herkes | 200 {an, testModu} | — |
 
-Test modunda (FISTIK\_TEST\_MODU=1) iki uç daha açılır: POST /\_test/saat saati ayarlar, POST /\_test/sifirla bütün kayıtları siler. Üretim modunda ikisi de yoktur (404). Tokenlar ders projesi için sadedir: giriş yapan personel Bearer KISI:\<kullanici-id> gönderir (rol kullanıcı listesinden bulunur ve işlem günlüğüne kişinin adı yazılır); ayrıca Bearer KANTARCI, EKSPER, MUHASEBE, YONETICI, BANKA ya da URETICI:\<id>. GET /kullanicilar giriş ekranı için gösterim kullanıcılarını verir. Rol yetkisi olmayan her uç 403 YETKI\_YOK verir.
+Test modunda (FISTIK\_TEST\_MODU=1) iki uç daha açılır: POST /\_test/saat saati ayarlar, POST /\_test/sifirla bütün kayıtları siler. Üretim modunda ikisi de yoktur (404). Kimlik doğrulama: personel POST /oturum {kullaniciAdi, parola} ile, üretici POST /oturum/uretici {tckn, telefonSon4} ile girer ve imzalı bir oturum tokenı alır (Bearer S.\<veri>.\<imza>, 12 saat). Parolalar tuzlanmış PBKDF2-SHA256 özetiyle saklanır; art arda 5 hatalı denemede 423 HESAP\_KILITLI, yanlış bilgide 401 HATALI\_GIRIS, değiştirilmiş ya da süresi dolmuş tokenda 401 OTURUM\_GECERSIZ döner. GET /vitrin herkese açıktır (fiyatlar, oranlar, sezon özeti; kişisel veri yok). Yalnızca test modunda basit tokenlar da geçerlidir: KANTARCI, EKSPER, MUHASEBE, YONETICI, BANKA, URETICI:\<id>, KISI:\<kullanici-id>. Rol yetkisi olmayan her uç 403 YETKI\_YOK verir.
 
 ### Örnek: sınıflandırma (AC-10)
 
@@ -611,7 +613,7 @@ Yedi karar kaydı, koddan hiçbir zaman çıkarılamayacak iki şeyi saklar: red
 
 ## Kara kutu doğrulama paketi
 
-Paket 220 testten oluşur; hepsi yazıldı ve geçiyor (hem süreç içinde hem ayrı çalışan bir sunucuya karşı), 17 kendi hatalı sürümümüzün 17’si yakalanıyor. Buna ek olarak bir model denetleyicisi (Hafta 6), bir üretici ve iki teslimatlık küçük bir dünyada 12 adıma kadar bütün işlem sıralarını dener ve her adımdan sonra değişmezleri kontrol eder; rastgele testlerin kaçırdığı HKA-07 ve HKA-08 bu yolla bulundu. Paket sisteme yalnızca Arayüz sözleşmesi üzerinden dokunur; kodun içine hiç bakmaz. Beklenen değerlerin tek kaynağı bu belgedir (test kâhini, Hafta 10). Test kodunu bir agent yazabilir; beklenen değerleri asla agent belirlemez ve bir test başarısız olunca önce "spesifikasyon mu, test mi, ürün mü yanlış?" sorulur.
+Paket 238 testten oluşur; hepsi yazıldı ve geçiyor (hem süreç içinde hem ayrı çalışan bir sunucuya karşı), 18 kendi hatalı sürümümüzün 18’i yakalanıyor. Ayrıca \`lean/\` klasöründe Lean 4 ile 11 teorem kanıtlandı (para hesapları, avans ve D-1, durum makinesi); CI her değişiklikte kanıtları yeniden denetler. Buna ek olarak bir model denetleyicisi (Hafta 6), bir üretici ve iki teslimatlık küçük bir dünyada 12 adıma kadar bütün işlem sıralarını dener ve her adımdan sonra değişmezleri kontrol eder; rastgele testlerin kaçırdığı HKA-07 ve HKA-08 bu yolla bulundu. Paket sisteme yalnızca Arayüz sözleşmesi üzerinden dokunur; kodun içine hiç bakmaz. Beklenen değerlerin tek kaynağı bu belgedir (test kâhini, Hafta 10). Test kodunu bir agent yazabilir; beklenen değerleri asla agent belirlemez ve bir test başarısız olunca önce "spesifikasyon mu, test mi, ürün mü yanlış?" sorulur.
 
 ### Testlerin dağılımı
 
