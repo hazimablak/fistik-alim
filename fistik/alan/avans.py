@@ -13,20 +13,25 @@ def verilen(d: Depo, uretici_id: str) -> list[Avans]:
 
 
 def limit(d: Depo, uretici_id: str, an: str) -> int:
-    """Sınıflandırılmış hakediş × AVANS_ORANI − aktif ödemeye bağlı olmayan avanslar.
-    Aktif ödemedeki teslimatlar sayılmaz: o ödeme kendi avansını zaten mahsup eder."""
+    """Sınıflandırılmış hakediş × AVANS_ORANI − mahsup edilmemiş avanslar − açık borç.
+    Hazırlanmış ya da onaylanmış bir ödemesi olan üreticiye avans verilmez (0)."""
+    if acik_odeme(d, uretici_id):
+        # Ödeme sürerken verilen avans o ödemeden düşülmez; ardından bir teslimata
+        # itiraz edilirse firma hak edilenden fazla öder (model denetimiyle bulundu; HKA-07).
+        return 0
     p = fiyat.parametreler(d, an)
-    aktif = next((o for o in d.odemeler if o.uretici_id == uretici_id
-                  and o.durum in (OdemeDurumu.HAZIRLANDI, OdemeDurumu.ONAYLANDI)), None)
-    bagli = set(aktif.avans_idleri) if aktif else set()
     sinifli = sum(t.sonuc.hakedis for t in d.teslimatlar
                   if t.uretici_id == uretici_id and t.durum == TeslimatDurumu.SINIFLANDIRILDI)
-    acik_avans = sum(a.tutar for a in verilen(d, uretici_id) if a.id not in bagli)
+    acik_avans = sum(a.tutar for a in verilen(d, uretici_id))
     # Açık borç (eksi düzeltmeler) limitten düşülür; aksi halde borçlu üreticiye
-    # avans verilip D-1 bozulurdu (özellik testi P-1 ile bulundu; HKA-01).
-    acik_duzeltme = sum(x.tutar for x in d.duzeltmeler if x.uretici_id == uretici_id and not x.kapandi
-                        and (aktif is None or x.odeme_id != aktif.id))
+    # avans verilip D-1 bozulurdu (HKA-01).
+    acik_duzeltme = sum(x.tutar for x in d.duzeltmeler if x.uretici_id == uretici_id and not x.kapandi)
     return max(0, sinifli * p["AVANS_BP"] // 10000 - acik_avans + min(0, acik_duzeltme))
+
+
+def acik_odeme(d: Depo, uretici_id: str) -> bool:
+    return any(o.uretici_id == uretici_id and o.durum in (OdemeDurumu.HAZIRLANDI, OdemeDurumu.ONAYLANDI)
+               for o in d.odemeler)
 
 
 def ver(d: Depo, rol: str, an: str, uretici_id, tutar) -> Avans:
@@ -35,6 +40,9 @@ def ver(d: Depo, rol: str, an: str, uretici_id, tutar) -> Avans:
     k = sayi(tutar, 2)
     if k is None or k <= 0:
         raise Hata(422, "GECERSIZ_TUTAR", "Tutar sıfırdan büyük ve en fazla 2 ondalıklı olmalı")
+    if acik_odeme(d, u.id):
+        raise Hata(409, "ACIK_ODEME_VAR", "Bu üreticinin süren bir ödemesi var; "
+                   "avans ödeme tamamlanınca ya da iptal edilince verilebilir")
     izin = limit(d, u.id, an)
     if k > izin:
         raise Hata(422, "AVANS_LIMIT_ASIMI", "Avans limiti aşıldı", {"izinVerilen": tl(izin)})

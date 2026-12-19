@@ -1,4 +1,4 @@
-# Gece hattı: pahalı testler (uzun özellik testleri ve mutasyon testi).
+# Gece hattı: pahalı testler (uzun özellik testleri, derin model denetimi, mutasyon testi).
 name: gece
 
 on:
@@ -20,5 +20,9 @@ jobs:
         env:
           FISTIK_OZELLIK_ORNEK: "1000"
         run: pytest tests/test_ozellik.py
+      - name: Model denetimi (12 adıma kadar bütün sıralar)
+        env:
+          FISTIK_MODEL_DERINLIK: "12"
+        run: pytest tests/test_model_denetimi.py
       - name: Mutasyon testi (15 kendi hatalı sürümümüz; hedef 15/15)
         run: python mutantlar/calistir.py

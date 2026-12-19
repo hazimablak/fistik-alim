@@ -3,7 +3,7 @@ düzeltmelerinin geçmişinin nasıl tutulduğu (K-04, K-05, K-12, K-17, K-20)."
 from __future__ import annotations
 
 from fistik.alan import fiyat, kalite, stok, uretici, yetki
-from fistik.alan.temel import Duzeltme, Hata, Teslimat, TeslimatDurumu, bul, iz, kg, sayi, sezon_acik, tam_sayi, tl
+from fistik.alan.temel import Duzeltme, Hata, OdemeDurumu, Teslimat, TeslimatDurumu, bul, iz, kg, sayi, sezon_acik, tam_sayi, tl
 from fistik.portlar import Depo
 
 
@@ -54,6 +54,11 @@ def duzelt(d: Depo, rol: str, an: str, teslimat_id: str, brut_kg, cuval_sayisi, 
     eski, yeni = f"Brüt {kg(t.brut)} kg, {t.cuval} çuval", f"Brüt {kg(a['brut'])} kg, {a['cuval']} çuval"
 
     if t.durum == TeslimatDurumu.ODENDI:  # K-17, ADR-005: kayıt değişmez
+        if any(o.uretici_id == t.uretici_id and o.durum in (OdemeDurumu.HAZIRLANDI, OdemeDurumu.ONAYLANDI)
+               for o in d.odemeler):
+            # Fark süren ödemeye yansımaz; o ödeme önce iptal edilmeli ya da tamamlanmalı (HKA-08).
+            raise Hata(409, "ACIK_ODEME_VAR", "Üreticinin süren bir ödemesi var; ödenmiş teslimat, "
+                       "o ödeme iptal edilince ya da tamamlanınca düzeltilebilir")
         sonuc = kalite.degerle(d, t, a["net"], t.olcum.citlak, t.olcum.nem, sabit_fiyat=t.sonuc.birim_fiyat)
         yeni_hak = sonuc.hakedis if sonuc else 0
         k = Duzeltme(d.yeni_id("D"), t.uretici_id, t.id, yeni_hak - t.sonuc.hakedis, f"{gerekce} ({eski} → {yeni})", an)

@@ -152,3 +152,34 @@ def test_EK_uretici_toplu_kayitlari_okuyamaz(api):
         r = api.istek("GET", yol, f"URETICI:{ali}")
         assert (r.status, r.hata) == (403, "YETKI_YOK"), yol
     assert api.istek("GET", "/arayuz/ozet", "KANTARCI").status == 200
+
+
+def test_EK_HKA07_suren_odemede_avans_verilmez(api):
+    """Model denetimiyle bulundu: ödeme sürerken verilen avans o ödemeden düşülmüyordu."""
+    uid, _ = api.ac10()
+    api.odeme_hazirla(uid)
+    api.saat("2026-09-15T12:00:00")
+    t2 = api.tart(uid, "500.0", 0).json["teslimatId"]
+    api.siniflandir(t2, "88", "7")
+    r = api.avans(uid, "1000.00")
+    assert (r.status, r.hata) == (409, "ACIK_ODEME_VAR")
+    lim = api.istek("GET", "/avanslar/limit", "YONETICI", params={"ureticiId": uid}).json
+    assert lim["izinVerilen"] == "0.00"
+
+
+def test_EK_HKA08_suren_odemede_odenmis_teslimat_duzeltilmez(api):
+    """Model denetimiyle bulundu: düzeltmeden doğan borç süren ödemeye yansımıyordu."""
+    uid, t1 = api.ac10()
+    o1 = api.odeme_hazirla(uid).json["odemeId"]
+    api.odeme_onay(o1)
+    api.banka(o1, True)
+    api.saat("2026-09-15T12:00:00")
+    t2 = api.tart(uid, "500.0", 0).json["teslimatId"]
+    api.siniflandir(t2, "88", "7")
+    o2 = api.odeme_hazirla(uid).json["odemeId"]
+    r = api.duzelt(t1, brutKg="100.0", gerekce="kantar ayarı bozuk")
+    assert (r.status, r.hata) == (409, "ACIK_ODEME_VAR")
+    api.odeme_iptal(o2)
+    assert api.duzelt(t1, brutKg="100.0", gerekce="kantar ayarı bozuk").status == 201
+    # Yeni ödeme borcu da içerir: 193.600,00 hakediş − 341.510,40 borç (K-17: kalan borç devreder)
+    assert api.odeme_hazirla(uid).json["odenecek"] == "-147910.40"

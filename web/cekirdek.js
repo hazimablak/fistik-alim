@@ -143,13 +143,13 @@
       + acikDuzeltme(s, uid).reduce((a, x) => a + x.tutar, 0);
   }
   function avansLimiti(s, uid, an) {
+    // Süren ödemesi olan üreticiye avans verilmez (HKA-07, model denetimi)
+    if (aktifOdeme(s, uid)) return 0;
     const p = paramlar(s, an);
-    const ak = aktifOdeme(s, uid);
-    const bagli = ak ? ak.avansIdleri : [];
     const sinifli = s.teslimatlar.filter(t => t.ureticiId === uid && t.durum === 'SINIFLANDIRILDI').reduce((a, t) => a + t.sonuc.hakedis, 0);
-    const avans = verilenAvans(s, uid).filter(a => !bagli.includes(a.id)).reduce((a, x) => a + x.tutar, 0);
+    const avans = verilenAvans(s, uid).reduce((a, x) => a + x.tutar, 0);
     // Açık borç (eksi düzeltmeler) limitten düşülür (HKA-01)
-    const dz = s.duzeltmeler.filter(d => d.ureticiId === uid && !d.kapandi && (!ak || d.odemeId !== ak.id)).reduce((a, x) => a + x.tutar, 0);
+    const dz = s.duzeltmeler.filter(d => d.ureticiId === uid && !d.kapandi).reduce((a, x) => a + x.tutar, 0);
     return Math.max(0, Math.floor(sinifli * p.AVANS_BP / 10000) - avans + Math.min(0, dz));
   }
 
@@ -285,6 +285,8 @@
     const eski = 'Brüt ' + kg(t.brut) + ' kg, ' + t.cuval + ' çuval';
     const yeni = 'Brüt ' + kg(a.brut) + ' kg, ' + a.cuval + ' çuval';
     if (t.durum === 'ODENDI') {
+      // Fark süren ödemeye yansımaz; önce o ödeme iptal edilmeli ya da tamamlanmalı (HKA-08)
+      if (aktifOdeme(s, t.ureticiId)) hata(409, 'ACIK_ODEME_VAR', 'Üreticinin süren bir ödemesi var; ödenmiş teslimat, o ödeme iptal edilince ya da tamamlanınca düzeltilebilir');
       const tmp = { ...t, ...a };
       const d = degerle(s, tmp, t.olcum.citlak, t.olcum.nem);
       const yeniHak = d.red ? 0 : d.sonuc.hakedis;
@@ -323,6 +325,7 @@
     const u = uretici(s, g.ureticiId);
     const tutar = sayi(g.tutar, 2);
     if (tutar === null || tutar <= 0) hata(422, 'GECERSIZ_TUTAR', 'Tutar sıfırdan büyük ve en fazla 2 ondalıklı olmalı');
+    if (aktifOdeme(s, u.id)) hata(409, 'ACIK_ODEME_VAR', 'Bu üreticinin süren bir ödemesi var; avans ödeme tamamlanınca ya da iptal edilince verilebilir');
     const limit = avansLimiti(s, u.id, an);
     if (tutar > limit) hata(422, 'AVANS_LIMIT_ASIMI', 'Avans limiti aşıldı', { izinVerilen: limit });
     const a = { id: yeniId(s, 'A'), ureticiId: u.id, tutar, an, durum: 'VERILDI', odemeId: null };

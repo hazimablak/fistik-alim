@@ -175,5 +175,17 @@ t('HKA-01 borçlu üreticiye avans yok', () => {
   const y = C.tartim(s, 'KANTARCI', AN, { ureticiId: ali.id, brutKg: '100,0', cuvalSayisi: 0 }); C.siniflandir(s, 'EKSPER', AN, y.id, { citlakOrani: '88', nemOrani: '7' });
   const e = hataBekle(() => C.avansVer(s, 'YONETICI', AN, { ureticiId: ali.id, tutar: '19360,00' }), 422, 'AVANS_LIMIT_ASIMI'); esit(e.ayrinti.izinVerilen, 0);
 });
+t('HKA-07 süren ödemede avans yok', () => {
+  const { s, ali } = ac10(); C.odemeHazirla(s, 'MUHASEBE', AN, { ureticiId: ali.id });
+  const y = C.tartim(s, 'KANTARCI', AN, { ureticiId: ali.id, brutKg: '500,0', cuvalSayisi: 0 }); C.siniflandir(s, 'EKSPER', AN, y.id, { citlakOrani: '88', nemOrani: '7' });
+  hataBekle(() => C.avansVer(s, 'YONETICI', AN, { ureticiId: ali.id, tutar: '1000,00' }), 409, 'ACIK_ODEME_VAR'); esit(C.avansLimiti(s, ali.id, AN), 0);
+});
+t('HKA-08 süren ödemede ödenmiş teslimat düzeltilmez', () => {
+  const { s, ali, x } = ac10(); const o = C.odemeHazirla(s, 'MUHASEBE', AN, { ureticiId: ali.id }); C.odemeOnay(s, 'YONETICI', AN, o.id); C.bankaSonucu(s, AN, o.id, true);
+  const y = C.tartim(s, 'KANTARCI', AN, { ureticiId: ali.id, brutKg: '500,0', cuvalSayisi: 0 }); C.siniflandir(s, 'EKSPER', AN, y.id, { citlakOrani: '88', nemOrani: '7' });
+  const o2 = C.odemeHazirla(s, 'MUHASEBE', AN, { ureticiId: ali.id });
+  hataBekle(() => C.duzelt(s, 'YONETICI', AN, x.id, { brutKg: '100,0', gerekce: 'kantar' }), 409, 'ACIK_ODEME_VAR');
+  C.odemeIptal(s, 'YONETICI', AN, o2.id); esit(!!C.duzelt(s, 'YONETICI', AN, x.id, { brutKg: '100,0', gerekce: 'kantar' }).duzeltmeKaydi, true);
+});
 console.log(`\n${ok} geçti, ${fail} başarısız`);
 process.exit(fail ? 1 : 0);
