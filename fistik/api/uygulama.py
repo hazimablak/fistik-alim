@@ -1,8 +1,11 @@
 """REST API bağdaştırıcısı: Spesifikasyon Paketi'ndeki arayüz sözleşmesi.
 
 Taban adres /api/v1. Her istek `Authorization: Bearer <token>` taşır:
-  KISI:<kullanici-id> (giriş yapan personel; günlüğe adı yazılır)
-  KANTARCI · EKSPER · MUHASEBE · YONETICI · BANKA · URETICI:<uretici-id>
+  S.<veri>.<imza>   POST /oturum (kullanıcı adı + parola) ya da POST /oturum/uretici
+                    ile alınan imzalı oturum tokenı; günlüğe kişinin adı yazılır.
+  BANKA:<anahtar>   banka bağdaştırıcısı (FISTIK_BANKA_ANAHTARI)
+Yalnızca test modunda (FISTIK_TEST_MODU=1) ayrıca: KISI:<kullanici-id>,
+KANTARCI · EKSPER · MUHASEBE · YONETICI · BANKA · URETICI:<uretici-id>.
 Ondalık değerler metin olarak gider ve gelir ("1000.0", "388080.00").
 Hatalar: {"hata": KOD, "mesaj": ..., "ayrinti": {...}}.
 """
@@ -132,6 +135,8 @@ def uygulama_olustur(test_modu: bool | None = None) -> FastAPI:
                   description="BMH-405 dönem projesi · Siirt fıstığı alım ve üretici ödeme sistemi")
     durum: dict[str, Any] = {"d": BellekDepo(), "saat": SahteSaat() if test_modu else SistemSaati()}
     kilit = threading.Lock()  # D-6: aynı anda gelen istekler sırayla işlenir
+    durum["kimlik"] = kullanicilar.Kimlik()
+    banka_anahtari = os.environ.get("FISTIK_BANKA_ANAHTARI")
 
     @app.exception_handler(Hata)
     async def _hata(_: Request, e: Hata):
@@ -143,6 +148,16 @@ def uygulama_olustur(test_modu: bool | None = None) -> FastAPI:
             raise Hata(401, "KIMLIK_YOK", "Authorization: Bearer <token> başlığı gerekli")
         tok = h[7:].strip()
         KISI.set(None)
+        if tok.startswith("S."):
+            o = durum["kimlik"].dogrula(tok)
+            if not o:
+                raise Hata(401, "OTURUM_GECERSIZ", "Oturum süresi doldu ya da token geçersiz; yeniden giriş yapın")
+            KISI.set(o["kisi"])
+            return o["rol"], o["uretici"]
+        if banka_anahtari and tok == "BANKA:" + banka_anahtari:
+            return "BANKA", None
+        if not test_modu:
+            raise Hata(401, "KIMLIK_YOK", "Geçersiz token")
         if tok.startswith("KISI:"):
             k = kullanicilar.bul(tok[5:])
             if not k:
@@ -426,6 +441,42 @@ def uygulama_olustur(test_modu: bool | None = None) -> FastAPI:
                     **{k: _arayuz_bicimi(getattr(d, k)) for k in alanlar},
                     "sayac": dict(d.sayac), "saat": durum["saat"].simdi(), "testModu": test_modu}
 
+    @app.post(A + "/oturum")
+    async def oturum_ac(req: Request):
+        b = await govde(req)
+        r = durum["kimlik"].giris(b.get("kullaniciAdi"), b.get("parola"))
+        if r == "KILITLI":
+            raise Hata(423, "HESAP_KILITLI", "Art arda 5 hatalı deneme: hesap 5 dakika kilitlendi")
+        if r == "HATALI":
+            raise Hata(401, "HATALI_GIRIS", "Kullanıcı adı ya da parola yanlış")
+        token, k = r
+        with kilit:
+            iz(durum["d"], durum["saat"].simdi(), k["rol"], "Giriş", k["ad"])
+            durum["d"].kayit[0]["kisi"] = k["ad"]
+        return {"token": token, "kullanici": k}
+
+    @app.post(A + "/oturum/uretici")
+    async def oturum_uretici(req: Request):
+        """Üretici girişi: TCKN ve kayıtlı telefonun son 4 hanesi (gösterim)."""
+        b = await govde(req)
+        tckn, son4 = str(b.get("tckn") or "").strip(), str(b.get("telefonSon4") or "").strip()
+        anahtar = "u:" + tckn
+        if durum["kimlik"].deneme_kontrol(anahtar):
+            raise Hata(423, "HESAP_KILITLI", "Art arda 5 hatalı deneme: 5 dakika bekleyin")
+        u = next((x for x in durum["d"].ureticiler if x.tckn == tckn), None)
+        tel = "".join(c for c in (u.telefon if u else "") if c.isdigit())
+        dogru = bool(u) and len(son4) == 4 and tel.endswith(son4)
+        durum["kimlik"].hata_say(anahtar, dogru)
+        if not dogru:
+            raise Hata(401, "HATALI_GIRIS", "TCKN ya da telefonun son 4 hanesi yanlış")
+        return {"token": durum["kimlik"].uretici_tokeni(u.id),
+                "kullanici": {"ureticiId": u.id, "ad": f"{u.ad} {u.soyad}", "rol": "URETICI"}}
+
+    @app.get(A + "/oturum")
+    async def oturum_bilgi(req: Request):
+        rol, uid = oturum(req)
+        return {"rol": rol, "ad": KISI.get(), "ureticiId": uid}
+
     @app.get(A + "/kullanicilar")
     async def kullanici_listesi():
         """Giriş ekranı için gösterim kullanıcıları (şifresiz; ders projesi)."""
@@ -447,6 +498,7 @@ def uygulama_olustur(test_modu: bool | None = None) -> FastAPI:
             with kilit:
                 durum["d"] = BellekDepo()
                 durum["saat"] = SahteSaat()
+                durum["kimlik"].sayaclari_sifirla()  # açık oturumlar geçerli kalır
             return {"tamam": True}
 
     @app.get("/", include_in_schema=False)
