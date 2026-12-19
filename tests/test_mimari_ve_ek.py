@@ -144,14 +144,27 @@ def test_EK_HKA01_borclu_ureticiye_avans_verilmez(api):
 
 
 def test_EK_uretici_toplu_kayitlari_okuyamaz(api):
-    """K-19: üretici yalnızca kendi dökümünü görür; bütün kayıtları veren okuma uçları kapalıdır."""
+    """K-19: üretici yalnızca kendi kayıtlarını görür; toplu okuma uçları kapalı, arayüz
+    özeti yalnızca kendi kayıtlarını verir (HKA-06)."""
     ali = api.kur()
+    veli = api.kur(tckn="23456789012", ad="Veli")
     api.saat("2026-09-15T10:00:00")
     api.tart(ali, "100.0", 0)
-    for yol in ("/arayuz/ozet", "/kayitlar", "/teslimatlar", "/odemeler"):
+    api.tart(veli, "200.0", 0)
+    for yol in ("/kayitlar", "/teslimatlar", "/odemeler"):
         r = api.istek("GET", yol, f"URETICI:{ali}")
         assert (r.status, r.hata) == (403, "YETKI_YOK"), yol
-    assert api.istek("GET", "/arayuz/ozet", "KANTARCI").status == 200
+    oz = api.istek("GET", "/arayuz/ozet", f"URETICI:{ali}").json
+    assert [u["id"] for u in oz["ureticiler"]] == [ali]
+    assert {t["ureticiId"] for t in oz["teslimatlar"]} == {ali} and oz["kayit"] == []
+    assert len(api.istek("GET", "/arayuz/ozet", "KANTARCI").json["teslimatlar"]) == 2
+
+
+def test_EK_vitrin_herkese_acik_ve_kisisel_veri_icermez(api):
+    api.kur()
+    v = api.istek("GET", "/vitrin").json
+    assert set(v) >= {"fiyatlar", "parametreler", "istatistik", "sezon"}
+    assert v["istatistik"]["uretici"] == 1 and "12345678901" not in str(v)
 
 
 def test_EK_HKA07_suren_odemede_avans_verilmez(api):

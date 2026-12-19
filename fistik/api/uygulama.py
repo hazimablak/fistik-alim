@@ -21,7 +21,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse
 
 from fistik.alan import avans, fiyat, kalite, odeme, rapor, stok, tartim, uretici, yetki
-from fistik.alan.temel import Hata, Teslimat, iz, kg, metin, sayi, tl
+from fistik.alan.temel import STOKTA, Hata, Teslimat, iz, kg, metin, sayi, tl
 from fistik.baglastiricilar import kullanicilar
 from fistik.baglastiricilar.bellek import BellekDepo, SahteSaat, SistemSaati
 
@@ -428,18 +428,37 @@ def uygulama_olustur(test_modu: bool | None = None) -> FastAPI:
 
     @app.get(A + "/arayuz/ozet", include_in_schema=False)
     async def arayuz_ozet(req: Request):
-        """Web arayüzü için okuma ucu (arayüz bağdaştırıcısı): bütün kayıtlar tek seferde.
-        Hesapları arayüz aynı kurallarla kendisi gösterir; yazma işlemleri yalnızca
-        sözleşmedeki uç noktalardan yapılır."""
-        rol, _ = oturum(req)
-        yetki.kontrol(rol, "personel_okuma")  # üretici başkalarının kayıtlarını göremez
+        """Web arayüzü için okuma ucu (arayüz bağdaştırıcısı): kayıtlar tek seferde.
+        Personel bütün kayıtları, üretici yalnızca kendi kayıtlarını alır (K-19).
+        Yazma işlemleri yalnızca sözleşmedeki uç noktalardan yapılır."""
+        rol, uid = oturum(req)
+        if rol != "URETICI":
+            yetki.kontrol(rol, "personel_okuma")
         d = durum["d"]
         with kilit:
             alanlar = ("ureticiler", "teslimatlar", "fiyatlar", "avanslar", "odemeler", "duzeltmeler",
                        "cikislar", "parametreler", "kayit")
-            return {"surum": 1, "sezon": {"yil": d.sezon_yil, "kapali": d.sezon_kapali},
-                    **{k: _arayuz_bicimi(getattr(d, k)) for k in alanlar},
-                    "sayac": dict(d.sayac), "saat": durum["saat"].simdi(), "testModu": test_modu}
+            v = {k: _arayuz_bicimi(getattr(d, k)) for k in alanlar}
+            if rol == "URETICI":
+                v["ureticiler"] = [x for x in v["ureticiler"] if x["id"] == uid]
+                for k in ("teslimatlar", "avanslar", "odemeler", "duzeltmeler"):
+                    v[k] = [x for x in v[k] if x["ureticiId"] == uid]
+                v["cikislar"], v["kayit"] = [], []
+            return {"surum": 1, "sezon": {"yil": d.sezon_yil, "kapali": d.sezon_kapali}, **v,
+                    "sayac": dict(d.sayac) if rol != "URETICI" else {}, "saat": durum["saat"].simdi(),
+                    "testModu": test_modu}
+
+    @app.get(A + "/vitrin")
+    async def vitrin():
+        """Herkese açık tanıtım sayfası: geçerli fiyatlar, oranlar ve sezon özeti (kişisel veri yok)."""
+        d = durum["d"]
+        with kilit:
+            st = [t for t in d.teslimatlar if t.durum.value != "IPTAL"]
+            kgs = sum(t.sonuc.degerlenen for t in st if t.sonuc and t.durum in STOKTA)
+            return {"sezon": {"yil": d.sezon_yil, "kapali": d.sezon_kapali},
+                    "fiyatlar": _arayuz_bicimi(d.fiyatlar), "parametreler": _arayuz_bicimi(d.parametreler),
+                    "istatistik": {"teslimat": len(st), "kg": kgs, "uretici": len(d.ureticiler)},
+                    "saat": durum["saat"].simdi(), "testModu": test_modu}
 
     @app.post(A + "/oturum")
     async def oturum_ac(req: Request):
