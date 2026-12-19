@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fıstık alım sistemi</title>
+<meta name="claude:search" content="Siirt fıstığı alan bir firma için çalışan bir alım ve üretici ödeme uygulaması. Kantarda tartım, kalite sınıflandırma, günlük fiyat, avans, ödeme, depo stoku ve raporlar ekranları var; rol değiştirerek her kullanıcının ekranı denenir. Yeşil ve kiremit kırmızısı tonlarda, kenar menülü bir yönetim paneli görünümünde.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101511);--pan:light-dark(#f3f6ee,#18201a);--ink:light-dark(#152018,#e8efe6);--mute:light-dark(#5d6b60,#9aab9d);--line:light-dark(#dbe3d4,#2b362d);--yesil:light-dark(#2f6b3a,#7fbf86);--yesil2:light-dark(#e3eed8,#203223);--kirmizi:light-dark(#b83a26,#f08a73);--kirmizi2:light-dark(#fbe5df,#3a1f1a);--sari:light-dark(#9a6a00,#e5b552);--sari2:light-dark(#fbf0d4,#33290f);--mavi:light-dark(#1f5f8f,#8cc3ec);--mavi2:light-dark(#e0edf7,#152a3a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0}
+button,input,select{font:inherit;color:inherit}
+input,select{font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);width:100%}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--yesil);outline-offset:1px}
+button{min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
+button.ana{background:var(--yesil);border-color:var(--yesil);color:light-dark(#fff,#0f1a11)}
+button.tehlike{color:var(--kirmizi);border-color:var(--kirmizi)}
+button.kucuk{min-height:36px;padding:4px 10px;font-size:14px}
+button:disabled{opacity:.45;cursor:not-allowed}
+label{display:grid;gap:4px;font-size:14px;color:var(--mute);font-weight:500}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-size:13px;color:var(--mute);font-weight:600;text-align:start;padding:8px;border-bottom:2px solid var(--line)}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.n,th.n{text-align:end;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.ust{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;padding:12px max(16px,3vw);background:var(--yesil);color:light-dark(#fff,#0f1a11)}
+.ust h1{font-size:22px;font-weight:800;display:flex;gap:10px;align-items:center}
+.ust h1 svg{flex:none}
+.roller{display:flex;flex-wrap:wrap;gap:4px;background:light-dark(rgba(255,255,255,.14),rgba(0,0,0,.12));padding:4px;border-radius:10px}
+.roller button{min-height:36px;border:0;background:transparent;color:inherit;font-size:14px;padding:4px 10px}
+.roller button[aria-pressed=true]{background:light-dark(#fff,#0f1a11);color:var(--yesil)}
+.saat{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-inline-start:auto;font-size:14px}
+.saat input{min-height:36px;width:auto;background:light-dark(#fff,#0f1a11);color:var(--ink);border:0;padding:4px 8px}
+.saat button{min-height:36px;padding:4px 10px;font-size:13px;background:light-dark(rgba(255,255,255,.14),rgba(0,0,0,.14));color:inherit;border:0}
+.kabuk{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:calc(100% - 64px)}
+nav{background:var(--pan);border-inline-end:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:2px}
+nav a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-weight:500}
+nav a[aria-current=page]{background:var(--yesil2);color:var(--yesil);font-weight:700}
+nav a span{font-size:12px;background:var(--kirmizi);color:light-dark(#fff,#1a0d0a);border-radius:99px;padding:1px 8px;font-weight:700}
+nav .alt{margin-top:auto;font-size:13px;color:var(--mute);padding:12px}
+main{padding:24px max(16px,3vw) 48px;display:grid;gap:22px;align-content:start;max-width:1240px}
+@media(max-width:900px){.kabuk{grid-template-columns:minmax(0,1fr)}nav{flex-direction:row;overflow-x:auto;border-inline-end:0;border-bottom:1px solid var(--line);padding:8px}nav a{flex:none}nav .alt{display:none}.saat{margin-inline-start:0}}
+</style>
+<header class="ust">
+  <h1><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="17" rx="10" ry="13" fill="#c9774f"/><path d="M16 4c-5 3-7 9-7 13s2 10 7 13c5-3 7-9 7-13S21 7 16 4z" fill="#d98b5f"/><path d="M16 9c-2.5 2-3.5 5-3.5 8s1 6 3.5 8c2.5-2 3.5-5 3.5-8s-1-6-3.5-8z" fill="#8fbf5a"/><path d="M16 4v26" stroke="#7a3d22" stroke-width="1.2"/></svg>Fıstık alım</h1>
+  <div class="roller" id="roller" role="group" aria-label="Rol seç"></div>
+  <div class="saat"><span>Sistem saati</span><input id="saatGir" type="datetime-local" step="60" aria-label="Sistem saati"><button data-act="saat+" data-dk="10">+10 dk</button><button data-act="saat+" data-dk="60">+1 saat</button><button data-act="saat+" data-dk="1440">+1 gün</button><button data-act="saatGercek" id="gercekBtn">Gerçek saat</button></div>
+</header>
+<div class="kabuk">
+  <nav id="menu" aria-label="Ekranlar"></nav>
+  <main id="ana"><p>Yükleniyor…</p></main>
+</div>
+
+<style>
+.ekran-bas{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px}
+.ekran-bas h2{font-size:clamp(28px,4vw,40px);font-weight:800;letter-spacing:-.01em}
+.ekran-bas p{margin:6px 0 0;color:var(--mute);max-width:70ch}
+.rolnot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;background:var(--sari2);color:var(--ink);padding:8px 12px;border-radius:10px}
+.izgara{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.kart{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:14px;align-content:start}
+.kart h3{font-size:18px;font-weight:700}
+.kart .alt{font-size:14px;color:var(--mute)}
+.form{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));align-items:end}
+.form .tam{grid-column:1/-1}
+.cip{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px;white-space:nowrap}
+.c-TARTILDI,.c-HAZIRLANDI{background:light-dark(#eceee9,#262c27);color:var(--mute)}
+.c-SINIFLANDIRILDI,.c-VERILDI{background:var(--yesil2);color:var(--yesil)}
+.c-ITIRAZDA{background:var(--sari2);color:var(--sari)}
+.c-ODEME_BEKLIYOR,.c-ONAYLANDI{background:var(--mavi2);color:var(--mavi)}
+.c-ODENDI,.c-TAMAMLANDI,.c-MAHSUP_EDILDI{background:var(--yesil);color:light-dark(#fff,#0f1a11)}
+.c-REDDEDILDI,.c-BASARISIZ{background:var(--kirmizi2);color:var(--kirmizi)}
+.c-IPTAL{background:light-dark(#eceee9,#262c27);color:var(--mute);text-decoration:line-through}
+.sinif{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;font-weight:800;background:var(--yesil);color:light-dark(#fff,#0f1a11)}
+.sinif.B{background:light-dark(#6f9a3e,#a8cf74)}.sinif.C{background:light-dark(#a8862e,#d9b960)}
+.buyuk{display:grid;gap:4px}
+.buyuk b{font-size:clamp(26px,3.4vw,38px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.buyuk span{font-size:14px;color:var(--mute)}
+.satir{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bos{padding:22px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:12px}
+.ozet{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:14px}
+.hesap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;font-size:15px;font-variant-numeric:tabular-nums}
+.hesap span:nth-child(even){text-align:end;font-weight:600}
+.hesap .top{border-top:2px solid var(--line);padding-top:6px;font-weight:800;font-size:17px}
+.cubuk{height:14px;border-radius:7px;background:var(--line);overflow:hidden}
+.cubuk i{display:block;height:100%;background:var(--yesil)}
+.not{font-size:13px;color:var(--mute)}
+</style>
+
+<style>
+dialog{border:0;border-radius:16px;padding:0;max-width:min(640px,94vw);width:100%;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,20,12,.5)}
+.dlg{padding:22px;display:grid;gap:16px}
+.dlg-bas{display:flex;justify-content:space-between;gap:12px;align-items:start}
+.dlg-bas h3{font-size:22px}
+.fis{border:2px dashed var(--line);border-radius:12px;padding:16px;font-variant-numeric:tabular-nums;display:grid;gap:4px}
+.zaman{display:grid;gap:10px;border-inline-start:3px solid var(--line);padding-inline-start:14px}
+.zaman div{font-size:14px}.zaman b{display:block}
+#tost{position:fixed;inset-inline:0;bottom:16px;display:grid;justify-items:center;gap:8px;pointer-events:none;z-index:50;padding-inline:16px}
+.t{pointer-events:auto;max-width:560px;width:100%;padding:12px 16px;border-radius:12px;font-size:15px;box-shadow:0 8px 30px rgba(0,0,0,.25);display:grid;gap:2px}
+.t.hata{background:var(--kirmizi2);color:var(--ink);border:1px solid var(--kirmizi)}
+.t.hata b{color:var(--kirmizi);font-variant-numeric:tabular-nums}
+.t.ok{background:var(--yesil2);border:1px solid var(--yesil)}
+</style>
+<dialog id="dlg"><div class="dlg" id="dlgIc"></div></dialog>
+<div id="tost" aria-live="polite"></div>
+
+<script>
+/* Fıstık Alım Sistemi — iş kuralları çekirdeği.
+   Spesifikasyon Paketi (Aşama 2) ile birebir: K-01…K-20, KT-1…KT-3, D-1…D-8, AC-01…AC-52.
+   Birimler: ağırlık = 0,1 kg (tam sayı), oran = 0,01 % (çıtlak) / 0,1 % (nem),
+   fiyat = kuruş/kg, para = kuruş, kesinti oranı = baz puan (1/10.000). */
+(function (root) {
+  'use strict';
+
+  const ROLLER = ['KANTARCI', 'EKSPER', 'MUHASEBE', 'YONETICI', 'URETICI'];
+  const YETKI = {
+    uretici_kaydet: ['KANTARCI'],
+    tartim: ['KANTARCI'],
+    itiraz: ['KANTARCI'],
+    siniflandir: ['EKSPER'],
+    fiyat_gir: ['YONETICI'],
+    param_guncelle: ['YONETICI'],
+    avans_ver: ['YONETICI'],
+    duzelt: ['YONETICI'],
+    teslimat_iptal: ['YONETICI'],
+    odeme_hazirla: ['MUHASEBE'],
+    odeme_onay: ['YONETICI'],
+    odeme_iptal: ['YONETICI'],
+    stok_cikis: ['YONETICI'],
+    rapor: ['YONETICI', 'MUHASEBE'],
+    dokum: ['YONETICI', 'MUHASEBE', 'URETICI'],
+    sezon_kapat: ['YONETICI']
+  };
+
+  const VARSAYILAN_PARAM = {
+    DARA: 5,            // 0,5 kg / çuval
+    KAPASITE: 300000,   // 30.000,0 kg
+    A_ESIK: 8500,       // %85,00
+    B_ESIK: 7500,       // %75,00
+    NEM_ESIK: 70,       // %7,0
+    NEM_RED: 150,       // %15,0
+    AVANS_BP: 5000,     // %50
+    STOPAJ_BP: 200,     // %2
+    BORSA_BP: 20,       // %0,2
+    BAGKUR_BP: 100      // %1
+  };
+
+  class Hata extends Error {
+    constructor(status, kod, mesaj, ayrinti) {
+      super(mesaj);
+      this.status = status; this.kod = kod; this.ayrinti = ayrinti || null;
+    }
+  }
+  const hata = (s, k, m, a) => { throw new Hata(s, k, m, a); };
+
+  // a / b, yarım yukarı (a ≥ 0, b > 0)
+  const yuvarla = (a, b) => Math.floor((2 * a + b) / (2 * b));
+
+  // "1000,5" | "1000.5" → tam sayı (ölçek = 10^ondalik); geçersizse null
+  function sayi(metin, ondalik) {
+    if (metin === null || metin === undefined) return null;
+    let t = String(metin).trim().replace(/\s/g, '');
+    if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.');
+    if (!/^-?\d+(\.\d+)?$/.test(t)) return null;
+    const [tam, kes = ''] = t.replace('-', '').split('.');
+    if (kes.length > ondalik) return null;
+    const v = Number(tam) * 10 ** ondalik + Number((kes + '0'.repeat(ondalik)).slice(0, ondalik) || 0);
+    return t.startsWith('-') ? -v : v;
+  }
+
+  const fmtSayi = (v, ondalik) => {
+    const neg = v < 0; v = Math.abs(v);
+    const b = 10 ** ondalik, tam = Math.floor(v / b), kes = v % b;
+    const tamS = String(tam).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    return (neg ? '−' : '') + tamS + (ondalik ? ',' + String(kes).padStart(ondalik, '0') : '');
+  };
+  const tl = k => fmtSayi(k, 2);
+  const kg = d => fmtSayi(d, 1);
+
+  function yeniDurum() {
+    return {
+      surum: 1,
+      sezon: { yil: 2026, kapali: false },
+      ureticiler: [], teslimatlar: [], fiyatlar: [], avanslar: [],
+      odemeler: [], duzeltmeler: [], cikislar: [],
+      parametreler: [{ baslangic: '2000-01-01T00:00:00', deger: { ...VARSAYILAN_PARAM } }],
+      sayac: { U: 0, T: 0, F: 0, A: 0, O: 0, D: 0, C: 0 },
+      kayit: []
+    };
+  }
+
+  const yetkiKontrol = (rol, islem) => {
+    if (!YETKI[islem].includes(rol)) hata(403, 'YETKI_YOK', 'Bu rolün bu işleme yetkisi yok');
+  };
+  const sezonAcik = s => { if (s.sezon.kapali) hata(409, 'SEZON_KAPALI', 'Sezon kapalı; kayıt değiştirilemez'); };
+  const yeniId = (s, harf) => {
+    s.sayac[harf] += 1;
+    return harf + '-' + s.sezon.yil + '-' + String(s.sayac[harf]).padStart(6, '0');
+  };
+  const iz = (s, an, rol, olay, ayrinti) => s.kayit.unshift({ an, rol, olay, ayrinti });
+
+  const uretici = (s, id) => s.ureticiler.find(u => u.id === id) || hata(404, 'URETICI_YOK', 'Üretici bulunamadı');
+  const teslimat = (s, id) => s.teslimatlar.find(t => t.id === id) || hata(404, 'TESLIMAT_YOK', 'Teslimat bulunamadı');
+  const odeme = (s, id) => s.odemeler.find(o => o.id === id) || hata(404, 'ODEME_YOK', 'Ödeme bulunamadı');
+
+  // ---- Sürümlü değerler (ADR-003) ----
+  function paramlar(s, an) {
+    let p = s.parametreler[0];
+    for (const x of s.parametreler) if (x.baslangic <= an) p = x;
+    return p.deger;
+  }
+  function gecerliFiyat(s, sinif, an) {
+    let f = null;
+    for (const x of s.fiyatlar) if (x.sinif === sinif && x.baslangic <= an && (!f || x.baslangic >= f.baslangic)) f = x;
+    return f ? f.kurusKg : null;
+  }
+
+  // ---- Saf hesap: KT-1, KT-2, K-08, K-15 ----
+  function sinifBul(citlak, p) { return citlak >= p.A_ESIK ? 'A' : citlak >= p.B_ESIK ? 'B' : 'C'; }
+  function nemKesintisi(net, nem, p) { return nem <= p.NEM_ESIK ? 0 : yuvarla(net * (nem - p.NEM_ESIK), 1000); }
+  function tutarHesapla(degerlenen, kurusKg, vergi, p) {
+    const brut = yuvarla(degerlenen * kurusKg, 10);
+    const mus = vergi === 'MUSTAHSIL';
+    const stopaj = mus ? yuvarla(brut * p.STOPAJ_BP, 10000) : 0;
+    const borsa = yuvarla(brut * p.BORSA_BP, 10000);
+    const bagkur = mus ? yuvarla(brut * p.BAGKUR_BP, 10000) : 0;
+    return { brut, stopaj, borsa, bagkur, hakedis: brut - stopaj - borsa - bagkur };
+  }
+
+  // ---- Stok ve bakiye (D-2, D-3, türetilmiş) ----
+  const STOKTA = ['SINIFLANDIRILDI', 'ITIRAZDA', 'ODEME_BEKLIYOR', 'ODENDI'];
+  function stok(s) {
+    const r = { analizBekleyen: 0, A: 0, B: 0, C: 0 };
+    for (const t of s.teslimatlar) {
+      if (t.durum === 'TARTILDI') r.analizBekleyen += t.net;
+      if (STOKTA.includes(t.durum) && t.sonuc) r[t.sonuc.sinif] += t.sonuc.degerlenen;
+    }
+    for (const c of s.cikislar) r[c.sinif] -= c.kg;
+    return r;
+  }
+  const aktifOdeme = (s, uid) => s.odemeler.find(o => o.ureticiId === uid && (o.durum === 'HAZIRLANDI' || o.durum === 'ONAYLANDI'));
+  function acikHakedis(s, uid) {
+    return s.teslimatlar.filter(t => t.ureticiId === uid && (t.durum === 'SINIFLANDIRILDI' || t.durum === 'ODEME_BEKLIYOR'))
+      .reduce((a, t) => a + t.sonuc.hakedis, 0);
+  }
+  const verilenAvans = (s, uid) => s.avanslar.filter(a => a.ureticiId === uid && a.durum === 'VERILDI');
+  const acikDuzeltme = (s, uid) => s.duzeltmeler.filter(d => d.ureticiId === uid && !d.kapandi);
+  function bakiye(s, uid) {
+    return acikHakedis(s, uid) - verilenAvans(s, uid).reduce((a, x) => a + x.tutar, 0)
+      + acikDuzeltme(s, uid).reduce((a, x) => a + x.tutar, 0);
+  }
+  function avansLimiti(s, uid, an) {
+    const p = paramlar(s, an);
+    const ak = aktifOdeme(s, uid);
+    const bagli = ak ? ak.avansIdleri : [];
+    const sinifli = s.teslimatlar.filter(t => t.ureticiId === uid && t.durum === 'SINIFLANDIRILDI').reduce((a, t) => a + t.sonuc.hakedis, 0);
+    const avans = verilenAvans(s, uid).filter(a => !bagli.includes(a.id)).reduce((a, x) => a + x.tutar, 0);
+    // Açık borç (eksi düzeltmeler) limitten düşülür (HKA-01)
+    const dz = s.duzeltmeler.filter(d => d.ureticiId === uid && !d.kapandi && (!ak || d.odemeId !== ak.id)).reduce((a, x) => a + x.tutar, 0);
+    return Math.max(0, Math.floor(sinifli * p.AVANS_BP / 10000) - avans + Math.min(0, dz));
+  }
+
+  // ---- İşlemler ----
+  function ureticiKaydet(s, rol, an, g) {
+    yetkiKontrol(rol, 'uretici_kaydet');
+    const ad = (g.ad || '').trim(), soyad = (g.soyad || '').trim(), telefon = (g.telefon || '').trim();
+    if (!ad || !soyad || !telefon) hata(400, 'GECERSIZ_ISTEK', 'Ad, soyad ve telefon zorunlu');
+    const tckn = String(g.tckn || '').trim();
+    if (!/^[1-9]\d{10}$/.test(tckn)) hata(422, 'GECERSIZ_TCKN', 'TCKN 11 haneli olmalı ve 0 ile başlamamalı');
+    const iban = String(g.iban || '').replace(/\s/g, '').toUpperCase();
+    if (!/^TR\d{24}$/.test(iban)) hata(422, 'GECERSIZ_IBAN', 'IBAN TR ile başlamalı ve ardından 24 rakam gelmeli');
+    if (!['MUSTAHSIL', 'FATURALI'].includes(g.vergiDurumu)) hata(400, 'GECERSIZ_ISTEK', 'Vergi durumu MÜSTAHSİL ya da FATURALI olmalı');
+    if (s.ureticiler.some(u => u.tckn === tckn)) hata(409, 'TCKN_KAYITLI', 'Bu TCKN ile kayıtlı bir üretici var');
+    const u = { id: yeniId(s, 'U'), ad, soyad, tckn, telefon, iban, vergiDurumu: g.vergiDurumu, kayit: an };
+    s.ureticiler.push(u);
+    iz(s, an, rol, 'Üretici kaydı', u.ad + ' ' + u.soyad);
+    return u;
+  }
+  function ureticiBul(s, tckn) {
+    return s.ureticiler.find(u => u.tckn === String(tckn).trim()) || hata(404, 'URETICI_YOK', 'Bu TCKN ile kayıtlı üretici yok');
+  }
+
+  function fiyatGir(s, rol, an, g) {
+    yetkiKontrol(rol, 'fiyat_gir');
+    if (!['A', 'B', 'C'].includes(g.sinif)) hata(400, 'GECERSIZ_ISTEK', 'Sınıf A, B ya da C olmalı');
+    const k = sayi(g.tlKg, 2);
+    if (k === null || k <= 0) hata(422, 'GECERSIZ_FIYAT', 'Fiyat sıfırdan büyük ve en fazla 2 ondalıklı olmalı');
+    const bas = g.baslangic || an;
+    if (bas < an) hata(422, 'GECMIS_FIYAT', 'Geçmişe dönük fiyat girilemez; tartılmış teslimatların değerini değiştirirdi');
+    const f = { id: yeniId(s, 'F'), sinif: g.sinif, kurusKg: k, baslangic: bas, giris: an };
+    s.fiyatlar.push(f);
+    iz(s, an, rol, 'Fiyat', g.sinif + ' = ' + tl(k) + ' TL/kg, ' + bas.replace('T', ' ') + ' itibarıyla');
+    return f;
+  }
+
+  function paramGuncelle(s, rol, an, yeni) {
+    yetkiKontrol(rol, 'param_guncelle');
+    const d = { ...paramlar(s, an), ...yeni };
+    for (const [k, v] of Object.entries(d)) if (!Number.isInteger(v) || v < 0) hata(422, 'GECERSIZ_PARAMETRE', k + ' geçersiz');
+    if (d.B_ESIK > d.A_ESIK || d.NEM_ESIK > d.NEM_RED) hata(422, 'GECERSIZ_PARAMETRE', 'Eşikler sırasız');
+    s.parametreler.push({ baslangic: an, deger: d });
+    iz(s, an, rol, 'Parametre', 'Yeni parametre sürümü');
+  }
+
+  function agirlikDogrula(brutKg, cuvalSayisi, p) {
+    const brut = sayi(brutKg, 1);
+    if (brut === null || brut <= 0 || brut > p.KAPASITE) hata(422, 'GECERSIZ_AGIRLIK', 'Brüt ağırlık 0,1 ile ' + kg(p.KAPASITE) + ' kg arasında ve en fazla 1 ondalıklı olmalı');
+    const cuval = Number(cuvalSayisi);
+    if (!Number.isInteger(cuval) || cuval < 0) hata(400, 'GECERSIZ_ISTEK', 'Çuval sayısı 0 ya da pozitif tam sayı olmalı');
+    const dara = cuval * p.DARA;
+    if (dara >= brut) hata(422, 'DARA_FAZLA', 'Dara (' + kg(dara) + ' kg) brüt ağırlıktan küçük olmalı');
+    return { brut, cuval, dara, net: brut - dara };
+  }
+
+  function tartim(s, rol, an, g) {
+    yetkiKontrol(rol, 'tartim');
+    sezonAcik(s);
+    const u = uretici(s, g.ureticiId);
+    const p = paramlar(s, an);
+    const a = agirlikDogrula(g.brutKg, g.cuvalSayisi, p);
+    const id = yeniId(s, 'T');
+    const t = {
+      id, fisNo: id.replace('T-', 'F-'), ureticiId: u.id, tartimAni: an, ...a,
+      getiren: (g.getirenKisi || '').trim(), durum: 'TARTILDI', itirazKullanildi: false,
+      olcum: null, sonuc: null, odemeId: null, gecmis: [{ an, rol, olay: 'Tartıldı', ayrinti: 'Brüt ' + kg(a.brut) + ' kg, ' + a.cuval + ' çuval, net ' + kg(a.net) + ' kg' }]
+    };
+    s.teslimatlar.push(t);
+    iz(s, an, rol, 'Tartım', t.fisNo + ' · ' + u.ad + ' ' + u.soyad + ' · net ' + kg(t.net) + ' kg');
+    return t;
+  }
+
+  function degerle(s, t, citlak, nem) {
+    const p = paramlar(s, t.tartimAni);
+    if (nem > p.NEM_RED) return { red: true };
+    const sinif = sinifBul(citlak, p);
+    const fiyat = gecerliFiyat(s, sinif, t.tartimAni);
+    if (fiyat === null) hata(422, 'FIYAT_TANIMSIZ', sinif + ' sınıfı için tartım anında (' + t.tartimAni.replace('T', ' ') + ') geçerli fiyat yok');
+    const nk = nemKesintisi(t.net, nem, p);
+    const degerlenen = t.net - nk;
+    const u = s.ureticiler.find(x => x.id === t.ureticiId);
+    return { red: false, sonuc: { sinif, nemKesintisi: nk, degerlenen, birimFiyat: fiyat, ...tutarHesapla(degerlenen, fiyat, u.vergiDurumu, p) } };
+  }
+
+  // Bir teslimatın stoktaki payı değişirken eski sınıf eksiye düşmesin (D-2)
+  function stokKoru(s, t, yeniSonuc) {
+    if (!t.sonuc || !STOKTA.includes(t.durum)) return;
+    const st = stok(s);
+    const kalan = st[t.sonuc.sinif] - t.sonuc.degerlenen + (yeniSonuc && yeniSonuc.sinif === t.sonuc.sinif ? yeniSonuc.degerlenen : 0);
+    if (kalan < 0) hata(409, 'YETERSIZ_STOK', t.sonuc.sinif + ' stoğu bu değişikliği karşılamıyor; o sınıftan çıkış yapılmış');
+  }
+
+  function siniflandir(s, rol, an, id, g) {
+    yetkiKontrol(rol, 'siniflandir');
+    sezonAcik(s);
+    const t = teslimat(s, id);
+    if (t.durum !== 'TARTILDI' && t.durum !== 'ITIRAZDA') hata(409, 'GECERSIZ_DURUM', 'Teslimat ' + t.durum + ' durumunda sınıflandırılamaz');
+    const citlak = sayi(g.citlakOrani, 2), nem = sayi(g.nemOrani, 1);
+    if (citlak === null || nem === null || citlak < 0 || citlak > 10000 || nem < 0 || nem > 1000) hata(422, 'GECERSIZ_OLCUM', 'Çıtlak (en fazla 2 ondalık) ve nem (en fazla 1 ondalık) 0–100 arasında olmalı');
+    const d = degerle(s, t, citlak, nem);
+    stokKoru(s, t, d.red ? null : d.sonuc);
+    const once = t.durum;
+    t.olcum = { citlak, nem, an };
+    if (d.red) { t.durum = 'REDDEDILDI'; t.sonuc = null; }
+    else { t.durum = 'SINIFLANDIRILDI'; t.sonuc = d.sonuc; }
+    const ay = d.red ? 'Nem %' + fmtSayi(nem, 1) + ' > %' + fmtSayi(paramlar(s, t.tartimAni).NEM_RED, 1) + ': reddedildi'
+      : 'Sınıf ' + t.sonuc.sinif + ', değerlenen ' + kg(t.sonuc.degerlenen) + ' kg, hakediş ' + tl(t.sonuc.hakedis) + ' TL';
+    t.gecmis.push({ an, rol, olay: once === 'ITIRAZDA' ? 'Yeniden sınıflandırıldı' : 'Sınıflandırıldı', ayrinti: ay });
+    iz(s, an, rol, 'Sınıflandırma', t.fisNo + ' · ' + ay);
+    return t;
+  }
+
+  function itiraz(s, rol, an, id) {
+    yetkiKontrol(rol, 'itiraz');
+    sezonAcik(s);
+    const t = teslimat(s, id);
+    if (t.durum !== 'SINIFLANDIRILDI') hata(409, 'GECERSIZ_DURUM', 'Yalnızca SINIFLANDIRILDI teslimata itiraz edilebilir');
+    if (t.itirazKullanildi) hata(409, 'ITIRAZ_HAKKI_YOK', 'Bu teslimat için itiraz hakkı kullanıldı');
+    t.durum = 'ITIRAZDA'; t.itirazKullanildi = true;
+    t.gecmis.push({ an, rol, olay: 'İtiraz', ayrinti: 'Yeniden ölçüm bekleniyor' });
+    iz(s, an, rol, 'İtiraz', t.fisNo);
+    return t;
+  }
+
+  function duzelt(s, rol, an, id, g) {
+    yetkiKontrol(rol, 'duzelt');
+    if (!(g.gerekce || '').trim()) hata(422, 'GEREKCE_ZORUNLU', 'Düzeltme için gerekçe zorunlu');
+    sezonAcik(s);
+    const t = teslimat(s, id);
+    if (!['TARTILDI', 'SINIFLANDIRILDI', 'ODENDI'].includes(t.durum)) hata(409, 'GECERSIZ_DURUM', t.durum + ' durumundaki teslimat düzeltilemez');
+    const p = paramlar(s, t.tartimAni);
+    const a = agirlikDogrula(g.brutKg ?? kg(t.brut).replace(/\./g, ''), g.cuvalSayisi ?? t.cuval, p);
+    const eski = 'Brüt ' + kg(t.brut) + ' kg, ' + t.cuval + ' çuval';
+    const yeni = 'Brüt ' + kg(a.brut) + ' kg, ' + a.cuval + ' çuval';
+    if (t.durum === 'ODENDI') {
+      const tmp = { ...t, ...a };
+      const d = degerle(s, tmp, t.olcum.citlak, t.olcum.nem);
+      const yeniHak = d.red ? 0 : d.sonuc.hakedis;
+      const k = { id: yeniId(s, 'D'), ureticiId: t.ureticiId, teslimatId: t.id, tutar: yeniHak - t.sonuc.hakedis, aciklama: g.gerekce.trim() + ' (' + eski + ' → ' + yeni + ')', an, kapandi: false, odemeId: null };
+      s.duzeltmeler.push(k);
+      t.gecmis.push({ an, rol, olay: 'Düzeltme kaydı', ayrinti: k.aciklama + '; fark ' + tl(k.tutar) + ' TL' });
+      iz(s, an, rol, 'Düzeltme kaydı', t.fisNo + ' · ' + tl(k.tutar) + ' TL');
+      return { duzeltmeKaydi: k };
+    }
+    if (t.durum === 'SINIFLANDIRILDI') {
+      const d = degerle(s, { ...t, ...a }, t.olcum.citlak, t.olcum.nem);
+      if (d.red) hata(422, 'GECERSIZ_AGIRLIK', 'Düzeltme sonucu geçersiz');
+      d.sonuc.birimFiyat = t.sonuc.birimFiyat;
+      stokKoru(s, t, d.sonuc);
+      Object.assign(t, a); t.sonuc = d.sonuc;
+    } else Object.assign(t, a);
+    t.gecmis.push({ an, rol, olay: 'Düzeltildi', ayrinti: g.gerekce.trim() + ': ' + eski + ' → ' + yeni });
+    iz(s, an, rol, 'Düzeltme', t.fisNo + ' · ' + eski + ' → ' + yeni);
+    return { teslimat: t };
+  }
+
+  function teslimatIptal(s, rol, an, id, g) {
+    yetkiKontrol(rol, 'teslimat_iptal');
+    if (!(g.gerekce || '').trim()) hata(422, 'GEREKCE_ZORUNLU', 'İptal için gerekçe zorunlu');
+    sezonAcik(s);
+    const t = teslimat(s, id);
+    if (t.durum !== 'TARTILDI') hata(409, 'GECERSIZ_DURUM', 'Yalnızca TARTILDI teslimat iptal edilebilir');
+    t.durum = 'IPTAL';
+    t.gecmis.push({ an, rol, olay: 'İptal', ayrinti: g.gerekce.trim() });
+    iz(s, an, rol, 'Teslimat iptal', t.fisNo);
+    return t;
+  }
+
+  function avansVer(s, rol, an, g) {
+    yetkiKontrol(rol, 'avans_ver');
+    const u = uretici(s, g.ureticiId);
+    const tutar = sayi(g.tutar, 2);
+    if (tutar === null || tutar <= 0) hata(422, 'GECERSIZ_TUTAR', 'Tutar sıfırdan büyük ve en fazla 2 ondalıklı olmalı');
+    const limit = avansLimiti(s, u.id, an);
+    if (tutar > limit) hata(422, 'AVANS_LIMIT_ASIMI', 'Avans limiti aşıldı', { izinVerilen: limit });
+    const a = { id: yeniId(s, 'A'), ureticiId: u.id, tutar, an, durum: 'VERILDI', odemeId: null };
+    s.avanslar.push(a);
+    iz(s, an, rol, 'Avans', u.ad + ' ' + u.soyad + ' · ' + tl(tutar) + ' TL');
+    return { avans: a, bakiye: bakiye(s, u.id) };
+  }
+
+  function odemeHazirla(s, rol, an, g) {
+    yetkiKontrol(rol, 'odeme_hazirla');
+    const u = uretici(s, g.ureticiId);
+    if (aktifOdeme(s, u.id)) hata(409, 'ODEME_ZATEN_VAR', 'Bu üretici için hazırlanmış ya da onaylanmış bir ödeme var');
+    const ts = s.teslimatlar.filter(t => t.ureticiId === u.id && t.durum === 'SINIFLANDIRILDI');
+    if (!ts.length) hata(422, 'ODENECEK_YOK', 'Ödenecek sınıflandırılmış teslimat yok');
+    const av = verilenAvans(s, u.id), dz = acikDuzeltme(s, u.id).filter(d => !d.odemeId);
+    const hak = ts.reduce((a, t) => a + t.sonuc.hakedis, 0);
+    const avT = av.reduce((a, x) => a + x.tutar, 0), dzT = dz.reduce((a, x) => a + x.tutar, 0);
+    const o = {
+      id: yeniId(s, 'O'), ureticiId: u.id, teslimatIdleri: ts.map(t => t.id), avansIdleri: av.map(a => a.id), duzeltmeIdleri: dz.map(d => d.id),
+      hakedisToplami: hak, avansMahsup: avT, duzeltmeToplami: dzT, odenecek: hak - avT + dzT, durum: 'HAZIRLANDI', olusturma: an, gecmis: [{ an, rol, olay: 'Hazırlandı' }]
+    };
+    s.odemeler.push(o);
+    for (const t of ts) { t.durum = 'ODEME_BEKLIYOR'; t.odemeId = o.id; t.gecmis.push({ an, rol, olay: 'Ödemeye alındı', ayrinti: o.id }); }
+    for (const d of dz) d.odemeId = o.id;
+    iz(s, an, rol, 'Ödeme hazırlandı', o.id + ' · ' + u.ad + ' ' + u.soyad + ' · ' + tl(o.odenecek) + ' TL');
+    return o;
+  }
+
+  function teslimatlariGeriAl(s, o, an, rol, neden) {
+    for (const id of o.teslimatIdleri) {
+      const t = teslimat(s, id);
+      t.durum = 'SINIFLANDIRILDI'; t.odemeId = null;
+      t.gecmis.push({ an, rol, olay: neden, ayrinti: o.id });
+    }
+    for (const d of s.duzeltmeler) if (d.odemeId === o.id) d.odemeId = null;
+  }
+
+  function tamamla(s, o, an, rol) {
+    o.durum = 'TAMAMLANDI'; o.gecmis.push({ an, rol, olay: o.odenecek > 0 ? 'Banka havaleyi gönderdi' : 'Havalesiz kapatıldı' });
+    for (const id of o.teslimatIdleri) {
+      const t = teslimat(s, id);
+      t.durum = 'ODENDI'; t.gecmis.push({ an, rol, olay: 'Ödendi', ayrinti: o.id });
+    }
+    for (const a of s.avanslar) if (o.avansIdleri.includes(a.id)) { a.durum = 'MAHSUP_EDILDI'; a.odemeId = o.id; }
+    for (const d of s.duzeltmeler) if (o.duzeltmeIdleri.includes(d.id)) d.kapandi = true;
+    if (o.odenecek < 0) {
+      s.duzeltmeler.push({ id: yeniId(s, 'D'), ureticiId: o.ureticiId, teslimatId: null, tutar: o.odenecek, aciklama: o.id + ' sonrası devreden borç', an, kapandi: false, odemeId: null });
+    }
+  }
+
+  function odemeOnay(s, rol, an, id) {
+    yetkiKontrol(rol, 'odeme_onay');
+    const o = odeme(s, id);
+    if (o.durum !== 'HAZIRLANDI') hata(409, 'GECERSIZ_DURUM', 'Yalnızca HAZIRLANDI ödeme onaylanabilir');
+    if (o.odenecek <= 0) tamamla(s, o, an, rol);
+    else { o.durum = 'ONAYLANDI'; o.gecmis.push({ an, rol, olay: 'Onaylandı; havale talimatı bankaya gitti' }); }
+    iz(s, an, rol, 'Ödeme onayı', o.id + ' → ' + o.durum);
+    return o;
+  }
+
+  function odemeIptal(s, rol, an, id) {
+    yetkiKontrol(rol, 'odeme_iptal');
+    const o = odeme(s, id);
+    if (o.durum !== 'HAZIRLANDI') hata(409, 'GECERSIZ_DURUM', 'Yalnızca HAZIRLANDI ödeme iptal edilebilir');
+    o.durum = 'IPTAL'; o.gecmis.push({ an, rol, olay: 'İptal edildi' });
+    teslimatlariGeriAl(s, o, an, rol, 'Ödeme iptal edildi');
+    iz(s, an, rol, 'Ödeme iptal', o.id);
+    return o;
+  }
+
+  function bankaSonucu(s, an, id, basarili) {
+    const o = odeme(s, id);
+    if (o.durum !== 'ONAYLANDI') hata(409, 'GECERSIZ_DURUM', 'Banka sonucu yalnızca ONAYLANDI ödeme için işlenir');
+    if (basarili) tamamla(s, o, an, 'BANKA');
+    else { o.durum = 'BASARISIZ'; o.gecmis.push({ an, rol: 'BANKA', olay: 'Banka havaleyi gönderemedi' }); teslimatlariGeriAl(s, o, an, 'BANKA', 'Banka hatası; ödeme başarısız'); }
+    iz(s, an, 'BANKA', 'Banka sonucu', o.id + ' → ' + o.durum);
+    return o;
+  }
+
+  function stokCikis(s, rol, an, g) {
+    yetkiKontrol(rol, 'stok_cikis');
+    if (!['A', 'B', 'C'].includes(g.sinif) || !['SATIS', 'FIRE'].includes(g.neden)) hata(400, 'GECERSIZ_ISTEK', 'Sınıf ve neden zorunlu');
+    const m = sayi(g.kg, 1);
+    if (m === null || m <= 0) hata(422, 'GECERSIZ_AGIRLIK', 'Miktar sıfırdan büyük ve en fazla 1 ondalıklı olmalı');
+    if (m > stok(s)[g.sinif]) hata(422, 'YETERSIZ_STOK', g.sinif + ' stoğu yetersiz', { mevcut: stok(s)[g.sinif] });
+    const c = { id: yeniId(s, 'C'), sinif: g.sinif, kg: m, neden: g.neden, an };
+    s.cikislar.push(c);
+    iz(s, an, rol, 'Stok çıkışı', g.sinif + ' · ' + kg(m) + ' kg · ' + g.neden);
+    return stok(s);
+  }
+
+  function dokum(s, rol, oturumUreticiId, uid) {
+    yetkiKontrol(rol, 'dokum');
+    if (rol === 'URETICI' && oturumUreticiId !== uid) hata(403, 'YETKI_YOK', 'Üretici yalnızca kendi dökümünü görebilir');
+    const u = uretici(s, uid);
+    return {
+      uretici: u,
+      teslimatlar: s.teslimatlar.filter(t => t.ureticiId === uid).slice().reverse(),
+      avanslar: s.avanslar.filter(a => a.ureticiId === uid).slice().reverse(),
+      odemeler: s.odemeler.filter(o => o.ureticiId === uid).slice().reverse(),
+      duzeltmeler: s.duzeltmeler.filter(d => d.ureticiId === uid).slice().reverse(),
+      acikHakedis: acikHakedis(s, uid), bakiye: bakiye(s, uid)
+    };
+  }
+
+  function sonrakiIsGunu(tarih) {
+    const d = new Date(tarih + 'T12:00:00');
+    do d.setDate(d.getDate() + 1); while (d.getDay() === 0 || d.getDay() === 6);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function raporGunluk(s, rol, tarih) {
+    yetkiKontrol(rol, 'rapor');
+    const gun = s.teslimatlar.filter(t => t.tartimAni.slice(0, 10) === tarih);
+    const sinif = { A: { adet: 0, kg: 0, brut: 0, hakedis: 0 }, B: { adet: 0, kg: 0, brut: 0, hakedis: 0 }, C: { adet: 0, kg: 0, brut: 0, hakedis: 0 } };
+    for (const t of gun) if (t.sonuc && STOKTA.includes(t.durum)) {
+      const r = sinif[t.sonuc.sinif]; r.adet++; r.kg += t.sonuc.degerlenen; r.brut += t.sonuc.brut; r.hakedis += t.sonuc.hakedis;
+    }
+    return {
+      tarih, sinif, teslimatSayisi: gun.length,
+      bekleyen: gun.filter(t => t.durum === 'TARTILDI' || t.durum === 'ITIRAZDA').length,
+      reddedilen: gun.filter(t => t.durum === 'REDDEDILDI').length,
+      iptal: gun.filter(t => t.durum === 'IPTAL').length
+    };
+  }
+
+  function raporBorsa(s, rol, tarih) {
+    yetkiKontrol(rol, 'rapor');
+    return s.teslimatlar.filter(t => t.tartimAni.slice(0, 10) === tarih && t.sonuc && STOKTA.includes(t.durum))
+      .map(t => ({ fisNo: t.fisNo, uretici: s.ureticiler.find(u => u.id === t.ureticiId), sinif: t.sonuc.sinif, kg: t.sonuc.degerlenen, brut: t.sonuc.brut, borsa: t.sonuc.borsa, sonGun: sonrakiIsGunu(tarih) }));
+  }
+
+  function sezonKapat(s, rol, an) {
+    yetkiKontrol(rol, 'sezon_kapat');
+    s.sezon.kapali = true;
+    iz(s, an, rol, 'Sezon', s.sezon.yil + ' sezonu kapatıldı');
+  }
+  function sezonAc(s, rol, an) {
+    yetkiKontrol(rol, 'sezon_kapat');
+    s.sezon.kapali = false;
+    iz(s, an, rol, 'Sezon', s.sezon.yil + ' sezonu yeniden açıldı (demo)');
+  }
+
+  const api = {
+    ROLLER, YETKI, VARSAYILAN_PARAM, Hata, yuvarla, sayi, fmtSayi, tl, kg, yeniDurum, paramlar, gecerliFiyat,
+    sinifBul, nemKesintisi, tutarHesapla, stok, acikHakedis, bakiye, avansLimiti, aktifOdeme,
+    ureticiKaydet, ureticiBul, fiyatGir, paramGuncelle, tartim, siniflandir, itiraz, duzelt, teslimatIptal,
+    avansVer, odemeHazirla, odemeOnay, odemeIptal, bankaSonucu, stokCikis, dokum, raporGunluk, raporBorsa,
+    sonrakiIsGunu, sezonKapat, sezonAc
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Cekirdek = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+{
+const C = window.Cekirdek;
+const ANAHTAR = 'fistik-alim-v1';
+const ROL_AD = { KANTARCI: 'Kantarcı', EKSPER: 'Eksper', MUHASEBE: 'Muhasebe', YONETICI: 'Yönetici', URETICI: 'Üretici' };
+const DURUM_AD = { TARTILDI: 'Tartıldı', SINIFLANDIRILDI: 'Sınıflandırıldı', ITIRAZDA: 'İtirazda', ODEME_BEKLIYOR: 'Ödeme bekliyor', ODENDI: 'Ödendi', REDDEDILDI: 'Reddedildi', IPTAL: 'İptal', HAZIRLANDI: 'Hazırlandı', ONAYLANDI: 'Onaylandı', TAMAMLANDI: 'Tamamlandı', BASARISIZ: 'Başarısız', VERILDI: 'Verildi', MAHSUP_EDILDI: 'Mahsup edildi' };
+const VERGI_AD = { MUSTAHSIL: 'Müstahsil', FATURALI: 'Faturalı' };
+const EKRANLAR = [
+  ['kantar', 'Kantar', 'KANTARCI'], ['kalite', 'Kalite', 'EKSPER'], ['fiyat', 'Fiyatlar', 'YONETICI'], ['avans', 'Avans', 'YONETICI'],
+  ['odeme', 'Ödemeler', 'MUHASEBE'], ['stok', 'Depo stoku', 'YONETICI'], ['dokum', 'Üretici dökümü', null], ['rapor', 'Raporlar', 'YONETICI'],
+  ['gunluk', 'İşlem günlüğü', null], ['ayar', 'Ayarlar', 'YONETICI']
+];
+
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const tl = k => C.tl(k) + ' TL';
+const kg = d => C.kg(d) + ' kg';
+const yuzde = (v, o) => '%' + C.fmtSayi(v, o);
+const tarih = an => an ? an.slice(8, 10) + '.' + an.slice(5, 7) + '.' + an.slice(0, 4) + ' ' + an.slice(11, 16) : '';
+const saatS = an => an ? an.slice(11, 16) : '';
+const yerel = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + 'T' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ':' + String(d.getSeconds()).padStart(2, '0');
+const cip = d => `<span class="cip c-${d}">${DURUM_AD[d] || d}</span>`;
+const sinifRozet = k => k ? `<span class="sinif ${k}">${k}</span>` : '—';
+
+let S, U; // S: iş verisi, U: arayüz durumu (rol, saat, oturum üreticisi)
+let MOD = 'yerel', TEST_MODU = false; // 'sunucu': sayfa fıstık alım sunucusundan açıldı, işlemler REST API'ye gider
+
+function simdi() { return (MOD === 'sunucu' && !TEST_MODU) || U.saat.mod === 'gercek' ? yerel(new Date()) : U.saat.deger; }
+function kaydet() { try { localStorage.setItem(ANAHTAR + (MOD === 'sunucu' ? '-arayuz' : ''), JSON.stringify(MOD === 'sunucu' ? { U } : { S, U })); } catch (e) { } }
+function yukle() {
+  try { const x = JSON.parse(localStorage.getItem(ANAHTAR)); if (x && x.S && x.S.surum === 1) { S = x.S; U = x.U; return true; } } catch (e) { }
+  return false;
+}
+
+// Örnek veri: hem tarayıcı modunda hem test modundaki sunucuda aynı adımlar (kimlikler sırayla verilir)
+const U1 = 'U-2026-000001', U2 = 'U-2026-000002', U3 = 'U-2026-000003';
+const ORNEK = [
+  ['ureticiKaydet', '07:00', 'KANTARCI', { ad: 'Ali', soyad: 'Yılmaz', tckn: '12345678901', telefon: '0555 010 20 30', iban: 'TR120006200000000012345678', vergiDurumu: 'MUSTAHSIL' }],
+  ['ureticiKaydet', '07:00', 'KANTARCI', { ad: 'Ayşe', soyad: 'Demir', tckn: '23456789012', telefon: '0555 040 50 60', iban: 'TR340001000000000023456789', vergiDurumu: 'FATURALI' }],
+  ['ureticiKaydet', '07:00', 'KANTARCI', { ad: 'Mehmet', soyad: 'Kaya', tckn: '34567890123', telefon: '0555 070 80 90', iban: 'TR560004600000000034567890', vergiDurumu: 'MUSTAHSIL' }],
+  ['fiyatGir', '07:30', 'YONETICI', { sinif: 'A', tlKg: '400,00', baslangic: '2026-09-15T08:00:00' }],
+  ['fiyatGir', '07:30', 'YONETICI', { sinif: 'B', tlKg: '350,00', baslangic: '2026-09-15T08:00:00' }],
+  ['fiyatGir', '07:30', 'YONETICI', { sinif: 'C', tlKg: '280,00', baslangic: '2026-09-15T08:00:00' }],
+  ['tartim', '10:00', 'KANTARCI', { ureticiId: U1, brutKg: '1000,0', cuvalSayisi: 20 }],
+  ['tartim', '10:20', 'KANTARCI', { ureticiId: U2, brutKg: '640,5', cuvalSayisi: 13 }],
+  ['tartim', '10:45', 'KANTARCI', { ureticiId: U3, brutKg: '820,0', cuvalSayisi: 16, getirenKisi: 'Hasan Kaya' }],
+  ['siniflandir', '11:00', 'EKSPER', ['T-2026-000001', { citlakOrani: '88,00', nemOrani: '9,0' }]],
+  ['siniflandir', '11:10', 'EKSPER', ['T-2026-000002', { citlakOrani: '79,50', nemOrani: '8,2' }]],
+  ['siniflandir', '11:20', 'EKSPER', ['T-2026-000003', { citlakOrani: '70,00', nemOrani: '16,0' }]],
+  ['avansVer', '11:30', 'YONETICI', { ureticiId: U1, tutar: '100000,00' }],
+  ['tartim', '12:10', 'KANTARCI', { ureticiId: U3, brutKg: '455,0', cuvalSayisi: 9 }],
+  ['tartim', '12:40', 'KANTARCI', { ureticiId: U2, brutKg: '300,0', cuvalSayisi: 6 }]
+];
+const yeniArayuz = () => ({ rol: 'KANTARCI', saat: { mod: 'elle', deger: '2026-09-15T13:00:00' }, oturumUretici: U1, seciliUretici: U1, raporTarih: '2026-09-15' });
+function ornekVeri() {
+  S = C.yeniDurum(); U = yeniArayuz();
+  for (const [ad, saat, rol, arg] of ORNEK) ISLEM[ad].y('2026-09-15T' + saat + ':00', arg, rol);
+}
+async function ornekVeriSunucu() {
+  await fetch('/_test/sifirla', { method: 'POST' });
+  for (const [ad, saat, rol, arg] of ORNEK) { await saatGonder('2026-09-15T' + saat + ':00'); const [m, p, b] = ISLEM[ad].s(arg); await api(m, p, b, rol); }
+  U = yeniArayuz(); await saatGonder(U.saat.deger); await yenile();
+}
+
+// ---- İşlemler: tarayıcıda çekirdekle (y) ya da sunucuda REST API ile (s) ----
+const metinParam = { DARA: 1, KAPASITE: 1, A_ESIK: 2, B_ESIK: 2, NEM_ESIK: 1, NEM_RED: 1, AVANS_BP: 2, STOPAJ_BP: 2, BORSA_BP: 2, BAGKUR_BP: 2 };
+const ISLEM = {
+  ureticiKaydet: { y: (an, a, r) => C.ureticiKaydet(S, r, an, a), s: a => ['POST', '/ureticiler', a], d: j => ({ id: j.ureticiId }) },
+  tartim: { y: (an, a, r) => C.tartim(S, r, an, a), s: a => ['POST', '/teslimatlar', a], d: j => ({ id: j.teslimatId }) },
+  siniflandir: { y: (an, [id, g], r) => C.siniflandir(S, r, an, id, g), s: ([id, g]) => ['POST', `/teslimatlar/${id}/siniflandirma`, g] },
+  itiraz: { y: (an, id, r) => C.itiraz(S, r, an, id), s: id => ['POST', `/teslimatlar/${id}/itiraz`] },
+  duzelt: { y: (an, [id, g], r) => C.duzelt(S, r, an, id, g), s: ([id, g]) => ['POST', `/teslimatlar/${id}/duzeltme`, g] },
+  teslimatIptal: { y: (an, [id, g], r) => C.teslimatIptal(S, r, an, id, g), s: ([id, g]) => ['POST', `/teslimatlar/${id}/iptal`, g] },
+  fiyatGir: { y: (an, a, r) => C.fiyatGir(S, r, an, a), s: a => ['POST', '/fiyatlar', { sinif: a.sinif, tlKg: a.tlKg, gecerlilikBaslangic: a.baslangic }] },
+  paramGuncelle: { y: (an, a, r) => C.paramGuncelle(S, r, an, a), s: a => ['POST', '/parametreler', Object.fromEntries(Object.entries(a).map(([k, v]) => [k, C.fmtSayi(v, metinParam[k])]))] },
+  avansVer: { y: (an, a, r) => C.avansVer(S, r, an, a), s: a => ['POST', '/avanslar', a] },
+  odemeHazirla: { y: (an, a, r) => C.odemeHazirla(S, r, an, a), s: a => ['POST', '/odemeler', a] },
+  odemeOnay: { y: (an, id, r) => C.odemeOnay(S, r, an, id), s: id => ['POST', `/odemeler/${id}/onay`] },
+  odemeIptal: { y: (an, id, r) => C.odemeIptal(S, r, an, id), s: id => ['POST', `/odemeler/${id}/iptal`] },
+  bankaSonucu: { y: (an, [id, ok]) => C.bankaSonucu(S, an, id, ok), s: ([id, ok]) => ['POST', `/odemeler/${id}/banka-sonucu`, { basarili: ok, referans: 'SIM' }, 'BANKA'] },
+  stokCikis: { y: (an, a, r) => C.stokCikis(S, r, an, a), s: a => ['POST', '/stok/cikislar', a] },
+  sezonKapat: { y: (an, a, r) => C.sezonKapat(S, r, an), s: () => ['POST', '/sezon/kapat'] },
+  sezonAc: { y: (an, a, r) => C.sezonAc(S, r, an), s: () => ['POST', '/sezon/ac'] }
+};
+const token = rol => rol === 'URETICI' ? 'URETICI:' + (U.oturumUretici || '') : rol;
+async function api(yontem, yol, govde, rol) {
+  const r = await fetch('/api/v1' + yol, { method: yontem, headers: { 'Authorization': 'Bearer ' + token(rol || U.rol), 'Content-Type': 'application/json' }, body: govde === undefined ? undefined : JSON.stringify(govde) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new C.Hata(r.status, j.hata || 'HATA', j.mesaj || 'İstek başarısız', j.ayrinti);
+  return j;
+}
+async function yenile() {
+  const j = await api('GET', '/arayuz/ozet', undefined, 'YONETICI');
+  S = { surum: 1, sezon: j.sezon, ureticiler: j.ureticiler, teslimatlar: j.teslimatlar, fiyatlar: j.fiyatlar, avanslar: j.avanslar, odemeler: j.odemeler, duzeltmeler: j.duzeltmeler, cikislar: j.cikislar, parametreler: j.parametreler, sayac: j.sayac, kayit: j.kayit };
+  TEST_MODU = j.testModu;
+}
+async function saatGonder(an) { if (MOD === 'sunucu' && TEST_MODU) await fetch('/_test/saat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ an }) }); }
+
+// ---- Bildirim ve iletişim kutusu ----
+function tost(tur, baslik, metin) {
+  const el = document.createElement('div');
+  el.className = 't ' + tur;
+  el.innerHTML = `<b>${esc(baslik)}</b>${metin ? `<span>${esc(metin)}</span>` : ''}`;
+  const kutu = document.getElementById('tost'); kutu.append(el); while (kutu.children.length > 3) kutu.firstChild.remove();
+  setTimeout(() => el.remove(), tur === 'hata' ? 7000 : 3500);
+}
+async function yap(ad, arg, basari) {
+  try {
+    let r;
+    if (MOD === 'yerel') { r = ISLEM[ad].y(simdi(), arg, U.rol); kaydet(); }
+    else { const [m, p, b, rol] = ISLEM[ad].s(arg); const j = await api(m, p, b, rol); r = ISLEM[ad].d ? ISLEM[ad].d(j) : j; await yenile(); }
+    ciz(); if (basari) tost('ok', basari); return r;
+  } catch (e) {
+    if (!(e instanceof C.Hata)) { console.error(e); tost('hata', 'Beklenmeyen hata', e.message); return; }
+    let m = e.message; const a = e.ayrinti || {};
+    if (a.izinVerilen !== undefined) m += ' · izin verilen en yüksek tutar ' + (typeof a.izinVerilen === 'number' ? tl(a.izinVerilen) : a.izinVerilen.replace('.', ',') + ' TL');
+    if (a.mevcut !== undefined) m += ' · mevcut ' + (typeof a.mevcut === 'number' ? kg(a.mevcut) : a.mevcut.replace('.', ',') + ' kg');
+    tost('hata', e.status + ' · ' + e.kod, m);
+  }
+}
+const dlg = document.getElementById('dlg'), dlgIc = document.getElementById('dlgIc');
+function ac(html) { dlgIc.innerHTML = html; if (!dlg.open) dlg.showModal(); }
+function kapat() { if (dlg.open) dlg.close(); }
+
+// ---- Ortak parçalar ----
+const ureticiAd = id => { const u = S.ureticiler.find(x => x.id === id); return u ? u.ad + ' ' + u.soyad : '—'; };
+const ureticiSec = (id, sec, bos) => `<select id="${id}">${bos ? `<option value="">${bos}</option>` : ''}${S.ureticiler.map(u => `<option value="${esc(u.id)}" ${u.id === sec ? 'selected' : ''}>${esc(u.ad + ' ' + u.soyad)} · ${esc(u.tckn)}</option>`).join('')}</select>`;
+function rolNot(gereken) {
+  if (!gereken) return '';
+  const r = [].concat(gereken);
+  if (r.includes(U.rol)) return '';
+  return `<div class="rolnot">Bu ekrandaki işlemler <b>${r.map(x => ROL_AD[x]).join(' ya da ')}</b> rolü ister. Şu an <b>${ROL_AD[U.rol]}</b> olarak girdin; işlem denersen sistem 403 YETKI_YOK ile reddeder. <button class="kucuk" data-act="rol" data-rol="${r[0]}">${ROL_AD[r[0]]} ol</button></div>`;
+}
+function bas(baslik, aciklama, gereken) {
+  return `<div class="ekran-bas"><div><h2>${baslik}</h2><p>${aciklama}</p></div></div>${rolNot(gereken)}`;
+}
+function teslimatTablo(liste, kolonlar = 'tam') {
+  if (!liste.length) return '<div class="bos">Kayıt yok.</div>';
+  return `<div class="scroll"><table class="stack"><thead><tr><th>Fiş</th><th>Tartım</th><th>Üretici</th><th class="n">Net</th><th>Sınıf</th><th class="n">Hakediş</th><th>Durum</th><th></th></tr></thead><tbody>${liste.map(t => `<tr>
+    <td>${esc(t.fisNo)}</td><td>${tarih(t.tartimAni)}</td><td>${esc(ureticiAd(t.ureticiId))}</td><td class="n">${kg(t.net)}</td>
+    <td>${t.sonuc ? sinifRozet(t.sonuc.sinif) : '—'}</td><td class="n">${t.sonuc ? tl(t.sonuc.hakedis) : '—'}</td><td>${cip(t.durum)}</td>
+    <td><button class="kucuk" data-act="detay" data-id="${esc(t.id)}">Ayrıntı</button></td></tr>`).join('')}</tbody></table></div>`;
+}
+
+// ---- Ekranlar ----
+const V = {};
+
+V.kantar = () => {
+  const bugun = simdi().slice(0, 10);
+  const sec = U.seciliUretici && S.ureticiler.find(u => u.id === U.seciliUretici);
+  const gun = S.teslimatlar.filter(t => t.tartimAni.slice(0, 10) === bugun).slice().reverse();
+  const p = C.paramlar(S, simdi());
+  return bas('Kantar', 'Üreticiyi bul, brüt ağırlığı ve çuval sayısını gir. Dara ve net ağırlığı sistem hesaplar, tartım anını sunucu saati belirler.', 'KANTARCI') + `
+  <div class="izgara">
+    <section class="kart"><h3>Tartım</h3>
+      <form class="form" id="fTartim">
+        <label class="tam">Üretici ${ureticiSec('tUretici', U.seciliUretici, 'Üretici seç')}</label>
+        <label>Brüt ağırlık (kg)<input id="tBrut" inputmode="decimal" placeholder="1000,0" autocomplete="off"></label>
+        <label>Çuval sayısı<input id="tCuval" inputmode="numeric" placeholder="20" autocomplete="off"></label>
+        <label class="tam">Getiren kişi (üretici değilse)<input id="tGetiren" autocomplete="off"></label>
+        <div class="tam not" id="tOnizle">Dara çuval başına ${kg(p.DARA)}; kantar kapasitesi ${kg(p.KAPASITE)}.</div>
+        <button class="ana tam" type="submit">Tartımı kaydet ve fiş kes</button>
+      </form>
+      ${S.sezon.kapali ? '<div class="rolnot">Sezon kapalı: tartım yapılamaz (409 SEZON_KAPALI).</div>' : ''}
+    </section>
+    <section class="kart"><h3>Üretici</h3>
+      <form class="form" id="fBul"><label>TCKN ile bul<input id="bTckn" inputmode="numeric" maxlength="11" placeholder="11 hane"></label><button type="submit">Bul</button></form>
+      ${sec ? `<div class="hesap"><span>Ad soyad</span><span>${esc(sec.ad + ' ' + sec.soyad)}</span><span>Vergi durumu</span><span>${VERGI_AD[sec.vergiDurumu]}</span><span>Telefon</span><span>${esc(sec.telefon)}</span><span>Bakiye</span><span>${tl(C.bakiye(S, sec.id))}</span></div>` : '<div class="not">Listeden seç ya da TCKN ile bul.</div>'}
+      <details><summary><b>Yeni üretici kaydı</b></summary>
+        <form class="form" id="fKayit" style="margin-top:12px">
+          <label>Ad<input id="kAd" autocomplete="off"></label><label>Soyad<input id="kSoyad" autocomplete="off"></label>
+          <label>TCKN<input id="kTckn" inputmode="numeric" maxlength="11"></label><label>Telefon<input id="kTel" inputmode="tel"></label>
+          <label class="tam">IBAN<input id="kIban" placeholder="TR00 0000 0000 0000 0000 0000 00"></label>
+          <label class="tam">Vergi durumu<select id="kVergi"><option value="MUSTAHSIL">Müstahsil (defter tutmayan; stopaj ve Bağ-Kur kesilir)</option><option value="FATURALI">Faturalı (yalnızca borsa kesintisi)</option></select></label>
+          <button class="ana tam" type="submit">Kaydet</button>
+        </form></details>
+    </section>
+  </div>
+  <section class="kart"><h3>Bugünün teslimatları · ${gun.length}</h3>${teslimatTablo(gun)}</section>`;
+};
+
+V.kalite = () => {
+  const bekleyen = S.teslimatlar.filter(t => t.durum === 'TARTILDI' || t.durum === 'ITIRAZDA');
+  const p = C.paramlar(S, simdi());
+  const son = S.teslimatlar.filter(t => t.olcum).slice().sort((a, b) => b.olcum.an.localeCompare(a.olcum.an)).slice(0, 8);
+  return bas('Kalite', `Numunenin çıtlak ve nem oranını gir. Sınıf: çıtlak ${yuzde(p.A_ESIK, 2)} ve üstü A, ${yuzde(p.B_ESIK, 2)} ve üstü B, altı C. Nem ${yuzde(p.NEM_ESIK, 1)} üstünde ağırlıktan düşülür, ${yuzde(p.NEM_RED, 1)} üstünde teslimat reddedilir.`, 'EKSPER') + `
+  <section class="kart"><h3>Ölçüm bekleyenler · ${bekleyen.length}</h3>
+  ${bekleyen.length ? bekleyen.map(t => `<form class="kart" style="background:var(--bg)" data-form="olcum" data-id="${esc(t.id)}">
+      <div class="satir" style="justify-content:space-between"><div><b>${esc(t.fisNo)}</b> · ${esc(ureticiAd(t.ureticiId))} · net ${kg(t.net)} · tartım ${tarih(t.tartimAni)}</div>${cip(t.durum)}</div>
+      <div class="form"><label>Çıtlak oranı (%)<input name="citlak" inputmode="decimal" placeholder="88,00" autocomplete="off"></label><label>Nem oranı (%)<input name="nem" inputmode="decimal" placeholder="9,0" autocomplete="off"></label><button class="ana" type="submit">Sınıflandır</button></div>
+      <div class="not" data-onizle>Değerleri yazınca sonuç burada görünür.</div></form>`).join('') : '<div class="bos">Ölçüm bekleyen teslimat yok.</div>'}
+  </section>
+  <section class="kart"><h3>Son ölçümler</h3>${teslimatTablo(son)}</section>`;
+};
+
+function onizle(t, citlakS, nemS) {
+  const c = C.sayi(citlakS, 2), n = C.sayi(nemS, 1);
+  if (c === null || n === null) return 'Değerleri yazınca sonuç burada görünür.';
+  if (c < 0 || c > 10000 || n < 0 || n > 1000) return 'Oranlar 0–100 arasında olmalı.';
+  const p = C.paramlar(S, t.tartimAni);
+  if (n > p.NEM_RED) return `<b style="color:var(--kirmizi)">Nem ${yuzde(p.NEM_RED, 1)} üstünde: teslimat reddedilecek.</b>`;
+  const sinif = C.sinifBul(c, p), f = C.gecerliFiyat(S, sinif, t.tartimAni);
+  if (f === null) return `<b style="color:var(--kirmizi)">${sinif} sınıfı için tartım anında fiyat yok (FIYAT_TANIMSIZ).</b>`;
+  const nk = C.nemKesintisi(t.net, n, p), d = t.net - nk;
+  const r = C.tutarHesapla(d, f, S.ureticiler.find(u => u.id === t.ureticiId).vergiDurumu, p);
+  return `Önizleme: sınıf <b>${sinif}</b> · nem kesintisi ${kg(nk)} · değerlenen ${kg(d)} · ${C.tl(f)} TL/kg · brüt ${tl(r.brut)} · kesinti ${tl(r.stopaj + r.borsa + r.bagkur)} · <b>hakediş ${tl(r.hakedis)}</b>`;
+}
+
+V.fiyat = () => {
+  const an = simdi();
+  const gec = ['A', 'B', 'C'].map(k => [k, C.gecerliFiyat(S, k, an)]);
+  const liste = S.fiyatlar.slice().sort((a, b) => b.baslangic.localeCompare(a.baslangic));
+  return bas('Fiyatlar', 'Her sınıfın fiyatı ayrı girilir ve gün içinde değişebilir. Bir teslimata, tartıldığı anda geçerli olan fiyat uygulanır; sonradan girilen fiyat onu değiştirmez. Geçmişe dönük fiyat girilemez.', 'YONETICI') + `
+  <div class="ozet">${gec.map(([k, f]) => `<div class="kart buyuk">${sinifRozet(k)}<b>${f === null ? '—' : C.tl(f)}</b><span>TL/kg · şu an geçerli</span></div>`).join('')}</div>
+  <div class="izgara">
+    <section class="kart"><h3>Yeni fiyat</h3>
+      <form class="form" id="fFiyat">
+        <label>Sınıf<select id="fSinif"><option>A</option><option>B</option><option>C</option></select></label>
+        <label>Fiyat (TL/kg)<input id="fTl" inputmode="decimal" placeholder="400,00" autocomplete="off"></label>
+        <label class="tam">Geçerlilik başlangıcı<input id="fBas" type="datetime-local" step="60" value="${an.slice(0, 16)}"></label>
+        <button class="ana tam" type="submit">Fiyatı kaydet</button>
+      </form></section>
+    <section class="kart"><h3>Fiyat geçmişi</h3>
+      ${liste.length ? `<div class="scroll"><table><thead><tr><th>Sınıf</th><th class="n">TL/kg</th><th>Geçerli olduğu an</th><th>Girildiği an</th></tr></thead><tbody>${liste.map(f => `<tr><td>${sinifRozet(f.sinif)}</td><td class="n">${C.tl(f.kurusKg)}</td><td>${tarih(f.baslangic)}</td><td>${tarih(f.giris)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="bos">Fiyat girilmemiş.</div>'}
+    </section>
+  </div>`;
+};
+
+V.avans = () => {
+  const uid = U.seciliUretici || (S.ureticiler[0] && S.ureticiler[0].id);
+  const an = simdi(), p = C.paramlar(S, an);
+  const lim = uid ? C.avansLimiti(S, uid, an) : 0;
+  const av = S.avanslar.slice().reverse();
+  const acik = uid ? C.acikHakedis(S, uid) : 0;
+  const verilen = uid ? S.avanslar.filter(a => a.ureticiId === uid && a.durum === 'VERILDI').reduce((a, x) => a + x.tutar, 0) : 0;
+  return bas('Avans', `Avans yalnızca sınıflandırılmış ama ödenmemiş hakedişe karşı verilir, en fazla bunun ${yuzde(p.AVANS_BP, 2)} kadarı. Böylece bir üreticiye ödenen toplam hiçbir zaman hakedişini aşmaz.`, 'YONETICI') + `
+  <div class="izgara">
+    <section class="kart"><h3>Avans ver</h3>
+      <label>Üretici ${ureticiSec('aUretici', uid)}</label>
+      <div class="ozet"><div class="buyuk"><b>${C.tl(acik)}</b><span>açık hakediş, TL</span></div><div class="buyuk"><b>${C.tl(verilen)}</b><span>mahsup edilmemiş avans, TL</span></div><div class="buyuk"><b style="color:var(--yesil)">${C.tl(lim)}</b><span>verilebilecek en yüksek avans, TL</span></div></div>
+      <form class="form" id="fAvans"><label>Tutar (TL)<input id="aTutar" inputmode="decimal" placeholder="${C.tl(lim).replace(/\./g, '')}" autocomplete="off"></label><button class="ana" type="submit">Avansı ver</button></form>
+    </section>
+    <section class="kart"><h3>Verilen avanslar</h3>
+      ${av.length ? `<div class="scroll"><table class="stack"><thead><tr><th>No</th><th>Üretici</th><th>Tarih</th><th class="n">Tutar</th><th>Durum</th></tr></thead><tbody>${av.map(a => `<tr><td>${esc(a.id)}</td><td>${esc(ureticiAd(a.ureticiId))}</td><td>${tarih(a.an)}</td><td class="n">${tl(a.tutar)}</td><td>${cip(a.durum)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="bos">Avans verilmedi.</div>'}
+    </section>
+  </div>`;
+};
+
+V.odeme = () => {
+  const satirlar = S.ureticiler.map(u => {
+    const sin = S.teslimatlar.filter(t => t.ureticiId === u.id && t.durum === 'SINIFLANDIRILDI');
+    return { u, adet: sin.length, hak: sin.reduce((a, t) => a + t.sonuc.hakedis, 0), av: S.avanslar.filter(a => a.ureticiId === u.id && a.durum === 'VERILDI').reduce((a, x) => a + x.tutar, 0), bak: C.bakiye(S, u.id), aktif: C.aktifOdeme(S, u.id) };
+  });
+  const od = S.odemeler.slice().reverse();
+  return bas('Ödemeler', 'Muhasebe, üreticinin ödenmemiş bütün sınıflandırılmış teslimatlarını tek ödemede toplar; avans ve düzeltmeler bu sırada düşülür. Yönetici onaylar, havaleyi banka gönderir.', ['MUHASEBE', 'YONETICI']) + `
+  <section class="kart"><h3>Ödenmeyi bekleyen hakedişler</h3>
+    <div class="scroll"><table class="stack"><thead><tr><th>Üretici</th><th class="n">Teslimat</th><th class="n">Hakediş</th><th class="n">Avans</th><th class="n">Bakiye</th><th></th></tr></thead><tbody>${satirlar.map(r => `<tr>
+      <td>${esc(r.u.ad + ' ' + r.u.soyad)}</td><td class="n">${r.adet}</td><td class="n">${tl(r.hak)}</td><td class="n">${tl(r.av)}</td><td class="n" style="${r.bak < 0 ? 'color:var(--kirmizi)' : ''}">${tl(r.bak)}</td>
+      <td>${r.aktif ? `<span class="not">${esc(r.aktif.id)} açık</span>` : `<button class="kucuk" data-act="odemeHazirla" data-id="${esc(r.u.id)}">Ödeme hazırla</button>`}</td></tr>`).join('')}</tbody></table></div>
+  </section>
+  <section class="kart"><h3>Ödemeler</h3>
+    ${od.length ? od.map(o => `<div class="kart" style="background:var(--bg)">
+      <div class="satir" style="justify-content:space-between"><div><b>${esc(o.id)}</b> · ${esc(ureticiAd(o.ureticiId))} · ${tarih(o.olusturma)}</div>${cip(o.durum)}</div>
+      <div class="hesap"><span>${o.teslimatIdleri.length} teslimatın hakedişi</span><span>${tl(o.hakedisToplami)}</span><span>Mahsup edilen avans</span><span>− ${tl(o.avansMahsup)}</span>${o.duzeltmeToplami ? `<span>Düzeltmeler</span><span>${tl(o.duzeltmeToplami)}</span>` : ''}<span class="top">Ödenecek</span><span class="top">${tl(o.odenecek)}</span></div>
+      <div class="satir">${o.durum === 'HAZIRLANDI' ? `<button class="ana kucuk" data-act="odemeOnay" data-id="${esc(o.id)}">Onayla</button><button class="kucuk tehlike" data-act="odemeIptal" data-id="${esc(o.id)}">İptal et</button>` : ''}
+      ${o.durum === 'ONAYLANDI' ? `<span class="not">Banka simülatörü:</span><button class="kucuk" data-act="banka" data-ok="1" data-id="${esc(o.id)}">Havale başarılı</button><button class="kucuk tehlike" data-act="banka" data-ok="0" data-id="${esc(o.id)}">Banka hatası</button>` : ''}</div>
+    </div>`).join('') : '<div class="bos">Henüz ödeme hazırlanmadı.</div>'}
+  </section>`;
+};
+
+V.stok = () => {
+  const st = C.stok(S), top = Math.max(1, st.A + st.B + st.C + st.analizBekleyen);
+  const cik = S.cikislar.slice().reverse();
+  return bas('Depo stoku', 'Fıstık sınıflandırıldığı anda kendi sınıfının stoğuna girer. Tartılmış ama ölçülmemiş miktar ayrı tutulur. Stok eksiye düşemez.', 'YONETICI') + `
+  <div class="ozet">${[['A', st.A], ['B', st.B], ['C', st.C]].map(([k, v]) => `<div class="kart buyuk">${sinifRozet(k)}<b>${C.kg(v)}</b><span>kg</span><div class="cubuk"><i style="width:${(v / top * 100).toFixed(1)}%"></i></div></div>`).join('')}
+  <div class="kart buyuk"><span class="cip c-TARTILDI" style="justify-self:start">Analiz bekleyen</span><b>${C.kg(st.analizBekleyen)}</b><span>kg</span><div class="cubuk"><i style="width:${(st.analizBekleyen / top * 100).toFixed(1)}%;background:var(--mute)"></i></div></div></div>
+  <div class="izgara">
+    <section class="kart"><h3>Stok çıkışı</h3>
+      <form class="form" id="fCikis"><label>Sınıf<select id="cSinif"><option>A</option><option>B</option><option>C</option></select></label><label>Miktar (kg)<input id="cKg" inputmode="decimal" autocomplete="off"></label>
+      <label>Neden<select id="cNeden"><option value="SATIS">Satış</option><option value="FIRE">Fire</option></select></label><button class="ana" type="submit">Çıkışı kaydet</button></form></section>
+    <section class="kart"><h3>Çıkışlar</h3>${cik.length ? `<div class="scroll"><table><thead><tr><th>Tarih</th><th>Sınıf</th><th class="n">Miktar</th><th>Neden</th></tr></thead><tbody>${cik.map(c => `<tr><td>${tarih(c.an)}</td><td>${sinifRozet(c.sinif)}</td><td class="n">${kg(c.kg)}</td><td>${c.neden === 'SATIS' ? 'Satış' : 'Fire'}</td></tr>`).join('')}</tbody></table></div>` : '<div class="bos">Çıkış yok.</div>'}</section>
+  </div>`;
+};
+
+V.dokum = () => {
+  const uid = U.rol === 'URETICI' ? U.oturumUretici : (U.seciliUretici || (S.ureticiler[0] && S.ureticiler[0].id));
+  let d = null, hataM = '';
+  try { d = C.dokum(S, U.rol, U.oturumUretici, uid); } catch (e) { hataM = e.status + ' · ' + e.kod + ' — ' + e.message; }
+  const secici = U.rol === 'URETICI'
+    ? `<label>Giriş yapan üretici ${ureticiSec('oUretici', U.oturumUretici)}</label><div class="not">Üretici rolünde yalnızca kendi dökümün görünür.</div>`
+    : `<label>Üretici ${ureticiSec('dUretici', uid)}</label>`;
+  if (!d) return bas('Üretici dökümü', 'Bir üreticinin bütün teslimatları, kesintileri, avansları ve ödemeleri.', ['YONETICI', 'MUHASEBE', 'URETICI']) + `<section class="kart">${secici}<div class="rolnot">${esc(hataM)}</div></section>`;
+  return bas('Üretici dökümü', 'Bir üreticinin bütün teslimatları, kesintileri, avansları ve ödemeleri.', ['YONETICI', 'MUHASEBE', 'URETICI']) + `
+  <section class="kart">${secici}
+    <div class="ozet"><div class="buyuk"><b>${C.tl(d.acikHakedis)}</b><span>açık hakediş, TL</span></div><div class="buyuk"><b style="${d.bakiye < 0 ? 'color:var(--kirmizi)' : 'color:var(--yesil)'}">${C.tl(d.bakiye)}</b><span>bakiye, TL (− ise borç)</span></div><div class="buyuk"><b>${d.teslimatlar.length}</b><span>teslimat</span></div><div class="buyuk"><b>${VERGI_AD[d.uretici.vergiDurumu]}</b><span>vergi durumu</span></div></div>
+  </section>
+  <section class="kart"><h3>Teslimatlar ve kesintiler</h3>
+    ${d.teslimatlar.length ? `<div class="scroll"><table class="stack"><thead><tr><th>Fiş</th><th>Tarih</th><th class="n">Değerlenen</th><th class="n">Brüt tutar</th><th class="n">Stopaj</th><th class="n">Borsa</th><th class="n">Bağ-Kur</th><th class="n">Hakediş</th><th>Durum</th></tr></thead><tbody>${d.teslimatlar.map(t => `<tr><td><button class="kucuk" data-act="detay" data-id="${esc(t.id)}">${esc(t.fisNo)}</button></td><td>${tarih(t.tartimAni)}</td>${t.sonuc ? `<td class="n">${kg(t.sonuc.degerlenen)}</td><td class="n">${tl(t.sonuc.brut)}</td><td class="n">${tl(t.sonuc.stopaj)}</td><td class="n">${tl(t.sonuc.borsa)}</td><td class="n">${tl(t.sonuc.bagkur)}</td><td class="n"><b>${tl(t.sonuc.hakedis)}</b></td>` : `<td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td>`}<td>${cip(t.durum)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="bos">Teslimat yok.</div>'}
+  </section>
+  <div class="izgara">
+    <section class="kart"><h3>Avanslar</h3>${d.avanslar.length ? `<table><tbody>${d.avanslar.map(a => `<tr><td>${tarih(a.an)}</td><td class="n">${tl(a.tutar)}</td><td>${cip(a.durum)}</td></tr>`).join('')}</tbody></table>` : '<div class="bos">Yok.</div>'}</section>
+    <section class="kart"><h3>Ödemeler</h3>${d.odemeler.length ? `<table><tbody>${d.odemeler.map(o => `<tr><td>${esc(o.id)}</td><td class="n">${tl(o.odenecek)}</td><td>${cip(o.durum)}</td></tr>`).join('')}</tbody></table>` : '<div class="bos">Yok.</div>'}</section>
+    <section class="kart"><h3>Düzeltme kayıtları</h3>${d.duzeltmeler.length ? `<table><tbody>${d.duzeltmeler.map(x => `<tr><td>${tarih(x.an)}<div class="not">${esc(x.aciklama)}</div></td><td class="n">${tl(x.tutar)}</td><td>${x.kapandi ? 'kapandı' : 'açık'}</td></tr>`).join('')}</tbody></table>` : '<div class="bos">Yok.</div>'}</section>
+  </div>`;
+};
+
+V.rapor = () => {
+  const gun = U.raporTarih || simdi().slice(0, 10);
+  let r, b, h = '';
+  try { r = C.raporGunluk(S, U.rol, gun); b = C.raporBorsa(S, U.rol, gun); } catch (e) { h = e.status + ' · ' + e.kod + ' — ' + e.message; }
+  const tarihGir = `<label style="max-width:240px">Gün<input type="date" id="rTarih" value="${esc(gun)}"></label>`;
+  if (h) return bas('Raporlar', 'Günlük alım raporu ve borsa tescil listesi.', ['YONETICI', 'MUHASEBE']) + `<section class="kart">${tarihGir}<div class="rolnot">${esc(h)}</div></section>`;
+  const toplam = ['A', 'B', 'C'].reduce((a, k) => ({ adet: a.adet + r.sinif[k].adet, kg: a.kg + r.sinif[k].kg, brut: a.brut + r.sinif[k].brut, hakedis: a.hakedis + r.sinif[k].hakedis }), { adet: 0, kg: 0, brut: 0, hakedis: 0 });
+  return bas('Raporlar', 'Günlük alım raporu ve borsa tescil listesi. Borsa dışı alımlar ertesi iş günü akşamına kadar tescil ettirilmelidir.', ['YONETICI', 'MUHASEBE']) + `
+  <section class="kart">${tarihGir}
+    <div class="ozet"><div class="buyuk"><b>${r.teslimatSayisi}</b><span>teslimat</span></div><div class="buyuk"><b>${C.kg(toplam.kg)}</b><span>kg değerlenen</span></div><div class="buyuk"><b>${C.tl(toplam.brut)}</b><span>TL brüt alım</span></div><div class="buyuk"><b>${r.bekleyen} · ${r.reddedilen}</b><span>ölçüm bekleyen · reddedilen</span></div></div>
+    <div class="scroll"><table><thead><tr><th>Sınıf</th><th class="n">Teslimat</th><th class="n">Değerlenen</th><th class="n">Brüt tutar</th><th class="n">Hakediş</th></tr></thead><tbody>${['A', 'B', 'C'].map(k => `<tr><td>${sinifRozet(k)}</td><td class="n">${r.sinif[k].adet}</td><td class="n">${kg(r.sinif[k].kg)}</td><td class="n">${tl(r.sinif[k].brut)}</td><td class="n">${tl(r.sinif[k].hakedis)}</td></tr>`).join('')}<tr><td><b>Toplam</b></td><td class="n"><b>${toplam.adet}</b></td><td class="n"><b>${kg(toplam.kg)}</b></td><td class="n"><b>${tl(toplam.brut)}</b></td><td class="n"><b>${tl(toplam.hakedis)}</b></td></tr></tbody></table></div>
+  </section>
+  <section class="kart"><h3>Borsa tescil listesi</h3>
+    ${b.length ? `<div class="scroll"><table class="stack"><thead><tr><th>Fiş</th><th>Üretici</th><th>Sınıf</th><th class="n">Miktar</th><th class="n">Brüt tutar</th><th class="n">Borsa kesintisi</th><th>Son tescil günü</th></tr></thead><tbody>${b.map(x => `<tr><td>${esc(x.fisNo)}</td><td>${esc(x.uretici.ad + ' ' + x.uretici.soyad)}</td><td>${sinifRozet(x.sinif)}</td><td class="n">${kg(x.kg)}</td><td class="n">${tl(x.brut)}</td><td class="n">${tl(x.borsa)}</td><td>${x.sonGun.split('-').reverse().join('.')}</td></tr>`).join('')}</tbody></table></div>` : '<div class="bos">Bu gün tescil edilecek alım yok.</div>'}
+  </section>`;
+};
+
+V.gunluk = () => bas('İşlem günlüğü', 'Her işlem kim tarafından, ne zaman yapıldığıyla kaydedilir (denetim izi). En yeni üstte.', null) + `
+  <section class="kart">${S.kayit.length ? `<div class="scroll"><table class="stack"><thead><tr><th>Zaman</th><th>Rol</th><th>İşlem</th><th>Ayrıntı</th></tr></thead><tbody>${S.kayit.slice(0, 300).map(k => `<tr><td>${tarih(k.an)}</td><td>${esc(ROL_AD[k.rol] || k.rol)}</td><td>${esc(k.olay)}</td><td>${esc(k.ayrinti)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="bos">Kayıt yok.</div>'}</section>`;
+
+const PARAM_AD = [
+  ['DARA', 'Çuval darası', 'kg', 1], ['KAPASITE', 'Kantar kapasitesi', 'kg', 1], ['A_ESIK', 'A sınıfı çıtlak eşiği', '%', 2], ['B_ESIK', 'B sınıfı çıtlak eşiği', '%', 2],
+  ['NEM_ESIK', 'Nem kesintisi eşiği', '%', 1], ['NEM_RED', 'Nem red sınırı', '%', 1], ['AVANS_BP', 'Avans oranı', '%', 2], ['STOPAJ_BP', 'Stopaj (müstahsil)', '%', 2],
+  ['BORSA_BP', 'Borsa tescil', '%', 2], ['BAGKUR_BP', 'Bağ-Kur (müstahsil)', '%', 2]
+];
+const paramGoster = (k, v, o) => k.endsWith('_BP') ? C.fmtSayi(v, 2) : C.fmtSayi(v, o);
+V.ayar = () => {
+  const p = C.paramlar(S, simdi());
+  return bas('Ayarlar', 'Oranlar ve eşikler sürümlü tutulur: bir değişiklik yalnızca kaydedildiği andan sonra tartılan teslimatlara uygulanır. Değerler örnektir ve müşteriyle doğrulanacaktır.', 'YONETICI') + `
+  <section class="kart"><h3>Parametreler</h3>
+    <form class="form" id="fParam">${PARAM_AD.map(([k, ad, birim, o]) => `<label>${ad} (${birim})<input data-p="${k}" data-o="${o}" inputmode="decimal" value="${paramGoster(k, p[k], o)}"></label>`).join('')}
+    <button class="ana tam" type="submit">Yeni parametre sürümünü kaydet</button></form>
+    <div class="not">${S.parametreler.length} sürüm. Son değişiklik: ${tarih(S.parametreler[S.parametreler.length - 1].baslangic)}</div>
+  </section>
+  <div class="izgara">
+    <section class="kart"><h3>Sezon ${S.sezon.yil}</h3><div>${S.sezon.kapali ? '<b style="color:var(--kirmizi)">Kapalı.</b> Tartım, sınıflandırma, itiraz ve düzeltme yapılamaz.' : '<b style="color:var(--yesil)">Açık.</b>'}</div>
+      <div class="satir">${S.sezon.kapali ? '<button data-act="sezonAc">Sezonu yeniden aç (demo)</button>' : '<button class="tehlike" data-act="sezonKapat">Sezonu kapat</button>'}</div></section>
+    <section class="kart"><h3>Veri</h3><div class="not">${MOD === 'sunucu' ? 'Veriler sunucuda tutulur; her işlem REST API üzerinden yapılır.' : 'Tarayıcı modu: veriler yalnızca bu tarayıcıda saklanır.'} Örnek veriler uydurmadır: kişiler, TCKN ve IBAN'lar gerçek değildir.</div>
+      ${MOD === 'yerel' || TEST_MODU ? '<div class="satir"><button data-act="ornek">Örnek veriyi yeniden yükle</button><button class="tehlike" data-act="sifirla">Her şeyi sil</button></div>' : '<div class="not">Örnek veri ve sıfırlama yalnızca test modunda (FISTIK_TEST_MODU=1) açıktır.</div>'}</section>
+  </div>`;
+};
+
+// ---- Teslimat ayrıntısı ----
+function detay(id) {
+  const t = S.teslimatlar.find(x => x.id === id); if (!t) return;
+  const u = S.ureticiler.find(x => x.id === t.ureticiId);
+  const r = t.sonuc;
+  ac(`<div class="dlg-bas"><div><h3>${esc(t.fisNo)}</h3><div class="not">${esc(u.ad + ' ' + u.soyad)} · ${VERGI_AD[u.vergiDurumu]} · tartım ${tarih(t.tartimAni)}</div></div>${cip(t.durum)}</div>
+   <div class="fis"><div class="hesap">
+     <span>Brüt ağırlık</span><span>${kg(t.brut)}</span><span>Dara (${t.cuval} çuval)</span><span>− ${kg(t.dara)}</span><span class="top">Net ağırlık</span><span class="top">${kg(t.net)}</span>
+     ${t.olcum ? `<span>Çıtlak · nem</span><span>${yuzde(t.olcum.citlak, 2)} · ${yuzde(t.olcum.nem, 1)}</span>` : ''}
+     ${r ? `<span>Nem kesintisi</span><span>− ${kg(r.nemKesintisi)}</span><span>Değerlenen · sınıf ${r.sinif}</span><span>${kg(r.degerlenen)}</span><span>Birim fiyat (tartım anı)</span><span>${C.tl(r.birimFiyat)} TL/kg</span><span class="top">Brüt tutar</span><span class="top">${tl(r.brut)}</span><span>Stopaj</span><span>− ${tl(r.stopaj)}</span><span>Borsa tescil</span><span>− ${tl(r.borsa)}</span><span>Bağ-Kur</span><span>− ${tl(r.bagkur)}</span><span class="top">Hakediş</span><span class="top">${tl(r.hakedis)}</span>` : ''}
+   </div>${t.getiren ? `<div class="not">Getiren: ${esc(t.getiren)}</div>` : ''}</div>
+   <div><b>Geçmiş</b><div class="zaman">${t.gecmis.map(g => `<div><b>${esc(g.olay)}</b>${tarih(g.an)} · ${esc(ROL_AD[g.rol] || g.rol)}${g.ayrinti ? ' · ' + esc(g.ayrinti) : ''}</div>`).join('')}</div></div>
+   <div class="satir">
+     ${t.durum === 'SINIFLANDIRILDI' && !t.itirazKullanildi ? `<button data-act="itiraz" data-id="${esc(t.id)}">İtiraz et</button>` : ''}
+     ${['TARTILDI', 'SINIFLANDIRILDI', 'ODENDI'].includes(t.durum) ? `<button data-act="duzeltAc" data-id="${esc(t.id)}">Tartımı düzelt</button>` : ''}
+     ${t.durum === 'TARTILDI' ? `<button class="tehlike" data-act="iptalAc" data-id="${esc(t.id)}">Teslimatı iptal et</button>` : ''}
+     <button data-act="kapat" style="margin-inline-start:auto">Kapat</button>
+   </div><div id="ekForm"></div>`);
+}
+
+// ---- Çizim ----
+function ciz() {
+  const ekran = (location.hash || '#kantar').slice(1);
+  const aktif = V[ekran] ? ekran : 'kantar';
+  document.getElementById('roller').innerHTML = C.ROLLER.map(r => `<button data-act="rol" data-rol="${r}" aria-pressed="${U.rol === r}">${ROL_AD[r]}</button>`).join('');
+  const bek = S.teslimatlar.filter(t => t.durum === 'TARTILDI' || t.durum === 'ITIRAZDA').length;
+  const odm = S.odemeler.filter(o => o.durum === 'HAZIRLANDI' || o.durum === 'ONAYLANDI').length;
+  const rozet = { kalite: bek, odeme: odm };
+  document.getElementById('menu').innerHTML = EKRANLAR.map(([k, ad]) => `<a href="#${k}" ${k === aktif ? 'aria-current="page"' : ''}>${ad}${rozet[k] ? `<span>${rozet[k]}</span>` : ''}</a>`).join('') + `<div class="alt"><b>${MOD === 'sunucu' ? 'Sunucuya bağlı' + (TEST_MODU ? ' · test modu' : '') : 'Tarayıcı modu'}</b><br>Örnek veriler uydurmadır. BMH-405 dönem projesi · Spesifikasyon Paketi (Aşama 2)</div>`;
+  const si = document.getElementById('saatGir');
+  if (document.activeElement !== si) si.value = simdi().slice(0, 16);
+  document.getElementById('gercekBtn').setAttribute('aria-pressed', U.saat.mod === 'gercek');
+  document.getElementById('ana').innerHTML = V[aktif]();
+}
+
+// ---- Olaylar ----
+const val = id => (document.getElementById(id) || {}).value;
+async function saatAyarla(deger) { U.saat = { mod: 'elle', deger }; await saatGonder(deger); kaydet(); ciz(); }
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const a = b.dataset.act, id = b.dataset.id;
+  if (a === 'rol') { U.rol = b.dataset.rol; if (U.rol === 'URETICI' && !U.oturumUretici && S.ureticiler[0]) U.oturumUretici = S.ureticiler[0].id; kaydet(); ciz(); tost('ok', ROL_AD[U.rol] + ' olarak giriş yapıldı'); }
+  else if (a === 'saat+') { const d = new Date(simdi()); d.setMinutes(d.getMinutes() + Number(b.dataset.dk)); await saatAyarla(yerel(d)); }
+  else if (a === 'saatGercek') { if (MOD === 'sunucu') await saatAyarla(yerel(new Date())); else { U.saat = { mod: 'gercek', deger: yerel(new Date()) }; kaydet(); ciz(); } tost('ok', 'Sistem saati gerçek saate ayarlandı'); }
+  else if (a === 'detay') detay(id);
+  else if (a === 'kapat') kapat();
+  else if (a === 'itiraz') { if (await yap('itiraz', id, 'İtiraz kaydedildi; teslimat yeniden ölçüm bekliyor')) detay(id); }
+  else if (a === 'duzeltAc') { const t = S.teslimatlar.find(x => x.id === id); document.getElementById('ekForm').innerHTML = `<form class="form" id="fDuzelt" data-id="${esc(id)}"><label>Yeni brüt (kg)<input id="dBrut" inputmode="decimal" value="${C.kg(t.brut).replace(/\./g, '')}"></label><label>Çuval<input id="dCuval" inputmode="numeric" value="${t.cuval}"></label><label class="tam">Gerekçe (zorunlu)<input id="dGerekce" autocomplete="off"></label><button class="ana tam" type="submit">Düzeltmeyi kaydet</button>${t.durum === 'ODENDI' ? '<div class="tam not">Teslimat ödendi: kayıt değişmez, fark bir düzeltme kaydıyla üreticinin bakiyesine yazılır.</div>' : ''}</form>`; }
+  else if (a === 'iptalAc') document.getElementById('ekForm').innerHTML = `<form class="form" id="fIptal" data-id="${esc(id)}"><label class="tam">İptal gerekçesi (zorunlu)<input id="iGerekce" autocomplete="off"></label><button class="tehlike tam" type="submit">İptal et</button></form>`;
+  else if (a === 'odemeHazirla') await yap('odemeHazirla', { ureticiId: id }, 'Ödeme hazırlandı; yönetici onayı bekliyor');
+  else if (a === 'odemeOnay') await yap('odemeOnay', id, 'Ödeme onaylandı');
+  else if (a === 'odemeIptal') await yap('odemeIptal', id, 'Ödeme iptal edildi; teslimatlar ödenmeyi bekliyor');
+  else if (a === 'banka') await yap('bankaSonucu', [id, b.dataset.ok === '1'], b.dataset.ok === '1' ? 'Havale gönderildi; teslimatlar ödendi' : 'Banka hatası işlendi; ödeme başarısız');
+  else if (a === 'sezonKapat') await yap('sezonKapat', null, 'Sezon kapatıldı');
+  else if (a === 'sezonAc') await yap('sezonAc', null, 'Sezon yeniden açıldı');
+  else if (a === 'ornek') { if (MOD === 'sunucu') await ornekVeriSunucu(); else ornekVeri(); kaydet(); ciz(); tost('ok', 'Örnek veri yüklendi'); }
+  else if (a === 'sifirla') { ac(`<div class="dlg-bas"><h3>Her şey silinsin mi?</h3></div><p>Bütün üreticiler, teslimatlar, avanslar ve ödemeler silinir. Geri alınamaz.</p><div class="satir"><button class="tehlike" data-act="sifirlaEvet">Evet, sil</button><button data-act="kapat">Vazgeç</button></div>`); }
+  else if (a === 'sifirlaEvet') {
+    if (MOD === 'sunucu') { await fetch('/_test/sifirla', { method: 'POST' }); await yenile(); } else S = C.yeniDurum();
+    U = { rol: 'YONETICI', saat: { mod: MOD === 'sunucu' ? 'elle' : 'gercek', deger: yerel(new Date()) }, oturumUretici: null, seciliUretici: null, raporTarih: null };
+    await saatGonder(U.saat.deger); kaydet(); kapat(); ciz(); tost('ok', 'Bütün veriler silindi');
+  }
+});
+
+document.addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target, an = simdi();
+  if (f.id === 'fTartim') {
+    const r = await yap('tartim', { ureticiId: val('tUretici'), brutKg: val('tBrut'), cuvalSayisi: val('tCuval') === '' ? null : Number(val('tCuval')), getirenKisi: val('tGetiren') }, 'Tartım kaydedildi');
+    if (r) detay(r.id);
+  } else if (f.id === 'fBul') {
+    try { const u = C.ureticiBul(S, val('bTckn')); U.seciliUretici = u.id; kaydet(); ciz(); }
+    catch (er) { tost('hata', er.status + ' · ' + er.kod, er.message); }
+  } else if (f.id === 'fKayit') {
+    const u = await yap('ureticiKaydet', { ad: val('kAd'), soyad: val('kSoyad'), tckn: val('kTckn'), telefon: val('kTel'), iban: val('kIban'), vergiDurumu: val('kVergi') }, 'Üretici kaydedildi');
+    if (u) { U.seciliUretici = u.id; kaydet(); ciz(); }
+  } else if (f.dataset.form === 'olcum') {
+    await yap('siniflandir', [f.dataset.id, { citlakOrani: f.citlak.value, nemOrani: f.nem.value }], 'Sınıflandırma kaydedildi');
+  } else if (f.id === 'fFiyat') {
+    const bas = val('fBas'); await yap('fiyatGir', { sinif: val('fSinif'), tlKg: val('fTl'), baslangic: bas ? (bas.length === 16 ? bas + ':00' : bas) : an }, 'Fiyat kaydedildi');
+  } else if (f.id === 'fAvans') {
+    await yap('avansVer', { ureticiId: val('aUretici'), tutar: val('aTutar') }, 'Avans verildi');
+  } else if (f.id === 'fCikis') {
+    await yap('stokCikis', { sinif: val('cSinif'), kg: val('cKg'), neden: val('cNeden') }, 'Stok çıkışı kaydedildi');
+  } else if (f.id === 'fDuzelt') {
+    const id = f.dataset.id; if (await yap('duzelt', [id, { brutKg: val('dBrut'), cuvalSayisi: Number(val('dCuval')), gerekce: val('dGerekce') }], 'Düzeltme kaydedildi')) detay(id);
+  } else if (f.id === 'fIptal') {
+    const id = f.dataset.id; if (await yap('teslimatIptal', [id, { gerekce: val('iGerekce') }], 'Teslimat iptal edildi')) detay(id);
+  } else if (f.id === 'fParam') {
+    const yeni = {}; let bozuk = '';
+    for (const inp of f.querySelectorAll('[data-p]')) { const v = C.sayi(inp.value, Number(inp.dataset.o)); if (v === null) bozuk = inp.dataset.p; yeni[inp.dataset.p] = v; }
+    if (bozuk) tost('hata', '422 · GECERSIZ_PARAMETRE', bozuk + ' sayı olmalı');
+    else await yap('paramGuncelle', yeni, 'Yeni parametre sürümü kaydedildi');
+  }
+});
+
+document.addEventListener('input', e => {
+  const f = e.target.closest('[data-form="olcum"]');
+  if (f) { const t = S.teslimatlar.find(x => x.id === f.dataset.id); f.querySelector('[data-onizle]').innerHTML = onizle(t, f.citlak.value, f.nem.value); }
+  if (e.target.id === 'tBrut' || e.target.id === 'tCuval') {
+    const p = C.paramlar(S, simdi()), b = C.sayi(val('tBrut'), 1), c = Number(val('tCuval') || 0);
+    const el = document.getElementById('tOnizle');
+    if (b !== null && Number.isInteger(c) && c >= 0) el.innerHTML = `Dara ${kg(c * p.DARA)} · <b>net ${kg(b - c * p.DARA)}</b>`;
+  }
+});
+document.addEventListener('change', async e => {
+  const id = e.target.id;
+  if (['tUretici', 'aUretici', 'dUretici'].includes(id)) { U.seciliUretici = e.target.value || null; kaydet(); ciz(); }
+  else if (id === 'oUretici') { U.oturumUretici = e.target.value; kaydet(); ciz(); }
+  else if (id === 'rTarih') { U.raporTarih = e.target.value; kaydet(); ciz(); }
+  else if (id === 'saatGir' && e.target.value) await saatAyarla(e.target.value.slice(0, 16) + ':00');
+});
+addEventListener('hashchange', ciz);
+dlg.addEventListener('click', e => { if (e.target === dlg) kapat(); });
+
+async function basla() {
+  let sunucu = null;
+  if (location.protocol.startsWith('http')) {
+    try { const r = await fetch('/api/v1/saat', { cache: 'no-store' }); if (r.ok) sunucu = await r.json(); } catch (e) { }
+  }
+  if (sunucu && sunucu.an) {
+    MOD = 'sunucu'; TEST_MODU = !!sunucu.testModu;
+    try { U = JSON.parse(localStorage.getItem(ANAHTAR + '-arayuz')).U; } catch (e) { U = null; }
+    if (!U) U = { rol: 'KANTARCI', saat: { mod: 'elle', deger: sunucu.an.slice(0, 19) }, oturumUretici: null, seciliUretici: null, raporTarih: null };
+    await yenile();
+    if (TEST_MODU && !S.ureticiler.length) await ornekVeriSunucu();
+    else if (TEST_MODU) U.saat.deger = sunucu.an.slice(0, 19);
+    document.querySelector('.saat').style.display = TEST_MODU ? '' : 'none';
+  } else if (!yukle()) { ornekVeri(); kaydet(); }
+  ciz();
+}
+basla();
+}
+</script>
+</body>
+</html>

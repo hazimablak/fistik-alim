@@ -1,0 +1,24 @@
+# Gece hattı: pahalı testler (uzun özellik testleri ve mutasyon testi).
+name: gece
+
+on:
+  schedule:
+    - cron: "17 0 * * *"   # her gece 03:17 (Türkiye)
+  workflow_dispatch:
+
+jobs:
+  uzun-testler:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[test]"
+      - name: Özellik testleri (1.000 örnek)
+        env:
+          FISTIK_OZELLIK_ORNEK: "1000"
+        run: pytest tests/test_ozellik.py
+      - name: Mutasyon testi (15 kendi hatalı sürümümüz; hedef 15/15)
+        run: python mutantlar/calistir.py

@@ -1,0 +1,3 @@
+# Test paketine ve mutantlara yapılan her değişiklik doğrulayıcının onayını ister (Hafta 12).
+/tests/      @hazimablak
+/mutantlar/  @hazimablak

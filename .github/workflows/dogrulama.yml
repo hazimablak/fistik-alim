@@ -1,0 +1,51 @@
+# Doğrulama hattı (Hafta 12). Her adım bir kalite kapısıdır; geçilmezse değişiklik birleştirilmez.
+name: dogrulama
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  dogrulama:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Kurulum
+        run: pip install -e ".[test]"
+      - name: "1 · Biçim ve statik denetim"
+        run: ruff check fistik tests mutantlar scripts
+      - name: "2 · Tarayıcı çekirdeğinin testleri"
+        run: node web/test_cekirdek.js
+      - name: "3 · Kara kutu kabul, sınır, karar tablosu, durum, girdi, yetki testleri"
+        run: pytest tests --ignore=tests/test_ozellik.py
+      - name: "4 · Özellik testleri (kısa sürüm)"
+        env:
+          FISTIK_OZELLIK_ORNEK: "40"
+        run: pytest tests/test_ozellik.py
+      - name: "5 · Web sayfası çekirdekle güncel mi?"
+        run: |
+          python scripts/web_derle.py
+          git diff --exit-code web/index.html
+      - name: "6 · Bağımlılık taraması (bilinen açıklar, uydurulmuş paketler)"
+        run: pip-audit --skip-editable
+
+  test-dosyasi-kapisi:
+    # Agent ya da biri test dosyasını değiştirdiyse insan onayı (etiket) olmadan birleştirilmez (Hafta 11–12).
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Test dosyası değişti mi?
+        env:
+          ETIKETLER: ${{ toJson(github.event.pull_request.labels.*.name) }}
+          TABAN: ${{ github.event.pull_request.base.sha }}
+        run: python scripts/test_degisikligi_kontrol.py "$TABAN"

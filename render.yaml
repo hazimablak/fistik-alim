@@ -1,0 +1,19 @@
+# Render "Blueprint": depoyu Render'a bağlayınca sunucu bu ayarlarla kurulur.
+# Canlı sürüm bir gösterim (demo) sunucusudur: test modu açıktır, böylece arayüzdeki
+# saat ayarı ve "örnek veri" düğmesi çalışır. Kayıtlar bellekte tutulur; sunucu
+# uyuyup uyanınca (ücretsiz planda 15 dk hareketsizlikten sonra) sıfırlanır.
+services:
+  - type: web
+    name: fistik-alim
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: pip install -e .
+    startCommand: uvicorn fistik.api.uygulama:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/v1/saat
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: FISTIK_TEST_MODU
+        value: "1"

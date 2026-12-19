@@ -1,0 +1,433 @@
+"""REST API bağdaştırıcısı: Spesifikasyon Paketi'ndeki arayüz sözleşmesi.
+
+Taban adres /api/v1. Her istek `Authorization: Bearer <token>` taşır:
+  KANTARCI · EKSPER · MUHASEBE · YONETICI · BANKA · URETICI:<uretici-id>
+Ondalık değerler metin olarak gider ve gelir ("1000.0", "388080.00").
+Hatalar: {"hata": KOD, "mesaj": ..., "ayrinti": {...}}.
+"""
+from __future__ import annotations
+
+import os
+import threading
+from pathlib import Path
+from typing import Any
+
+from fastapi import FastAPI, Request
+from fastapi.responses import FileResponse, JSONResponse
+
+from fistik.alan import avans, fiyat, kalite, odeme, rapor, stok, tartim, uretici, yetki
+from fistik.alan.temel import Hata, Teslimat, iz, kg, metin, sayi, tl
+from fistik.baglastiricilar.bellek import BellekDepo, SahteSaat, SistemSaati
+
+TZ = "+03:00"
+PARAM_ONDALIK = {"DARA": 1, "KAPASITE": 1, "A_ESIK": 2, "B_ESIK": 2, "NEM_ESIK": 1, "NEM_RED": 1,
+                 "AVANS_BP": 2, "STOPAJ_BP": 2, "BORSA_BP": 2, "BAGKUR_BP": 2}
+WEB = Path(__file__).resolve().parents[2] / "web" / "index.html"
+
+
+def zaman(an: str | None) -> str | None:
+    return an + TZ if an else None
+
+
+def zaman_oku(v: Any) -> str | None:
+    """'2026-09-15T10:00', '...:00', '...+03:00' → '2026-09-15T10:00:00'."""
+    if v in (None, ""):
+        return None
+    s = str(v).strip().replace(" ", "T")
+    if s.endswith(TZ):
+        s = s[: -len(TZ)]
+    if len(s) == 16:
+        s += ":00"
+    if len(s) != 19 or s[10] != "T":
+        raise Hata(400, "GECERSIZ_ISTEK", "Zaman YYYY-AA-GGTSS:DD[:ss] biçiminde olmalı")
+    return s
+
+
+# ---- JSON biçimleri ----------------------------------------------------------
+
+def j_uretici(u) -> dict:
+    return {"ureticiId": u.id, "ad": u.ad, "soyad": u.soyad, "tckn": u.tckn, "telefon": u.telefon,
+            "iban": u.iban, "vergiDurumu": u.vergi_durumu}
+
+
+def j_teslimat(t: Teslimat) -> dict:
+    r = t.sonuc
+    return {
+        "teslimatId": t.id, "fisNo": t.fis_no, "ureticiId": t.uretici_id, "tartimAni": zaman(t.tartim_ani),
+        "brutKg": kg(t.brut), "cuvalSayisi": t.cuval, "daraKg": kg(t.dara), "netKg": kg(t.net),
+        "getirenKisi": t.getiren or None, "durum": t.durum.value, "itirazKullanildi": t.itiraz_kullanildi,
+        "citlakOrani": metin(t.olcum.citlak, 2) if t.olcum else None,
+        "nemOrani": metin(t.olcum.nem, 1) if t.olcum else None,
+        "sinif": r.sinif if r else None, "nemKesintisiKg": kg(r.nem_kesintisi) if r else None,
+        "degerlenenKg": kg(r.degerlenen) if r else None, "birimFiyat": tl(r.birim_fiyat) if r else None,
+        "brutTutar": tl(r.brut) if r else None,
+        "kesintiler": {"stopaj": tl(r.stopaj), "borsa": tl(r.borsa), "bagkur": tl(r.bagkur)} if r else None,
+        "hakedis": tl(r.hakedis) if r else None, "odemeId": t.odeme_id,
+    }
+
+
+def j_gecmis(g: list[dict]) -> list[dict]:
+    return [{**x, "an": zaman(x["an"])} for x in g]
+
+
+def j_odeme(o) -> dict:
+    return {"odemeId": o.id, "ureticiId": o.uretici_id, "teslimatIdleri": o.teslimat_idleri,
+            "avansIdleri": o.avans_idleri, "duzeltmeIdleri": o.duzeltme_idleri,
+            "hakedisToplami": tl(o.hakedis_toplami), "avansMahsup": tl(o.avans_mahsup),
+            "duzeltmeToplami": tl(o.duzeltme_toplami), "odenecek": tl(o.odenecek),
+            "durum": o.durum.value, "olusturma": zaman(o.olusturma), "bankaReferans": o.banka_referans,
+            "gecmis": j_gecmis(o.gecmis)}
+
+
+def j_avans(a) -> dict:
+    return {"avansId": a.id, "ureticiId": a.uretici_id, "tutar": tl(a.tutar), "an": zaman(a.an),
+            "durum": a.durum.value, "odemeId": a.odeme_id}
+
+
+def j_duzeltme(x) -> dict:
+    return {"duzeltmeId": x.id, "ureticiId": x.uretici_id, "teslimatId": x.teslimat_id, "tutar": tl(x.tutar),
+            "aciklama": x.aciklama, "an": zaman(x.an), "kapandi": x.kapandi}
+
+
+def j_stok(d) -> dict:
+    s = stok.hesapla(d)
+    return {"sezon": d.sezon_yil, "sezonKapali": d.sezon_kapali, "analizBekleyenKg": kg(s["analiz_bekleyen"]),
+            "siniflar": {k: kg(s[k]) for k in "ABC"}}
+
+
+def j_param(p: dict[str, int]) -> dict:
+    return {k: metin(v, PARAM_ONDALIK[k]) for k, v in p.items()}
+
+
+def _deve(ad: str) -> str:
+    parca = ad.split("_")
+    return parca[0] + "".join(x.title() for x in parca[1:])
+
+
+def _arayuz_bicimi(v: Any) -> Any:
+    """Arayüz özeti: iç kayıtları tam sayı birimleriyle, deveHörgücü adlarla verir."""
+    from dataclasses import fields, is_dataclass
+    from enum import Enum
+    if is_dataclass(v):
+        return {_deve(f.name): _arayuz_bicimi(getattr(v, f.name)) for f in fields(v)}
+    if isinstance(v, Enum):
+        return v.value
+    if isinstance(v, dict):
+        return {k: _arayuz_bicimi(x) for k, x in v.items()}
+    if isinstance(v, list):
+        return [_arayuz_bicimi(x) for x in v]
+    return v
+
+
+# ---- Uygulama ----------------------------------------------------------------
+
+def uygulama_olustur(test_modu: bool | None = None) -> FastAPI:
+    if test_modu is None:
+        test_modu = os.environ.get("FISTIK_TEST_MODU") == "1"
+    app = FastAPI(title="Fıstık Alım Sistemi", version="1.0.0",
+                  description="BMH-405 dönem projesi · Siirt fıstığı alım ve üretici ödeme sistemi")
+    durum: dict[str, Any] = {"d": BellekDepo(), "saat": SahteSaat() if test_modu else SistemSaati()}
+    kilit = threading.Lock()  # D-6: aynı anda gelen istekler sırayla işlenir
+
+    @app.exception_handler(Hata)
+    async def _hata(_: Request, e: Hata):
+        return JSONResponse({"hata": e.kod, "mesaj": e.mesaj, "ayrinti": e.ayrinti}, status_code=e.status)
+
+    def oturum(req: Request) -> tuple[str, str | None]:
+        h = req.headers.get("authorization", "")
+        if not h.startswith("Bearer "):
+            raise Hata(401, "KIMLIK_YOK", "Authorization: Bearer <token> başlığı gerekli")
+        tok = h[7:].strip()
+        if tok.startswith("URETICI:"):
+            return "URETICI", tok[8:]
+        if tok in yetki.ROLLER or tok == "BANKA":
+            return tok, None
+        raise Hata(401, "KIMLIK_YOK", "Geçersiz token")
+
+    async def govde(req: Request) -> dict:
+        try:
+            b = await req.json()
+        except Exception:
+            raise Hata(400, "GECERSIZ_ISTEK", "Gövde geçerli JSON olmalı") from None
+        if not isinstance(b, dict):
+            raise Hata(400, "GECERSIZ_ISTEK", "Gövde bir JSON nesnesi olmalı")
+        return b
+
+    def islem(f):
+        with kilit:
+            return f(durum["d"], durum["saat"].simdi())
+
+    A = "/api/v1"
+
+    # Üreticiler
+    @app.post(A + "/ureticiler", status_code=201)
+    async def uretici_kaydet(req: Request):
+        rol, _ = oturum(req)
+        b = await govde(req)
+        u = islem(lambda d, an: uretici.kaydet(d, rol, an, b.get("ad"), b.get("soyad"), b.get("tckn"),
+                                               b.get("telefon"), b.get("iban"), b.get("vergiDurumu")))
+        return {"ureticiId": u.id}
+
+    @app.get(A + "/ureticiler")
+    async def uretici_listele(req: Request, tckn: str | None = None):
+        rol, _ = oturum(req)
+        if tckn is not None:
+            return j_uretici(islem(lambda d, an: uretici.bul_tckn(d, rol, tckn)))
+        yetki.kontrol(rol, "uretici_bul")
+        return [j_uretici(u) for u in reversed(durum["d"].ureticiler)]
+
+    @app.get(A + "/ureticiler/{uid}/dokum")
+    async def uretici_dokum(req: Request, uid: str):
+        rol, oturum_u = oturum(req)
+        r = islem(lambda d, an: rapor.dokum(d, rol, oturum_u, uid))
+        return {"uretici": j_uretici(r["uretici"]), "teslimatlar": [j_teslimat(t) for t in r["teslimatlar"]],
+                "avanslar": [j_avans(a) for a in r["avanslar"]], "odemeler": [j_odeme(o) for o in r["odemeler"]],
+                "duzeltmeler": [j_duzeltme(x) for x in r["duzeltmeler"]],
+                "acikHakedis": tl(r["acik_hakedis"]), "bakiye": tl(r["bakiye"])}
+
+    # Fiyatlar ve parametreler
+    @app.post(A + "/fiyatlar", status_code=201)
+    async def fiyat_gir(req: Request):
+        rol, _ = oturum(req)
+        b = await govde(req)
+        bas = zaman_oku(b.get("gecerlilikBaslangic"))
+        f = islem(lambda d, an: fiyat.fiyat_gir(d, rol, an, b.get("sinif"), b.get("tlKg"), bas))
+        return {"fiyatId": f.id, "sinif": f.sinif, "tlKg": tl(f.kurus_kg), "gecerlilikBaslangic": zaman(f.baslangic)}
+
+    @app.get(A + "/fiyatlar/gecerli")
+    async def fiyat_gecerli(req: Request, an: str | None = None):
+        oturum(req)
+        zaman_ = zaman_oku(an) or durum["saat"].simdi()
+        d = durum["d"]
+        return {k: (tl(v) if (v := fiyat.gecerli_fiyat(d, k, zaman_)) is not None else None) for k in "ABC"}
+
+    @app.get(A + "/fiyatlar")
+    async def fiyat_listele(req: Request):
+        oturum(req)
+        fs = sorted(durum["d"].fiyatlar, key=lambda f: (f.baslangic, f.id), reverse=True)
+        return [{"fiyatId": f.id, "sinif": f.sinif, "tlKg": tl(f.kurus_kg), "gecerlilikBaslangic": zaman(f.baslangic),
+                 "girildigiAn": zaman(f.giris)} for f in fs]
+
+    @app.get(A + "/parametreler")
+    async def param_oku(req: Request):
+        oturum(req)
+        return j_param(fiyat.parametreler(durum["d"], durum["saat"].simdi()))
+
+    @app.post(A + "/parametreler", status_code=201)
+    async def param_yaz(req: Request):
+        rol, _ = oturum(req)
+        b = await govde(req)
+        yeni = {}
+        for k, v in b.items():
+            if k not in PARAM_ONDALIK:
+                raise Hata(400, "GECERSIZ_ISTEK", f"Bilinmeyen parametre: {k}")
+            yeni[k] = sayi(v, PARAM_ONDALIK[k])
+            if yeni[k] is None:
+                raise Hata(422, "GECERSIZ_PARAMETRE", f"{k} geçersiz")
+        return j_param(islem(lambda d, an: fiyat.parametre_guncelle(d, rol, an, yeni)))
+
+    # Teslimatlar
+    @app.post(A + "/teslimatlar", status_code=201)
+    async def tartim_kaydet(req: Request):
+        rol, _ = oturum(req)
+        b = await govde(req)
+        t = islem(lambda d, an: tartim.tart(d, rol, an, b.get("ureticiId"), b.get("brutKg"),
+                                            b.get("cuvalSayisi"), b.get("getirenKisi")))
+        return j_teslimat(t)
+
+    @app.get(A + "/teslimatlar")
+    async def teslimat_listele(req: Request, ureticiId: str | None = None,
+                               tarih: str | None = None):
+        rol, _ = oturum(req)
+        yetki.kontrol(rol, "personel_okuma")
+        q = req.query_params
+        st = q.get("durum")
+        ts = [t for t in durum["d"].teslimatlar
+              if (not ureticiId or t.uretici_id == ureticiId) and (not st or t.durum.value == st)
+              and (not tarih or t.tartim_ani[:10] == tarih)]
+        return [j_teslimat(t) for t in sorted(ts, key=lambda x: (x.tartim_ani, x.id), reverse=True)]
+
+    @app.get(A + "/teslimatlar/{tid}")
+    async def teslimat_getir(req: Request, tid: str):
+        rol, _ = oturum(req)
+        yetki.kontrol(rol, "personel_okuma")
+        t = tartim.getir(durum["d"], tid)
+        return {"teslimat": j_teslimat(t), "gecmis": j_gecmis(t.gecmis)}
+
+    @app.post(A + "/teslimatlar/{tid}/siniflandirma")
+    async def siniflandir(req: Request, tid: str):
+        rol, _ = oturum(req)
+        b = await govde(req)
+        return j_teslimat(islem(lambda d, an: kalite.siniflandir(d, rol, an, tid, b.get("citlakOrani"), b.get("nemOrani"))))
+
+    @app.post(A + "/teslimatlar/{tid}/itiraz")
+    async def itiraz(req: Request, tid: str):
+        rol, _ = oturum(req)
+        return j_teslimat(islem(lambda d, an: kalite.itiraz(d, rol, an, tid)))
+
+    @app.post(A + "/teslimatlar/{tid}/duzeltme")
+    async def duzelt(req: Request, tid: str):
+        rol, _ = oturum(req)
+        b = await govde(req)
+        r = islem(lambda d, an: tartim.duzelt(d, rol, an, tid, b.get("brutKg"), b.get("cuvalSayisi"), b.get("gerekce")))
+        if "duzeltme" in r:
+            return JSONResponse({"duzeltmeKaydi": j_duzeltme(r["duzeltme"])}, status_code=201)
+        return {"teslimat": j_teslimat(r["teslimat"])}
+
+    @app.post(A + "/teslimatlar/{tid}/iptal")
+    async def teslimat_iptal(req: Request, tid: str):
+        rol, _ = oturum(req)
+        b = await govde(req)
+        return j_teslimat(islem(lambda d, an: tartim.iptal(d, rol, an, tid, b.get("gerekce"))))
+
+    # Avans
+    @app.post(A + "/avanslar", status_code=201)
+    async def avans_ver(req: Request):
+        rol, _ = oturum(req)
+        b = await govde(req)
+
+        def f(d, an):
+            a = avans.ver(d, rol, an, b.get("ureticiId"), b.get("tutar"))
+            return {"avansId": a.id, "tutar": tl(a.tutar), "bakiye": tl(odeme.bakiye(d, a.uretici_id))}
+        return islem(f)
+
+    @app.get(A + "/avanslar/limit")
+    async def avans_limit(req: Request, ureticiId: str):
+        rol, _ = oturum(req)
+        yetki.kontrol(rol, "avans_ver")
+        d = durum["d"]
+        uretici.getir(d, ureticiId)
+        return {"ureticiId": ureticiId, "izinVerilen": tl(avans.limit(d, ureticiId, durum["saat"].simdi())),
+                "acikHakedis": tl(odeme.acik_hakedis(d, ureticiId))}
+
+    # Ödemeler
+    @app.post(A + "/odemeler", status_code=201)
+    async def odeme_hazirla(req: Request):
+        rol, _ = oturum(req)
+        b = await govde(req)
+        return j_odeme(islem(lambda d, an: odeme.hazirla(d, rol, an, b.get("ureticiId"))))
+
+    @app.get(A + "/odemeler")
+    async def odeme_listele(req: Request):
+        rol, _ = oturum(req)
+        yetki.kontrol(rol, "personel_okuma")
+        return [j_odeme(o) for o in reversed(durum["d"].odemeler)]
+
+    @app.post(A + "/odemeler/{oid}/onay")
+    async def odeme_onay(req: Request, oid: str):
+        rol, _ = oturum(req)
+        return j_odeme(islem(lambda d, an: odeme.onayla(d, rol, an, oid)))
+
+    @app.post(A + "/odemeler/{oid}/iptal")
+    async def odeme_iptal(req: Request, oid: str):
+        rol, _ = oturum(req)
+        return j_odeme(islem(lambda d, an: odeme.iptal(d, rol, an, oid)))
+
+    @app.post(A + "/odemeler/{oid}/banka-sonucu")
+    async def banka_sonucu(req: Request, oid: str):
+        rol, _ = oturum(req)
+        b = await govde(req)
+        return j_odeme(islem(lambda d, an: odeme.banka_sonucu(d, rol, an, oid, b.get("basarili"), b.get("referans"))))
+
+    # Stok, raporlar, sezon, günlük
+    @app.get(A + "/stok")
+    async def stok_oku(req: Request):
+        rol, _ = oturum(req)
+        yetki.kontrol(rol, "personel_okuma")
+        return j_stok(durum["d"])
+
+    @app.post(A + "/stok/cikislar", status_code=201)
+    async def stok_cikis(req: Request):
+        rol, _ = oturum(req)
+        b = await govde(req)
+        islem(lambda d, an: stok.cikis(d, rol, an, b.get("sinif"), b.get("kg"), b.get("neden")))
+        return j_stok(durum["d"])
+
+    @app.get(A + "/raporlar/gunluk-alim")
+    async def rapor_gunluk(req: Request, tarih: str | None = None):
+        rol, _ = oturum(req)
+        r = islem(lambda d, an: rapor.gunluk_alim(d, rol, tarih or an[:10]))
+        return {**r, "sinif": {k: {"adet": v["adet"], "kg": kg(v["kg"]), "brutTutar": tl(v["brut"]),
+                                   "hakedis": tl(v["hakedis"])} for k, v in r["sinif"].items()}}
+
+    @app.get(A + "/raporlar/borsa-tescil")
+    async def rapor_borsa(req: Request, tarih: str | None = None):
+        rol, _ = oturum(req)
+        r = islem(lambda d, an: rapor.borsa_tescil(d, rol, tarih or an[:10]))
+        return [{"fisNo": x["teslimat"].fis_no, "ureticiId": x["uretici"].id,
+                 "uretici": x["uretici"].ad + " " + x["uretici"].soyad, "sinif": x["teslimat"].sonuc.sinif,
+                 "kg": kg(x["teslimat"].sonuc.degerlenen), "brutTutar": tl(x["teslimat"].sonuc.brut),
+                 "borsaKesintisi": tl(x["teslimat"].sonuc.borsa), "sonTescilGunu": x["son_gun"]} for x in r]
+
+    @app.post(A + "/sezon/kapat")
+    async def sezon_kapat(req: Request):
+        rol, _ = oturum(req)
+
+        def f(d, an):
+            yetki.kontrol(rol, "sezon")
+            d.sezon_kapali = True
+            iz(d, an, rol, "Sezon", f"{d.sezon_yil} sezonu kapatıldı")
+            return {"sezon": d.sezon_yil, "sezonKapali": True}
+        return islem(f)
+
+    @app.post(A + "/sezon/ac")
+    async def sezon_ac(req: Request):
+        rol, _ = oturum(req)
+
+        def f(d, an):
+            yetki.kontrol(rol, "sezon")
+            d.sezon_kapali = False
+            iz(d, an, rol, "Sezon", f"{d.sezon_yil} sezonu açıldı")
+            return {"sezon": d.sezon_yil, "sezonKapali": False}
+        return islem(f)
+
+    @app.get(A + "/kayitlar")
+    async def kayitlar(req: Request):
+        rol, _ = oturum(req)
+        yetki.kontrol(rol, "personel_okuma")
+        return [{**k, "an": zaman(k["an"])} for k in durum["d"].kayit[:500]]
+
+
+    @app.get(A + "/arayuz/ozet", include_in_schema=False)
+    async def arayuz_ozet(req: Request):
+        """Web arayüzü için okuma ucu (arayüz bağdaştırıcısı): bütün kayıtlar tek seferde.
+        Hesapları arayüz aynı kurallarla kendisi gösterir; yazma işlemleri yalnızca
+        sözleşmedeki uç noktalardan yapılır."""
+        rol, _ = oturum(req)
+        yetki.kontrol(rol, "personel_okuma")  # üretici başkalarının kayıtlarını göremez
+        d = durum["d"]
+        with kilit:
+            alanlar = ("ureticiler", "teslimatlar", "fiyatlar", "avanslar", "odemeler", "duzeltmeler",
+                       "cikislar", "parametreler", "kayit")
+            return {"surum": 1, "sezon": {"yil": d.sezon_yil, "kapali": d.sezon_kapali},
+                    **{k: _arayuz_bicimi(getattr(d, k)) for k in alanlar},
+                    "sayac": dict(d.sayac), "saat": durum["saat"].simdi(), "testModu": test_modu}
+
+    @app.get(A + "/saat")
+    async def saat_oku():
+        return {"an": zaman(durum["saat"].simdi()), "testModu": test_modu}
+
+    if test_modu:  # Sahte saat ve sıfırlama: yalnızca testte (FISTIK_TEST_MODU=1)
+        @app.post("/_test/saat")
+        async def _saat(req: Request):
+            b = await govde(req)
+            durum["saat"].an = zaman_oku(b.get("an"))
+            return {"an": zaman(durum["saat"].an)}
+
+        @app.post("/_test/sifirla")
+        async def _sifirla():
+            with kilit:
+                durum["d"] = BellekDepo()
+                durum["saat"] = SahteSaat()
+            return {"tamam": True}
+
+    @app.get("/", include_in_schema=False)
+    async def ana_sayfa():
+        if WEB.exists():
+            return FileResponse(WEB)
+        return JSONResponse({"mesaj": "Fıstık Alım Sistemi API · /docs"})
+
+    return app
+
+
+app = uygulama_olustur()
