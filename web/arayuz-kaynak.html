@@ -212,7 +212,7 @@ dialog::backdrop{background:rgba(12,26,16,.55)}
 .kural div{padding:20px 22px;border-inline-end:1px solid var(--cizgi2);border-bottom:1px solid var(--cizgi2)}
 .kural b{display:block;font-size:26px;font-weight:800;letter-spacing:-.02em}
 .kural span{color:var(--sessiz);font-size:14px}
-.v-alt{background:var(--yesil-k);color:#B9CBB3;margin-top:24px}
+.v-alt{background:var(--yesil-k);color:#B9CBB3}
 .v-alt .v-bolum{padding-block:36px;display:flex;flex-wrap:wrap;gap:16px 32px;justify-content:space-between;align-items:center}
 .v-alt a{color:#fff}
 .giris-sayfa{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
@@ -299,7 +299,7 @@ dialog[open] .fis{animation:yazdir .55s cubic-bezier(.2,.8,.2,1)}
 .v-sahne .v-ust .marka,.v-sahne .v-ust nav a{color:#fff}
 .v-sahne .v-ust .marka small{color:#D8D4E6}
 .v-sahne .v-ust nav a:hover{color:var(--yesil-p)}
-.v-hero{flex:1;padding-top:24px;padding-bottom:72px}
+.v-hero{flex:1;padding-top:56px;padding-bottom:72px}
 .v-hero h1{color:#fff;font-weight:700;font-size:clamp(40px,5.6vw,72px);letter-spacing:-.025em;line-height:1.02}
 .v-hero h1 span{display:block;color:var(--yesil-p)}
 .v-hero p.giris-m{color:#E7E4F0}
@@ -333,6 +333,48 @@ dialog[open] .fis{animation:yazdir .55s cubic-bezier(.2,.8,.2,1)}
 .giris-sag{background:var(--kagit)}
 .giris-sayfa{background:var(--kagit)}
 @media(max-width:900px){.v-sahne{min-height:0}.v-sahne::after{background:linear-gradient(180deg,rgba(24,21,40,.85),rgba(24,21,40,.7))}}
+</style>
+
+<style>
+/* ==== Çıtlayan fıstık (imza öğe) ==== */
+.citlak{position:absolute;width:118px;height:134px;top:-118px;inset-inline-end:30px;filter:drop-shadow(0 18px 24px rgba(20,15,30,.35));pointer-events:none}
+.citlak .kabuk-sol{transform-origin:75px 150px;animation:kabuk-sol 1.1s .9s cubic-bezier(.3,1.6,.4,1) forwards}
+.citlak .kabuk-sag{transform-origin:75px 150px;animation:kabuk-sag 1.1s .9s cubic-bezier(.3,1.6,.4,1) forwards}
+.citlak .ic{transform-origin:75px 140px;animation:ic-cik .9s 1.3s cubic-bezier(.2,.9,.3,1.3) both}
+.citlak .yaprak{transform-origin:110px 20px;animation:salin 5s 2s ease-in-out infinite}
+.citlak-tum{animation:yuz 6s 2.2s ease-in-out infinite}
+@keyframes kabuk-sol{to{transform:rotate(-17deg) translateX(-4px)}}
+@keyframes kabuk-sag{to{transform:rotate(15deg) translateX(4px)}}
+@keyframes ic-cik{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes salin{0%,100%{transform:rotate(0)}50%{transform:rotate(6deg)}}
+@keyframes yuz{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.pano{position:relative}
+@media(max-width:900px){.citlak{width:84px;height:96px;top:-84px;inset-inline-end:16px}}
+/* ==== Kaydırınca basılan fiş ==== */
+.hikaye{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:56px;margin-top:36px;align-items:start}
+.hikaye .adimlar li{opacity:.4;transition:opacity .35s,transform .35s;padding-block:22px}
+.hikaye .adimlar li.aktif{opacity:1}
+.hikaye .adimlar li.aktif::before{background:var(--zar);color:#fff}
+.hikaye .yapisik{position:sticky;top:96px}
+.hikaye .fis .satir-f{transition:opacity .4s,transform .4s,filter .4s}
+.hikaye .fis .satir-f.bekle{opacity:.12;filter:blur(1.5px);transform:translateY(-3px)}
+.ilerleme{height:4px;border-radius:2px;background:var(--cizgi2);margin-bottom:14px;overflow:hidden}
+.ilerleme i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--yesil-p),var(--yesil));transition:width .4s}
+/* ==== Güvence ==== */
+.guvence{background:var(--murekkep);color:#E7E4F0;position:relative;overflow:hidden}
+.guvence::before{content:'';position:absolute;inset:auto -10% -40% auto;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(155,203,60,.22),transparent 65%)}
+.guvence h2{color:#fff}
+.guvence > .v-bolum > p{color:#BDB8CF}
+.g-izgara{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px;margin-top:34px;position:relative}
+.g-kart{border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:22px;background:rgba(255,255,255,.04)}
+.g-kart b{display:block;font-family:var(--baslik);font-size:44px;line-height:1;color:#fff;letter-spacing:-.02em}
+.g-kart b small{font-size:20px;color:var(--yesil-p);margin-inline-start:4px}
+.g-kart span{display:block;margin-top:10px;font-weight:600;color:#fff}
+.g-kart p{margin-top:6px;font-size:14px;color:#BDB8CF}
+.guvence .satir{margin-top:28px;position:relative}
+.guvence .satir a{color:#fff;font-weight:600}
+@media(max-width:900px){.hikaye{grid-template-columns:minmax(0,1fr)}.hikaye .yapisik{position:static}.hikaye .adimlar li{opacity:1}.hikaye .fis .satir-f.bekle{opacity:1;filter:none;transform:none}}
+@media (prefers-reduced-motion:reduce){.hikaye .adimlar li{opacity:1}.hikaye .fis .satir-f.bekle{opacity:1;filter:none;transform:none}.citlak .kabuk-sol{transform:rotate(-17deg)}.citlak .kabuk-sag{transform:rotate(15deg)}}
 </style>
 
 <div class="kabuk">
@@ -787,6 +829,7 @@ const ROL_ACIKLAMA = { KANTARCI: 'tartım ve üretici kaydı', EKSPER: 'kalite �
 const PROJE = { test: 238, cekirdekTest: 61, mutant: '18/18', lean: 11, model: '12 adıma kadar bütün sıralar, 31.424 farklı durum' };
 
 const MARKA = (koyu) => `<a class="marka" href="#anasayfa"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#EDF6E1"/><path d="M20 6.5c-7.4 3.6-10.6 11-8.6 18 1.3 4.5 4.7 7.9 8.6 9 3.9-1.1 7.3-4.5 8.6-9 2-7-1.2-14.4-8.6-18z" fill="#E9D7B4" stroke="#B48C5C" stroke-width="1.2"/><path d="M20 12c-4.2 2.7-5.6 7.2-4.5 11.3.7 2.6 2.4 4.6 4.5 5.4 2.1-.8 3.8-2.8 4.5-5.4 1.1-4.1-.3-8.6-4.5-11.3z" fill="#8DC63F"/><path d="M15.6 21.5c.7 3.6 2.4 6 4.4 7.2 2-1.2 3.7-3.6 4.4-7.2-1.3 2-2.8 3-4.4 3s-3.1-1-4.4-3z" fill="#C2456B"/><path d="M20 6.5v27.4" stroke="#B48C5C" stroke-width="1"/></svg><span><b>Siirt Fıstık</b><small>Alım merkezi</small></span></a>`;
+const CITLAK = `<svg class="citlak" viewBox="0 0 150 170" aria-hidden="true"><g class="citlak-tum"><g class="yaprak"><path d="M96 26c14-18 36-20 46-14-6 14-24 26-46 14z" fill="#7FB241"/><path d="M96 26c16-6 30-10 44-13" stroke="#4E7D1E" stroke-width="1.5" fill="none"/><path d="M88 32c-2-14 6-26 16-30" stroke="#8B6B43" stroke-width="3" fill="none" stroke-linecap="round"/></g><g class="ic"><path d="M75 38c-17 10-24 33-20 60 3 22 11 38 20 46 9-8 17-24 20-46 4-27-3-50-20-60z" fill="#8DC63F"/><path d="M58 76c4 24 9 44 17 58 8-14 13-34 17-58-6 12-11 20-17 20s-11-8-17-20z" fill="#B23A63" opacity=".9"/><path d="M63 60c3-8 7-13 12-16" stroke="#C7E59A" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M84 92c-3 10-6 18-9 24" stroke="#7A2244" stroke-width="2" fill="none" stroke-linecap="round" opacity=".6"/></g><g class="kabuk-sol"><path d="M75 26C50 38 38 66 40 96c2 26 16 46 35 56V26z" fill="#EAD9B5"/><path d="M75 26C50 38 38 66 40 96c2 26 16 46 35 56" fill="none" stroke="#B48C5C" stroke-width="2"/><path d="M52 70c-2 18 0 38 10 56" stroke="#D2BC8E" stroke-width="2" fill="none" stroke-linecap="round"/></g><g class="kabuk-sag"><path d="M75 26c25 12 37 40 35 70-2 26-16 46-35 56V26z" fill="#E3CFA6"/><path d="M75 26c25 12 37 40 35 70-2 26-16 46-35 56" fill="none" stroke="#B48C5C" stroke-width="2"/><path d="M98 70c2 18 0 38-10 56" stroke="#CDB27F" stroke-width="2" fill="none" stroke-linecap="round"/></g></g></svg>`;
 const yuzdeK = (v, o) => C.fmtSayi(v, o).replace(/,0+$/, '');
 const SINIF_TANIM = p => ({ A: `çıtlak %${yuzdeK(p.A_ESIK, 2)} ve üstü`, B: `çıtlak %${yuzdeK(p.B_ESIK, 2)} ile %${yuzdeK(p.A_ESIK, 2)} arası`, C: `çıtlak %${yuzdeK(p.B_ESIK, 2)} altı` });
 const gunAdi = an => { const d = new Date(an.slice(0, 10) + 'T12:00:00'); return d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' }); };
@@ -799,8 +842,9 @@ V.anasayfa = () => {
   const net = 10000 - 20 * p.DARA, nk = C.nemKesintisi(net, 90, p), d = net - nk;
   const r = fA === null ? null : C.tutarHesapla(d, fA, 'MUSTAHSIL', p);
   const ist = MOD === 'sunucu' && VIT ? VIT : { teslimat: S.teslimatlar.filter(t => t.durum !== 'IPTAL').length, kg: S.teslimatlar.filter(t => t.sonuc && ['SINIFLANDIRILDI', 'ITIRAZDA', 'ODEME_BEKLIYOR', 'ODENDI'].includes(t.durum)).reduce((a, t) => a + t.sonuc.degerlenen, 0), uretici: S.ureticiler.length };
+  const fs = (adim, sol, sag, ust) => `<span class="satir-f bekle${ust ? ' top' : ''}" data-f="${adim}">${sol}</span><span class="satir-f bekle${ust ? ' top' : ''}" data-f="${adim}">${sag}</span>`;
   return `<div class="v-sahne">
-  <header class="v-ust">${MARKA(false)}<nav aria-label="Sayfa"><a href="#fiyatlar">Günün fiyatları</a><a href="#nasil">Fişiniz nasıl hesaplanır</a><a href="#kurallar">Kesintiler</a><a href="#proje-v">Proje</a><button class="ana dugme" data-act="girisAc">Giriş yap</button></nav></header>
+  <header class="v-ust">${MARKA(false)}<nav aria-label="Sayfa"><a href="#fiyatlar">Günün fiyatları</a><a href="#nasil">Fişiniz nasıl hesaplanır</a><a href="#kurallar">Kesintiler</a><a href="#guvence">Neden güvenilir</a><button class="ana dugme" data-act="girisAc">Giriş yap</button></nav></header>
   <section class="v-hero" id="fiyatlar">
     <div>
       <div class="rozet-s"><i></i>${S.sezon.yil} hasat sezonu ${S.sezon.kapali ? 'kapandı' : 'açık'}</div>
@@ -808,7 +852,7 @@ V.anasayfa = () => {
       <p class="giris-m">Siirt fıstığınızı tartıyor, kalitesine göre sınıflıyor, getirdiğiniz andaki fiyatla hesaplıyor ve hesabınıza yatırıyoruz. Her kesinti fişinizde tek tek yazar.</p>
       <div class="satir"><button class="vurgu" data-act="girisAc">Personel girişi</button><button data-act="girisAc" data-sekme="uretici">Üretici olarak dökümümü gör</button></div>
     </div>
-    <div class="pano" aria-label="Bugünün alım fiyatları">
+    <div class="pano" aria-label="Bugünün alım fiyatları">${CITLAK}
       <div class="pano-bas"><h2>Bugünün alım fiyatları</h2><span>${gunAdi(an)}</span></div>
       ${fiyat.map(([k, f]) => `<div class="pano-satir"><span class="sinif ${k}">${k}</span><div><b>${k} sınıfı</b><small>${tanim[k]}</small></div><div class="fiyat" ${f === null ? '' : `data-say="${f}"`}>${f === null ? '—' : C.tl(f)}<small>${f === null ? 'henüz ilan edilmedi' : 'TL / kg'}</small></div></div>`).join('')}
       <div class="not">Fiyat, fıstığın tartıldığı anda geçerli olan fiyattır; gün içinde sonradan girilen fiyat önceki teslimatları değiştirmez.</div>
@@ -816,19 +860,20 @@ V.anasayfa = () => {
   </section></div>
   <section class="v-serit" id="nasil"><div class="v-bolum">
     <h2>Fişinizdeki her satır nereden geliyor?</h2>
-    <p>Yirmi çuval, 1.000 kilo fıstık getiren bir üreticinin fişi. Rakamlar bugünkü fiyat ve oranlarla hesaplandı.</p>
-    <div class="v-iki">
+    <p>Yirmi çuval, 1.000 kilo fıstık getiren bir üreticinin fişi. Aşağı kaydırdıkça fiş satır satır basılır; rakamlar bugünkü fiyat ve oranlarla hesaplanır.</p>
+    <div class="hikaye">
       <ol class="adimlar">
-        <li><b>Tartım ve dara</b><span>Brüt ağırlıktan çuval başına ${kg(p.DARA)} dara düşülür: ${kg(10000)} brüt, ${kg(net)} net.</span></li>
-        <li><b>Nem</b><span>Nem %${C.fmtSayi(p.NEM_ESIK, 1)} sınırını aşarsa fazlası kadar ağırlık düşülür. %9,0 nemde ${kg(nk)} düşer; %${C.fmtSayi(p.NEM_RED, 1)} üstünde fıstık alınmaz.</span></li>
-        <li><b>Sınıf ve fiyat</b><span>Çıtlak oranı %88, yani A sınıfı. Değerlenen ${kg(d)}, tartım anındaki A fiyatıyla çarpılır.</span></li>
-        <li><b>Yasal kesintiler</b><span>Müstahsilden stopaj %${yuzdeK(p.STOPAJ_BP, 2)} ve Bağ-Kur %${yuzdeK(p.BAGKUR_BP, 2)}; herkesten ticaret borsası tescil payı %${C.fmtSayi(p.BORSA_BP, 2)}.</span></li>
-        <li><b>Avans ve ödeme</b><span>Önceden avans aldıysanız düşülür; kalanı muhasebe hazırlar, yönetici onaylar, banka hesabınıza yatırır.</span></li>
+        <li data-adim="1"><b>Tartım ve dara</b><span>Kantarcı çuvalları tartar. Brüt ağırlıktan çuval başına ${kg(p.DARA)} dara düşülür: ${kg(10000)} brüt, ${kg(net)} net.</span></li>
+        <li data-adim="2"><b>Nem</b><span>Islak fıstık ağır çeker ve çabuk bozulur. Nem %${C.fmtSayi(p.NEM_ESIK, 1)} sınırını aşarsa fazlası kadar ağırlık düşülür: %9,0 nemde ${kg(nk)}. %${C.fmtSayi(p.NEM_RED, 1)} üstünde fıstık alınmaz.</span></li>
+        <li data-adim="3"><b>Sınıf ve fiyat</b><span>Eksper numuneye bakar: yüz fıstığın 88'i çıtlak, yani A sınıfı. Değerlenen ${kg(d)}, tartım anındaki A fiyatıyla çarpılır.</span></li>
+        <li data-adim="4"><b>Yasal kesintiler</b><span>Müstahsilden gelir vergisi stopajı %${yuzdeK(p.STOPAJ_BP, 2)} ve Bağ-Kur %${yuzdeK(p.BAGKUR_BP, 2)}; herkesten ticaret borsası tescil payı %${C.fmtSayi(p.BORSA_BP, 2)}. Her biri brütten ayrı hesaplanır.</span></li>
+        <li data-adim="5"><b>Hakediş ve ödeme</b><span>Kalan tutar sizin hakedişinizdir. Avans aldıysanız düşülür; muhasebe ödemeyi hazırlar, yönetici onaylar, banka hesabınıza yatırır.</span></li>
       </ol>
-      <div class="fis v-fis" aria-label="Örnek kantar fişi"><div class="fis-bas"><b>SİİRT FISTIK ALIM MERKEZİ</b>Kantar fişi, örnek</div>
-        <div class="hesap"><span>Brüt (20 çuval)</span><span>${kg(10000)}</span><span>Dara</span><span>− ${kg(20 * p.DARA)}</span><span>Net</span><span>${kg(net)}</span><span>Nem kesintisi (%9,0)</span><span>− ${kg(nk)}</span><span class="top">Değerlenen, A</span><span class="top">${kg(d)}</span>
-        ${r ? `<span>Birim fiyat</span><span>${C.tl(fA)} TL/kg</span><span>Brüt tutar</span><span>${tl(r.brut)}</span><span>Stopaj</span><span>− ${tl(r.stopaj)}</span><span>Borsa tescil</span><span>− ${tl(r.borsa)}</span><span>Bağ-Kur</span><span>− ${tl(r.bagkur)}</span><span class="top">Hakediş</span><span class="top">${tl(r.hakedis)}</span>` : '<span>Birim fiyat</span><span>ilan bekleniyor</span>'}</div>
-      </div>
+      <div class="yapisik"><div class="ilerleme" aria-hidden="true"><i id="fisIlerleme"></i></div>
+        <div class="fis v-fis" aria-label="Örnek kantar fişi"><div class="fis-bas"><b>SİİRT FISTIK ALIM MERKEZİ</b>Kantar fişi, örnek</div>
+        <div class="hesap">${fs(1, 'Brüt (20 çuval)', kg(10000))}${fs(1, 'Dara', '− ' + kg(20 * p.DARA))}${fs(1, 'Net', kg(net))}${fs(2, 'Nem kesintisi (%9,0)', '− ' + kg(nk))}${fs(3, 'Değerlenen, A', kg(d), 1)}
+        ${r ? `${fs(3, 'Birim fiyat', C.tl(fA) + ' TL/kg')}${fs(3, 'Brüt tutar', tl(r.brut))}${fs(4, 'Stopaj', '− ' + tl(r.stopaj))}${fs(4, 'Borsa tescil', '− ' + tl(r.borsa))}${fs(4, 'Bağ-Kur', '− ' + tl(r.bagkur))}${fs(5, 'Hakediş', tl(r.hakedis), 1)}` : fs(3, 'Birim fiyat', 'ilan bekleniyor')}</div>
+        </div></div>
     </div>
   </div></section>
   <div class="v-foto" role="img" aria-label="Çıtlak Siirt fıstığı"><p>Çıtlağı bol fıstık, A sınıfında değerlenir.</p></div>
@@ -845,8 +890,35 @@ V.anasayfa = () => {
     </div>
     <p class="not" style="margin-top:14px">${S.sezon.yil} sezonu ${S.sezon.kapali ? 'kapandı' : 'açık'}: ${ist.teslimat} teslimat, ${kg(ist.kg)} sınıflandırılmış fıstık, ${ist.uretici} kayıtlı üretici.</p>
   </section>
-  <footer class="v-alt" id="proje-v"><div class="v-bolum"><div><b style="color:#fff">Siirt Fıstık Alım Merkezi</b><br>BMH-405 Yazılım Mühendisliği dönem projesi, 2026–2027 Güz. Örnek kişiler, TCKN ve IBAN'lar uydurmadır.</div><div class="satir" style="gap:20px"><a href="${GITHUB}" target="_blank" rel="noopener">Kaynak kod</a><a href="${GITHUB}/blob/main/docs/spesifikasyon-asama-2.md" target="_blank" rel="noopener">Spesifikasyon</a>${MOD === 'sunucu' ? '<a href="/docs" target="_blank" rel="noopener">API belgesi</a>' : ''}</div></div></footer>`;
+  <section class="guvence" id="guvence"><div class="v-bolum">
+    <h2>Hesabın doğru olduğunu nasıl biliyoruz?</h2>
+    <p>Bir kuruşluk hata bile müstahsil makbuzunu bozar. Bu yüzden her kural yazıya döküldü, sonra hem testlerle hem matematiksel kanıtla sınandı.</p>
+    <div class="g-izgara">
+      <div class="g-kart"><b data-say-n="${PROJE.test}">${PROJE.test}</b><span>otomatik test</span><p>Her kabul kriteri, her sınır değeri ve her yasak durum geçişi ayrı ayrı denenir.</p></div>
+      <div class="g-kart"><b>${PROJE.mutant.split('/')[0]}<small>/ ${PROJE.mutant.split('/')[1]}</small></b><span>bozuk sürüm yakalandı</span><p>Program bilerek bozuldu; testler her bozulmayı yakaladı.</p></div>
+      <div class="g-kart"><b data-say-n="${PROJE.lean}">${PROJE.lean}</b><span>teorem Lean ile kanıtlandı</span><p>Hakedişin eksiye düşmediği ve avansın hak edileni aşmadığı bütün sayılar için gösterildi.</p></div>
+      <div class="g-kart"><b data-say-n="31424">31.424</b><span>durum tek tek denendi</span><p>Model denetimi, 12 adıma kadar bütün işlem sıralarını dener; iki gizli hata böyle bulundu.</p></div>
+    </div>
+    <div class="satir"><a href="${GITHUB}" target="_blank" rel="noopener">Kaynak kod ve testler</a><a href="${GITHUB}/blob/main/docs/spesifikasyon-asama-2.md" target="_blank" rel="noopener">Spesifikasyon</a><a href="${GITHUB}/blob/main/lean/README.md" target="_blank" rel="noopener">Lean kanıtları</a></div>
+  </div></section>
+  <footer class="v-alt" id="proje-v"><div class="v-bolum"><div><b style="color:#fff">Siirt Fıstık Alım Merkezi</b><br>BMH-405 Yazılım Mühendisliği dönem projesi, 2026–2027 Güz. Örnek kişiler, TCKN ve IBAN'lar uydurmadır. Fotoğraflar: Pexels.</div><div class="satir" style="gap:20px">${MOD === 'sunucu' ? '<a href="/docs" target="_blank" rel="noopener">API belgesi</a>' : ''}<a href="#giris">Giriş</a></div></div></footer>`;
 };
+
+// Kaydırdıkça adımı vurgular ve fişin o adıma ait satırlarını basar
+let hikayeGozcu = null;
+function hikayeBagla() {
+  if (hikayeGozcu) hikayeGozcu.disconnect();
+  const adimlar = [...document.querySelectorAll('.hikaye li[data-adim]')]; if (!adimlar.length) return;
+  const goster = n => {
+    adimlar.forEach(li => li.classList.toggle('aktif', Number(li.dataset.adim) <= n));
+    document.querySelectorAll('.hikaye .satir-f').forEach(el => el.classList.toggle('bekle', Number(el.dataset.f) > n));
+    const ip = document.getElementById('fisIlerleme'); if (ip) ip.style.width = (n / 5 * 100) + '%';
+  };
+  if (hareketYok() || !('IntersectionObserver' in window) || innerWidth <= 900) return goster(5);
+  goster(0);
+  hikayeGozcu = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) goster(Number(e.target.dataset.adim)); }, { rootMargin: '-45% 0px -45% 0px' });
+  adimlar.forEach(li => hikayeGozcu.observe(li));
+}
 
 V.giris = () => {
   const uretici = U.girisSekme === 'uretici';
@@ -1012,12 +1084,14 @@ function ciz() {
   if (ekran !== 'kantar') tartiSon = 0;
   document.getElementById('ana').innerHTML = V[ekran]();
   if (bolum) { const h = document.getElementById(bolum); if (h) h.scrollIntoView(); } else window.scrollTo(0, 0);
-  if (ekran === 'anasayfa') sayiSay();
+  if (ekran === 'anasayfa') { sayiSay(); hikayeBagla(); } else if (hikayeGozcu) hikayeGozcu.disconnect();
 }
 const hareketYok = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Fiyat panosundaki rakamlar sıfırdan sayarak gelir (yalnız tanıtım sayfasında, bir kez)
 function sayiSay() {
   if (hareketYok()) return;
+  const g = document.getElementById('guvence');
+  if (g && 'IntersectionObserver' in window) { const o = new IntersectionObserver(es => { if (es[0].isIntersecting) { o.disconnect(); g.querySelectorAll('[data-say-n]').forEach(el => { const h = Number(el.dataset.sayN), t0 = performance.now(); const ad = t => { const k = Math.min(1, (t - t0) / 1100); el.textContent = Math.round(h * (1 - Math.pow(1 - k, 3))).toLocaleString('tr-TR'); if (k < 1) requestAnimationFrame(ad); }; requestAnimationFrame(ad); }); } }, { threshold: .3 }); o.observe(g); }
   document.querySelectorAll('[data-say]').forEach(el => {
     const hedef = Number(el.dataset.say), metin = el.firstChild, t0 = performance.now();
     const adim = t => { const k = Math.min(1, (t - t0) / 900); metin.nodeValue = C.tl(Math.round(hedef * (1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(adim); };
