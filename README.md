@@ -35,10 +35,11 @@ Web arayüzü (`web/index.html`) iki modda çalışır. Sunucudan açılınca b�
 ## Testler
 
 ```bash
-pytest                                  # 220 test (yaklaşık 35 sn)
+pytest                                  # 238 test (yaklaşık 35 sn)
 FISTIK_OZELLIK_ORNEK=1000 pytest tests/test_ozellik.py   # uzun özellik testleri
-python mutantlar/calistir.py            # 17 kendi hatalı sürümümüz; beklenen 17/17
+python mutantlar/calistir.py            # 18 kendi hatalı sürümümüz; beklenen 18/18
 python scripts/model_denetle.py 12      # model denetimi: 12 adıma kadar bütün işlem sıraları
+cd lean && lake build                   # Lean 4 kanıtları (lean/README.md)
 node web/test_cekirdek.js               # tarayıcı çekirdeğinin testleri
 ruff check fistik tests mutantlar scripts
 
@@ -54,9 +55,11 @@ FISTIK_URL=http://localhost:8000 pytest
 | T-SM | `tests/test_durum_makineleri.py` | Durum geçişi: her izinli geçiş ve her yasak hücre | 58 + 21 |
 | T-DS, T-YUV, T-YET | `tests/test_girdiler_ve_yetki.py` | Denklik sınıfları, yuvarlama, yetki | 24 + 4 + 15 |
 | T-ÖZ | `tests/test_ozellik.py` | Özellik tabanlı testler P-1…P-7 (Hypothesis) | 7 |
-| T-ARC, Ek | `tests/test_mimari_ve_ek.py` | Mimari kural, eşzamanlılık, sözleşme, kişi adlı günlük, gerileme | 1 + 21 |
+| T-ARC, Ek | `tests/test_mimari_ve_ek.py` | Mimari kural, eşzamanlılık, sözleşme, kişi adlı günlük, vitrin, gerileme | 1 + 22 |
 | T-MD | `tests/test_model_denetimi.py` | Model denetimi (Hafta 6): bütün sıralar, değişmezler | 2 |
-| | | **Toplam** | **220** |
+| T-GÜV | `tests/test_guvenlik.py` | Parola, kilitleme, imzalı oturum, üretim modu | 10 |
+| T-LEAN | `tests/test_lean.py` | Lean kanıtlarının kodla bağı, varsayımların kural olması | 7 |
+| | | **Toplam** | **238** |
 
 T-MD dışındaki testler sisteme yalnızca REST API üzerinden dokunur (`tests/istemci.py`); beklenen değerler spesifikasyondan gelir, koddan değil. T-MD tasarımı denetler: bir üretici ve iki teslimatlık küçük bir dünyada bütün işlem sıralarını dener ve her adımdan sonra değişmezleri kontrol eder. Rastgele testlerin kaçırdığı iki tasarım hatası (HKA-07, HKA-08) bu yolla bulundu.
 
@@ -75,10 +78,15 @@ T-MD dışındaki testler sisteme yalnızca REST API üzerinden dokunur (`tests/
 | `.github/workflows/` | Doğrulama hattı ve gece hattı | Doğrulama hattı (CI) |
 | `docs/` | Spesifikasyon (Aşama 1 ve 2), hata kaynağı analizi, savunma rehberi | Bütün belgeler |
 | `scripts/model_denetle.py` | Model denetleyicisi | Hafta 6, formal yöntemler |
+| `lean/` | Lean 4 kanıtları: para hesapları, avans (D-1), durum makinesi | Hafta 6, formal yöntemler |
 
 ## Kimlik doğrulama
 
-Her istek `Authorization: Bearer <token>` taşır. Web arayüzündeki giriş ekranından seçilen personel `KISI:<kullanici-id>` gönderir (örneğin `KISI:hasan`); rol `fistik/baglastiricilar/kullanicilar.py` listesinden bulunur ve işlem günlüğüne kişinin adı yazılır. Rol tokenları da geçerlidir: `KANTARCI`, `EKSPER`, `MUHASEBE`, `YONETICI`, `BANKA` (banka bağdaştırıcısı) ya da `URETICI:<üretici-id>`. Bu, ders projesi için sadeleştirilmiş bir kimlik doğrulamadır; gerçek kullanımda imzalı token (JWT) aynı rol bilgisini taşır ve çekirdek değişmez.
+Personel, kullanıcı adı ve parolayla giriş yapar (`POST /api/v1/oturum`) ve imzalı bir oturum tokenı alır: `Authorization: Bearer S.<veri>.<imza>`. Parolalar tuzlanmış PBKDF2-SHA256 özeti olarak saklanır; art arda 5 hatalı denemede hesap 5 dakika kilitlenir; token 12 saat geçerlidir ve değiştirilirse reddedilir. Üretici, TCKN ve kayıtlı telefonunun son 4 hanesiyle girer (`POST /api/v1/oturum/uretici`) ve yalnızca kendi kayıtlarını görür. Her işlem, yapan kişinin adıyla günlüğe yazılır.
+
+Deneme hesapları (gösterim): `hasan / kantar2026` (kantarcı), `zeynep / kalite2026` (eksper), `murat / muhasebe2026` (muhasebe), `fatma / yonetim2026` (yönetici). Üretici: TCKN `12345678901`, telefon son 4 hane `2030`.
+
+Yalnızca test modunda (`FISTIK_TEST_MODU=1`) testlerin kullandığı basit tokenlar da geçerlidir: `KANTARCI`, `EKSPER`, `MUHASEBE`, `YONETICI`, `BANKA`, `URETICI:<id>`, `KISI:<kullanici-id>`. Üretim modunda bunlar 401 ile reddedilir.
 
 ## Sınırlar
 

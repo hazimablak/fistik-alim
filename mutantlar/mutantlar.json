@@ -135,5 +135,13 @@
     "eski": "        if any(o.uretici_id == t.uretici_id and o.durum in",
     "yeni": "        if False and any(o.uretici_id == t.uretici_id and o.durum in",
     "yakalamasi_gereken": "HKA-08, T-MD"
+  },
+  {
+    "id": "M-18",
+    "aciklama": "Kesinti oranları toplamına üst sınır yok (HKA-09 geri geldi)",
+    "dosya": "fistik/alan/fiyat.py",
+    "eski": "    if deger[\"STOPAJ_BP\"] + deger[\"BORSA_BP\"] + deger[\"BAGKUR_BP\"] > 5000:",
+    "yeni": "    if False:",
+    "yakalamasi_gereken": "T-LEAN, HKA-09"
   }
 ]

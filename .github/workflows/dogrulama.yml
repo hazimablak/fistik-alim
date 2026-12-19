@@ -49,3 +49,16 @@ jobs:
           ETIKETLER: ${{ toJson(github.event.pull_request.labels.*.name) }}
           TABAN: ${{ github.event.pull_request.base.sha }}
         run: python scripts/test_degisikligi_kontrol.py "$TABAN"
+
+  lean:
+    # Hafta 6: formal yöntemler. Kanıtlardan biri bozulursa ya da `sorry` kalırsa hat kırmızı olur.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: lean
+          build: true
+          test: false
+          lint: false
+          use-mathlib-cache: false

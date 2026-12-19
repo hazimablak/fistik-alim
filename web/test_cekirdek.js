@@ -187,5 +187,11 @@ t('HKA-08 süren ödemede ödenmiş teslimat düzeltilmez', () => {
   hataBekle(() => C.duzelt(s, 'YONETICI', AN, x.id, { brutKg: '100,0', gerekce: 'kantar' }), 409, 'ACIK_ODEME_VAR');
   C.odemeIptal(s, 'YONETICI', AN, o2.id); esit(!!C.duzelt(s, 'YONETICI', AN, x.id, { brutKg: '100,0', gerekce: 'kantar' }).duzeltmeKaydi, true);
 });
+t('HKA-09 oran üst sınırları (Lean varsayımları)', () => {
+  const { s } = kur();
+  for (const y of [{ AVANS_BP: 10001 }, { NEM_RED: 1001 }, { A_ESIK: 10001 }, { STOPAJ_BP: 4000, BAGKUR_BP: 1000, BORSA_BP: 1 }, { KAPASITE: 0 }])
+    hataBekle(() => C.paramGuncelle(s, 'YONETICI', AN, y), 422, 'GECERSIZ_PARAMETRE');
+  C.paramGuncelle(s, 'YONETICI', AN, { STOPAJ_BP: 4000, BAGKUR_BP: 980, BORSA_BP: 20 });
+});
 console.log(`\n${ok} geçti, ${fail} başarısız`);
 process.exit(fail ? 1 : 0);

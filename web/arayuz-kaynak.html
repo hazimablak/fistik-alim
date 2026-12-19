@@ -681,7 +681,7 @@ V.ayar = () => {
 
 
 const ROL_ACIKLAMA = { KANTARCI: 'tartım ve üretici kaydı', EKSPER: 'kalite ölçümü', MUHASEBE: 'ödeme hazırlama', YONETICI: 'fiyat, avans, onay ve ayarlar' };
-const PROJE = { test: 220, cekirdekTest: 60, mutant: '17/17', model: '12 adıma kadar bütün sıralar, 31.424 farklı durum' };
+const PROJE = { test: 238, cekirdekTest: 61, mutant: '18/18', lean: 11, model: '12 adıma kadar bütün sıralar, 31.424 farklı durum' };
 
 const MARKA = (koyu) => `<a class="marka" href="#anasayfa"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="${koyu ? '#CFE8B8' : '#13281A'}"/><path d="M17 6c-6 3.2-8.4 9.4-6.6 15.2 1 3.3 3.6 6 6.6 6.8 3-.8 5.6-3.5 6.6-6.8C25.4 15.4 23 9.2 17 6z" fill="${koyu ? '#3D6B2A' : '#CFE8B8'}"/><path d="M17 11.5c-3 2.2-4 5.6-3.2 8.8.5 2 1.7 3.6 3.2 4.3 1.5-.7 2.7-2.3 3.2-4.3.8-3.2-.2-6.6-3.2-8.8z" fill="#8C2F4B"/></svg><span><b>Siirt Fıstık</b><small>Alım merkezi</small></span></a>`;
 const yuzdeK = (v, o) => C.fmtSayi(v, o).replace(/,0+$/, '');
@@ -820,6 +820,7 @@ V.proje = () => {
     ['4 · Belirsizlik avı', 'Belirsizlik türleri, müşteriye soru', 'B-01…B-31, müşteriye 7 soru', 'docs/spesifikasyon-asama-1.md'],
     ['5 · Sınırlar ve kabul kriterleri', 'Kapsam, Given-When-Then, sınır örnekleri', '42 kabul kriteri ve 42 kabul testi', 'tests/test_kabul.py'],
     ['6 · Formale doğru', 'Durum makinesi, sözleşme, değişmez, model denetimi', 'Geçiş tabloları, D-1…D-8, model denetleyicisi', 'scripts/model_denetle.py'],
+    ['6 · Formal yöntemler', 'Kanıt: bütün girdiler için doğru', 'Lean 4 ile 11 teorem: para hesapları, avans, durum makinesi', 'lean/README.md'],
     ['7 · Modülerlik', 'Bilgi gizleme (Parnas), derin modül', 'Her modül bir kararı gizler', 'fistik/alan'],
     ['8 · Mimari ve kalite', 'Hexagonal mimari, kalite senaryoları', 'Çekirdek, portlar, bağdaştırıcılar; QS-1…QS-7', 'fistik/portlar.py'],
     ['9 · Kararlar ve ortak dil', 'ADR, ortak dil', 'ADR-001…ADR-007, ortak dil tablosu', 'docs/spesifikasyon-asama-2.md'],
@@ -827,21 +828,21 @@ V.proje = () => {
     ['11 · Testleri kim test eder', 'Mutasyon testi, özellik tabanlı test', `${PROJE.mutant} mutant yakalanıyor; P-1…P-7`, 'mutantlar/mutantlar.json'],
     ['12 · Sürekli doğrulama', 'CI hattı, kalite kapıları', 'Her değişiklikte testler; test dosyası değişirse insan onayı', '.github/workflows/dogrulama.yml'],
     ['13 · Agent\u2019larla geliştirmek', 'Bağlam paketi, uydurulmuş paketler', 'Beklenen değerler spesifikasyondan; pip-audit', 'README.md'],
-    ['14 · Hata kaynağı analizi', 'Beş sınıf, suçlamasız analiz', 'HKA-01…HKA-08', 'docs/hata-kaynagi-analizi.md'],
-    ['15 · Güvenlik ve sorumluluk', 'En az yetki, kişisel veri', 'Rol tablosu, TCKN maskeleme, günlük', 'fistik/alan/yetki.py']
+    ['14 · Hata kaynağı analizi', 'Beş sınıf, suçlamasız analiz', 'HKA-01…HKA-09', 'docs/hata-kaynagi-analizi.md'],
+    ['15 · Güvenlik ve sorumluluk', 'En az yetki, kişisel veri', 'PBKDF2 parola, kilitleme, imzalı oturum, TCKN maskeleme, günlük', 'fistik/baglastiricilar/kullanicilar.py']
   ];
   return bas('Proje belgeleri', 'Siirt fıstığı alım ve üretici ödeme sistemi: kantardan bankaya bütün alım işi. BMH-405 Yazılım Mühendisliği dönem projesi (2026–2027 Güz). Kodun, belgelerin ve testlerin tamamı GitHub deposundadır.', null) + `
   <div class="ozet">
     <div class="kart buyuk"><b>${PROJE.test}</b><span>otomatik test, hepsi geçiyor</span></div>
     <div class="kart buyuk"><b>${PROJE.mutant}</b><span>kendi hatalı sürümümüz yakalanıyor</span></div>
     <div class="kart buyuk"><b>42</b><span>kabul kriteri, her biri bir test</span></div>
-    <div class="kart buyuk"><b>8</b><span>değişmez, model denetimiyle sınandı</span></div>
+    <div class="kart buyuk"><b>${PROJE.lean}</b><span>teorem Lean 4 ile kanıtlandı</span></div>
   </div>
   <div class="izgara">
     <section class="kart"><h3>Belgeler</h3><ul class="yapilacak">
       <li><span>Spesifikasyon, Aşama 1<br><span class="not">Problem, alan bilgisi, paydaşlar, kapsam, belirsizlik kaydı</span></span><a href="${gh('docs/spesifikasyon-asama-1.md')}" target="_blank" rel="noopener">Aç →</a></li>
       <li><span>Spesifikasyon Paketi, Aşama 2<br><span class="not">Kararlar, senaryolar, kabul kriterleri, durum makineleri, sözleşmeler, mimari, ADR'ler</span></span><a href="${gh('docs/spesifikasyon-asama-2.md')}" target="_blank" rel="noopener">Aç →</a></li>
-      <li><span>Hata kaynağı analizi raporu<br><span class="not">HKA-01…HKA-08, beş sınıfa göre</span></span><a href="${gh('docs/hata-kaynagi-analizi.md')}" target="_blank" rel="noopener">Aç →</a></li>
+      <li><span>Hata kaynağı analizi raporu<br><span class="not">HKA-01…HKA-09, beş sınıfa göre</span></span><a href="${gh('docs/hata-kaynagi-analizi.md')}" target="_blank" rel="noopener">Aç →</a></li>
       <li><span>Arayüz sözleşmesi (API)<br><span class="not">Bütün uç noktalar, denenebilir</span></span><a href="${MOD === 'sunucu' ? '/docs' : gh('docs/spesifikasyon-asama-2.md')}" target="_blank" rel="noopener">Aç →</a></li>
       <li><span>Kaynak kod ve test hattı<br><span class="not">README, kurulum, CI sonuçları</span></span><a href="${GITHUB}" target="_blank" rel="noopener">GitHub →</a></li>
     </ul></section>
@@ -851,12 +852,13 @@ V.proje = () => {
       <span>Mutasyon skoru</span><span>${PROJE.mutant}</span>
       <span>Özellik testi (gece)</span><span>7 kural × 1.000 örnek</span>
       <span>Model denetimi (gece)</span><span>12 adım</span>
-    </div><div class="not">Model denetimi: ${PROJE.model}. Rastgele testlerin kaçırdığı iki tasarım hatası bu yolla bulundu (HKA-07, HKA-08).</div></section>
+      <span>Lean 4 kanıtı</span><span>${PROJE.lean} teorem</span>
+    </div><div class="not">Model denetimi: ${PROJE.model}. Rastgele testlerin kaçırdığı iki tasarım hatası bu yolla bulundu (HKA-07, HKA-08). Lean kanıtları yazılırken oranların üst sınırının olmadığı ortaya çıktı (HKA-09).</div></section>
   </div>
   <section class="kart"><h3>Dersin konuları projede nerede?</h3>
     <div class="scroll"><table class="stack"><thead><tr><th>Hafta</th><th>Konu</th><th>Projede</th><th>Dosya</th></tr></thead><tbody>${DERS.map(([h, k, p, y]) => `<tr><td><b>${esc(h)}</b></td><td>${esc(k)}</td><td>${esc(p)}</td><td><a href="${gh(y)}" target="_blank" rel="noopener">${esc(y)}</a></td></tr>`).join('')}</tbody></table></div>
   </section>
-  <section class="kart"><h3>Gösterim sürümünün sınırları</h3><div class="not">Şifre sorulmaz; kayıtlar bellekte tutulur ve sunucu yeniden başlayınca silinir; banka ve vergi dairesi bağlantıları simülasyondur; stopaj, borsa ve Bağ-Kur oranları örnek değerlerdir ve Ayarlar'dan değiştirilir. Örnek kişiler, TCKN ve IBAN'lar uydurmadır.</div></section>`;
+  <section class="kart"><h3>Gösterim sürümünün sınırları</h3><div class="not">Deneme hesaplarının parolaları giriş ekranında yazar; kayıtlar bellekte tutulur ve sunucu yeniden başlayınca silinir; banka ve vergi dairesi bağlantıları simülasyondur; stopaj, borsa ve Bağ-Kur oranları örnek değerlerdir ve Ayarlar'dan değiştirilir. Örnek kişiler, TCKN ve IBAN'lar uydurmadır.</div></section>`;
 };
 
 // ---- Teslimat ayrıntısı ----

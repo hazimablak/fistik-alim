@@ -191,6 +191,11 @@
     const d = { ...paramlar(s, an), ...yeni };
     for (const [k, v] of Object.entries(d)) if (!Number.isInteger(v) || v < 0) hata(422, 'GECERSIZ_PARAMETRE', k + ' geçersiz');
     if (d.B_ESIK > d.A_ESIK || d.NEM_ESIK > d.NEM_RED) hata(422, 'GECERSIZ_PARAMETRE', 'Eşikler sırasız');
+    // Üst sınırlar Lean teoremlerinin varsayımlarıdır (HKA-09)
+    if (d.A_ESIK > 10000 || d.NEM_RED > 1000) hata(422, 'GECERSIZ_PARAMETRE', "Oranlar %100'ü geçemez");
+    if (d.AVANS_BP > 10000) hata(422, 'GECERSIZ_PARAMETRE', "Avans oranı %100'ü geçemez");
+    if (d.STOPAJ_BP + d.BORSA_BP + d.BAGKUR_BP > 5000) hata(422, 'GECERSIZ_PARAMETRE', "Kesinti oranlarının toplamı %50'yi geçemez");
+    if (d.KAPASITE <= 0) hata(422, 'GECERSIZ_PARAMETRE', 'Kantar kapasitesi sıfırdan büyük olmalı');
     s.parametreler.push({ baslangic: an, deger: d });
     iz(s, an, rol, 'Parametre', 'Yeni parametre sürümü');
   }

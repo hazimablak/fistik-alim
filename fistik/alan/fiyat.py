@@ -67,5 +67,15 @@ def parametre_guncelle(d: Depo, rol: str, an: str, yeni: dict[str, int]) -> dict
             raise Hata(422, "GECERSIZ_PARAMETRE", f"{k} geçersiz")
     if deger["B_ESIK"] > deger["A_ESIK"] or deger["NEM_ESIK"] > deger["NEM_RED"]:
         raise Hata(422, "GECERSIZ_PARAMETRE", "Eşikler sırasız")
+    # Üst sınırlar, lean/FistikKanit teoremlerinin varsayımlarıdır (HKA-09):
+    # bunlar olmadan değerlenen ağırlık ya da hakediş eksiye düşebilir, avans hakedişi aşabilir.
+    if deger["A_ESIK"] > 10000 or deger["NEM_RED"] > 1000:
+        raise Hata(422, "GECERSIZ_PARAMETRE", "Oranlar %100'ü geçemez")
+    if deger["AVANS_BP"] > 10000:
+        raise Hata(422, "GECERSIZ_PARAMETRE", "Avans oranı %100'ü geçemez")
+    if deger["STOPAJ_BP"] + deger["BORSA_BP"] + deger["BAGKUR_BP"] > 5000:
+        raise Hata(422, "GECERSIZ_PARAMETRE", "Kesinti oranlarının toplamı %50'yi geçemez")
+    if deger["KAPASITE"] <= 0:
+        raise Hata(422, "GECERSIZ_PARAMETRE", "Kantar kapasitesi sıfırdan büyük olmalı")
     d.parametreler.append(ParametreSurumu(an, deger))
     return deger

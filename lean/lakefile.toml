@@ -1,0 +1,5 @@
+name = "fistik-kanit"
+defaultTargets = ["FistikKanit"]
+
+[[lean_lib]]
+name = "FistikKanit"

@@ -88,6 +88,16 @@ Sınıflar: (1) Sorulmamış soru · (2) Spesifikasyon hatası · (3) Test paket
 | Kanıt | K-17 ve ADR-005 borcun "sonraki ödemeden" düşüleceğini söylüyordu; "sonraki ödeme zaten hazırlanmışsa" durumu tanımsızdı. |
 | Ders | Bir kural "sonraki" kelimesini kullanıyorsa, o sonraki işin çoktan başlamış olabileceği düşünülmeli. Düzeltme: süren ödeme varken ödenmiş teslimat düzeltilemez (409 ACIK_ODEME_VAR); yönetici önce ödemeyi iptal eder ya da tamamlanmasını bekler. Düzeltmelerden sonra denetleyici 12 adıma kadar 31.424 farklı durumda hiçbir ihlal bulmadı. |
 
+### HKA-09 · Oranların üst sınırı yoktu
+
+| Alan | İçerik |
+| --- | --- |
+| Test | Lean teoremleri `kesintiler_brutu_asmaz`, `avans_hakedisi_asmaz`, `nem_kesintisi_neti_asmaz`; `tests/test_lean.py::test_LEAN_varsayimlari_sistemde_kural`; mutant M-18 |
+| Beklenen ve gözlenen | Hakediş eksiye düşmemeli, avans hak edileni aşmamalı. Lean'de bu iki özelliği kanıtlamaya çalışınca kanıt ancak "avans oranı ≤ %100", "nem red sınırı ≤ %100", "kesinti oranları toplamı ≤ %50" varsayımlarıyla tamamlandı. Sistem bunların hiçbirini kontrol etmiyordu; yönetici avans oranını %150 yapabiliyordu. Lean ayrıca sınırsız durumda bir karşı örnek verdi: 2 kuruşluk brütte üç kesinti %25 olursa her biri 1 kuruşa yuvarlanır, toplam 3 kuruş olur. |
+| Sınıf | (2) Spesifikasyon hatası |
+| Kanıt | Spesifikasyon parametre tablosu yalnızca varsayılan değerleri veriyordu; geçerli aralıkları vermiyordu. |
+| Ders | Bir kanıtın varsayımları, sistemin uyması gereken kurallardır. Varsayım sistemde kural değilse kanıt bir şey kanıtlamış olmaz. Düzeltme: üç üst sınır parametre doğrulamasına eklendi (422 GECERSIZ_PARAMETRE). |
+
 ## Bölüm 2 · Gizli testlerden başarısız olanlar
 
 Hafta 13'te açılan testler ve final haftası sonuçları buraya işlenir. Her başarısız testte önce spesifikasyona dönülür: hangi soruyu sormadık, hangi sınırı kaçırdık? Açılan testlere özel durum yazılmaz (Goodhart).
@@ -101,9 +111,9 @@ Hafta 13'te açılan testler ve final haftası sonuçları buraya işlenir. Her 
 | Sınıf | Bölüm 1 | Bölüm 2 |
 | --- | --- | --- |
 | (1) Sorulmamış soru | 0 |  |
-| (2) Spesifikasyon hatası | 4 (HKA-01, HKA-02, HKA-07, HKA-08) |  |
+| (2) Spesifikasyon hatası | 5 (HKA-01, HKA-02, HKA-07, HKA-08, HKA-09) |  |
 | (3) Test paketimizin eksikliği | 2 (HKA-03, HKA-04) |  |
 | (4) Ürün hatası | 1 (HKA-06) |  |
 | (5) Agent davranışı | 0 |  |
 
-Yedi hatanın altısı spesifikasyondan ya da test paketinden geldi; tek ürün hatası (HKA-06), sözleşmeye sonradan eklenen bir uçta çıktı. En ciddi üç spesifikasyon hatası (HKA-01, HKA-07, HKA-08) bütün testler yeşilken bulundu: ikisini model denetimi, birini değişmezler üzerine düşünmek buldu. Bu, dersin tezine uyar: kod yazmak ucuzladı, pahalı olan ne istediğini doğru yazmak ve olduğunu kanıtlamak.
+Sekiz hatanın yedisi spesifikasyondan ya da test paketinden geldi; tek ürün hatası (HKA-06), sözleşmeye sonradan eklenen bir uçta çıktı. En ciddi dört spesifikasyon hatası bütün testler yeşilken bulundu: ikisini model denetimi (HKA-07, HKA-08), birini Lean kanıtı (HKA-09), birini değişmezler üzerine düşünmek (HKA-01) buldu. Bu, dersin tezine uyar: kod yazmak ucuzladı, pahalı olan ne istediğini doğru yazmak ve olduğunu kanıtlamak.
