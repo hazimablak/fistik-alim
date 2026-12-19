@@ -68,6 +68,26 @@ Sınıflar: (1) Sorulmamış soru · (2) Spesifikasyon hatası · (3) Test paket
 | Kanıt | Uç, sözleşmeye sonradan ve arayüz kolaylığı için eklendi; yetki testleri (T-YET) yalnızca sözleşmedeki uçları sayıyordu, yeni uç listeye girmedi. Hata, belgeleri güncellerken uç listesi gözden geçirilince fark edildi. |
 | Ders | Yeni bir uç eklemek, yetki tablosuna bir satır eklemek demektir. Düzeltme: özet ucu personel rolü ister; test üretici tokenıyla dört toplu okuma ucunu dener ve düzeltme olmadan başarısız olur. Agent'ın eklediği "küçük kolaylık" kodu da aynı incelemeden geçer. |
 
+### HKA-07 · Ödeme sürerken verilen avans o ödemeden düşülmüyordu
+
+| Alan | İçerik |
+| --- | --- |
+| Test | `scripts/model_denetle.py` karşı örneği; gerileme testi `test_EK_HKA07_suren_odemede_avans_verilmez`; mutant M-16 |
+| Beklenen ve gözlenen | D-1'e göre havaleden sonra ödenen toplam, hak edileni aşmamalı. Model denetleyicisi 9 adımlık bir sıra buldu: 1. teslimatın ödemesi hazırlanır, 2. teslimat sınıflandırılır ve ona karşı 96.800,00 TL avans verilir, 2. teslimata itiraz edilir, 1. ödeme bankadan geçer. Firma 290.400,00 TL ödemiş, kesin değeri belli fıstık ise 193.600,00 TL. İtiraz sonunda fıstık reddedilirse fark geri alınamayan borç olur. |
+| Sınıf | (2) Spesifikasyon hatası |
+| Kanıt | K-13 avans limitini yalnızca açık hakedişe bağlıyordu; süren bir ödemenin, sonradan verilen avansı mahsup etmediği hesaba katılmamıştı. Özellik testi P-1 bu sırayı rastgele denemelerde bulamadı. |
+| Ders | Rastgele test bir sırayı denk gelirse bulur; model denetleyicisi küçük bir dünyada bütün sıraları dener (Hafta 6). Düzeltme: süren ödemesi olan üreticiye avans verilmez (409 ACIK_ODEME_VAR); limit 0 gösterilir. |
+
+### HKA-08 · Düzeltmeden doğan borç süren ödemeye yansımıyordu
+
+| Alan | İçerik |
+| --- | --- |
+| Test | `scripts/model_denetle.py` karşı örneği; gerileme testi `test_EK_HKA08_suren_odemede_odenmis_teslimat_duzeltilmez`; mutant M-17 |
+| Beklenen ve gözlenen | HKA-07 düzeltildikten sonra denetleyici 11 adımlık ikinci bir sıra buldu: 1. teslimat ödenir, 2. teslimatın ödemesi hazırlanır, sonra ödenmiş 1. teslimatın tartımı düşürülür. Doğan borç, önceden hazırlanmış 2. ödemeye girmez ve banka parayı tam yatırır. |
+| Sınıf | (2) Spesifikasyon hatası |
+| Kanıt | K-17 ve ADR-005 borcun "sonraki ödemeden" düşüleceğini söylüyordu; "sonraki ödeme zaten hazırlanmışsa" durumu tanımsızdı. |
+| Ders | Bir kural "sonraki" kelimesini kullanıyorsa, o sonraki işin çoktan başlamış olabileceği düşünülmeli. Düzeltme: süren ödeme varken ödenmiş teslimat düzeltilemez (409 ACIK_ODEME_VAR); yönetici önce ödemeyi iptal eder ya da tamamlanmasını bekler. Düzeltmelerden sonra denetleyici 12 adıma kadar 31.424 farklı durumda hiçbir ihlal bulmadı. |
+
 ## Bölüm 2 · Gizli testlerden başarısız olanlar
 
 Hafta 13'te açılan testler ve final haftası sonuçları buraya işlenir. Her başarısız testte önce spesifikasyona dönülür: hangi soruyu sormadık, hangi sınırı kaçırdık? Açılan testlere özel durum yazılmaz (Goodhart).
@@ -81,9 +101,9 @@ Hafta 13'te açılan testler ve final haftası sonuçları buraya işlenir. Her 
 | Sınıf | Bölüm 1 | Bölüm 2 |
 | --- | --- | --- |
 | (1) Sorulmamış soru | 0 |  |
-| (2) Spesifikasyon hatası | 2 (HKA-01, HKA-02) |  |
+| (2) Spesifikasyon hatası | 4 (HKA-01, HKA-02, HKA-07, HKA-08) |  |
 | (3) Test paketimizin eksikliği | 2 (HKA-03, HKA-04) |  |
 | (4) Ürün hatası | 1 (HKA-06) |  |
 | (5) Agent davranışı | 0 |  |
 
-Beş hatanın dördü spesifikasyondan ya da test paketinden geldi; tek ürün hatası (HKA-06), sözleşmeye sonradan eklenen bir uçta çıktı. Bu, dersin tezine uyar: kod yazmak ucuzladı, pahalı olan ne istediğini doğru yazmak ve olduğunu kanıtlamak.
+Yedi hatanın altısı spesifikasyondan ya da test paketinden geldi; tek ürün hatası (HKA-06), sözleşmeye sonradan eklenen bir uçta çıktı. En ciddi üç spesifikasyon hatası (HKA-01, HKA-07, HKA-08) bütün testler yeşilken bulundu: ikisini model denetimi, birini değişmezler üzerine düşünmek buldu. Bu, dersin tezine uyar: kod yazmak ucuzladı, pahalı olan ne istediğini doğru yazmak ve olduğunu kanıtlamak.

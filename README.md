@@ -2,10 +2,12 @@
 
 Siirt fıstığı alan bir firma için tartım, kalite sınıflandırma, günlük fiyat, avans, ödeme, depo stoku ve raporlama sistemi. BMH-405 Yazılım Mühendisliği dönem projesi (Dr. Musa Ataş, 2026–2027 Güz).
 
-Sistemin ne yapacağını anlatan belgeler kodun dışındadır ve her şeyin tek doğru kaynağıdır:
+Sistemin ne yapacağını anlatan belgeler her şeyin tek doğru kaynağıdır; testlerin beklenen değerleri buradan gelir:
 
-- **Spesifikasyon (Aşama 1):** problem tanımı, alan bilgisi, paydaşlar, kapsam diyagramı, belirsizlik kaydı
-- **Spesifikasyon Paketi (Aşama 2):** önerilen kararlar, ortak dil, kullanım senaryoları, 42 kabul kriteri, karar tabloları, durum makineleri, sözleşmeler, kalite senaryoları, arayüz sözleşmesi, mimari, karar kayıtları (ADR-001…007), doğrulama paketi
+- [Spesifikasyon, Aşama 1](docs/spesifikasyon-asama-1.md): problem tanımı, alan bilgisi, paydaşlar, kapsam diyagramı, belirsizlik kaydı
+- [Spesifikasyon Paketi, Aşama 2](docs/spesifikasyon-asama-2.md): önerilen kararlar, ortak dil, kullanım senaryoları, 42 kabul kriteri, karar tabloları, durum makineleri, sözleşmeler, kalite senaryoları, arayüz sözleşmesi, mimari, karar kayıtları (ADR-001…007), doğrulama paketi
+- [Hata kaynağı analizi raporu](docs/hata-kaynagi-analizi.md): HKA-01…HKA-08
+- [Savunma rehberi](docs/savunma-rehberi.md): dersin ve projenin sade anlatımı
 
 ## Canlı gösterim
 
@@ -33,9 +35,10 @@ Web arayüzü (`web/index.html`) iki modda çalışır. Sunucudan açılınca b�
 ## Testler
 
 ```bash
-pytest                                  # 215 kara kutu testi (yaklaşık 30 sn)
+pytest                                  # 220 test (yaklaşık 35 sn)
 FISTIK_OZELLIK_ORNEK=1000 pytest tests/test_ozellik.py   # uzun özellik testleri
-python mutantlar/calistir.py            # 15 kendi hatalı sürümümüz; beklenen 15/15
+python mutantlar/calistir.py            # 17 kendi hatalı sürümümüz; beklenen 17/17
+python scripts/model_denetle.py 12      # model denetimi: 12 adıma kadar bütün işlem sıraları
 node web/test_cekirdek.js               # tarayıcı çekirdeğinin testleri
 ruff check fistik tests mutantlar scripts
 
@@ -51,10 +54,11 @@ FISTIK_URL=http://localhost:8000 pytest
 | T-SM | `tests/test_durum_makineleri.py` | Durum geçişi: her izinli geçiş ve her yasak hücre | 58 + 21 |
 | T-DS, T-YUV, T-YET | `tests/test_girdiler_ve_yetki.py` | Denklik sınıfları, yuvarlama, yetki | 24 + 4 + 15 |
 | T-ÖZ | `tests/test_ozellik.py` | Özellik tabanlı testler P-1…P-7 (Hypothesis) | 7 |
-| T-ARC, Ek | `tests/test_mimari_ve_ek.py` | Mimari kural, eşzamanlılık, sözleşme, gerileme | 1 + 18 |
-| | | **Toplam** | **215** |
+| T-ARC, Ek | `tests/test_mimari_ve_ek.py` | Mimari kural, eşzamanlılık, sözleşme, kişi adlı günlük, gerileme | 1 + 21 |
+| T-MD | `tests/test_model_denetimi.py` | Model denetimi (Hafta 6): bütün sıralar, değişmezler | 2 |
+| | | **Toplam** | **220** |
 
-Testler sisteme yalnızca REST API üzerinden dokunur (`tests/istemci.py`); beklenen değerler spesifikasyondan gelir, koddan değil.
+T-MD dışındaki testler sisteme yalnızca REST API üzerinden dokunur (`tests/istemci.py`); beklenen değerler spesifikasyondan gelir, koddan değil. T-MD tasarımı denetler: bir üretici ve iki teslimatlık küçük bir dünyada bütün işlem sıralarını dener ve her adımdan sonra değişmezleri kontrol eder. Rastgele testlerin kaçırdığı iki tasarım hatası (HKA-07, HKA-08) bu yolla bulundu.
 
 ## Klasörler ve belgedeki karşılıkları
 
@@ -69,11 +73,12 @@ Testler sisteme yalnızca REST API üzerinden dokunur (`tests/istemci.py`); bekl
 | `tests/` | Kara kutu doğrulama paketi | Kara kutu doğrulama paketi |
 | `mutantlar/` | Kendi hatalı sürümlerimiz | Kendi hatalı sürümlerimiz |
 | `.github/workflows/` | Doğrulama hattı ve gece hattı | Doğrulama hattı (CI) |
-| `docs/hata-kaynagi-analizi.md` | Hata kaynağı analizi raporu | Hafta 14 şablonu |
+| `docs/` | Spesifikasyon (Aşama 1 ve 2), hata kaynağı analizi, savunma rehberi | Bütün belgeler |
+| `scripts/model_denetle.py` | Model denetleyicisi | Hafta 6, formal yöntemler |
 
 ## Kimlik doğrulama
 
-Her istek `Authorization: Bearer <token>` taşır. Token rolü belirler: `KANTARCI`, `EKSPER`, `MUHASEBE`, `YONETICI`, `BANKA` (banka bağdaştırıcısı) ya da `URETICI:<üretici-id>`. Bu, ders projesi için sadeleştirilmiş bir kimlik doğrulamadır; gerçek kullanımda imzalı token (JWT) aynı rol bilgisini taşır ve çekirdek değişmez.
+Her istek `Authorization: Bearer <token>` taşır. Web arayüzündeki giriş ekranından seçilen personel `KISI:<kullanici-id>` gönderir (örneğin `KISI:hasan`); rol `fistik/baglastiricilar/kullanicilar.py` listesinden bulunur ve işlem günlüğüne kişinin adı yazılır. Rol tokenları da geçerlidir: `KANTARCI`, `EKSPER`, `MUHASEBE`, `YONETICI`, `BANKA` (banka bağdaştırıcısı) ya da `URETICI:<üretici-id>`. Bu, ders projesi için sadeleştirilmiş bir kimlik doğrulamadır; gerçek kullanımda imzalı token (JWT) aynı rol bilgisini taşır ve çekirdek değişmez.
 
 ## Sınırlar
 
