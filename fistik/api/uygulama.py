@@ -566,11 +566,21 @@ def uygulama_olustur(test_modu: bool | None = None) -> FastAPI:
             return FileResponse(WEB)
         return JSONResponse({"mesaj": "Fıstık Alım Sistemi API · /docs"})
 
+    # Site kapısı: FISTIK_SITE_SIFRE tanımlıysa site yalnız şifreyi bilenlere açılır.
+    site_sifre = os.environ.get("FISTIK_SITE_SIFRE", "")
+    if site_sifre:
+        from fistik.api import kapi
+        kapi.kur(app, site_sifre, lambda: durum.get("tohumlaniyor", False))
+
     # Gösterim sunucusu: test modunda açılışta örnek veri yüklenir (FISTIK_ORNEK_VERI=0 ile kapatılır).
     ornek = os.environ.get("FISTIK_ORNEK_VERI", "1" if ortamdan else "0") == "1"
     if test_modu and ornek:
         from fistik.api import ornek_veri
-        ornek_veri.yukle(app)
+        durum["tohumlaniyor"] = True
+        try:
+            ornek_veri.yukle(app)
+        finally:
+            durum["tohumlaniyor"] = False
 
     return app
 

@@ -35,7 +35,7 @@ Web arayüzü (`web/index.html`) iki modda çalışır. Sunucudan açılınca b�
 ## Testler
 
 ```bash
-pytest                                  # 261 test (yaklaşık 40 sn)
+pytest                                  # 269 test (yaklaşık 40 sn)
 FISTIK_OZELLIK_ORNEK=1000 pytest tests/test_ozellik.py   # uzun özellik testleri
 python mutantlar/calistir.py            # 21 kendi hatalı sürümümüz; beklenen 21/21
 python scripts/model_denetle.py 12      # model denetimi: 12 adıma kadar bütün işlem sıraları
@@ -61,7 +61,8 @@ FISTIK_URL=http://localhost:8000 pytest
 | T-LEAN | `tests/test_lean.py` | Lean kanıtlarının kodla bağı, varsayımların kural olması | 7 |
 | T-ADM | `tests/test_kullanici_yonetimi.py` | Sistem yöneticisi, hesap ekleme/silme, sınır değerler, görevler ayrılığı | 21 |
 | T-ORN | `tests/test_ornek_veri.py` | Gösterim sunucusunun açılışta yüklediği örnek veri | 2 |
-| | | **Toplam** | **261** |
+| T-KAPI | `tests/test_kapi.py` | Site kapısı: FISTIK_SITE_SIFRE varken site yalnız şifreyi bilene açılır | 8 |
+| | | **Toplam** | **269** |
 
 T-MD dışındaki testler sisteme yalnızca REST API üzerinden dokunur (`tests/istemci.py`); beklenen değerler spesifikasyondan gelir, koddan değil. T-MD tasarımı denetler: bir üretici ve iki teslimatlık küçük bir dünyada bütün işlem sıralarını dener ve her adımdan sonra değişmezleri kontrol eder. Rastgele testlerin kaçırdığı iki tasarım hatası (HKA-07, HKA-08) bu yolla bulundu.
 
@@ -104,6 +105,10 @@ Her kişi yalnızca kendi işinin ekranlarını görür; sunucu da aynı kuralı
 Sistem yöneticisi her şeyi görür ve personel hesabı açar/kapatır (`GET/POST /api/v1/yonetim/kullanicilar`, `DELETE /api/v1/yonetim/kullanicilar/{id}`), ama tartım, sınıflandırma, fiyat, avans ve ödeme onayı yapamaz: hesap açan kişinin parayla ilgili işlem yapmaması güvenlik kuralıdır (görevler ayrılığı). Kendi hesabını ve son sistem yöneticisini silemez; silinen kişinin açık oturumu hemen kapanır. Kullanıcı adı 3-20 küçük harf ya da rakam, parola en az 8 karakterdir.
 
 Yalnızca test modunda (`FISTIK_TEST_MODU=1`) testlerin kullandığı basit tokenlar da geçerlidir: `KANTARCI`, `EKSPER`, `MUHASEBE`, `YONETICI`, `ADMIN`, `BANKA`, `URETICI:<id>`, `KISI:<kullanici-id>`. Üretim modunda bunlar 401 ile reddedilir.
+
+## Siteyi davetlilere kapatmak
+
+`FISTIK_SITE_SIFRE` ortam değişkeni tanımlıysa site önce bir şifre sorar (`fistik/api/kapi.py`). Şifreyi bir kez giren tarayıcı 30 gün hatırlanır; değişken silinince site herkese açılır. Render sağlık denetimi (`/api/v1/saat`) kapının dışındadır. Şifre depoya yazılmaz, yalnız Render panelinde tutulur.
 
 ## Sınırlar
 
