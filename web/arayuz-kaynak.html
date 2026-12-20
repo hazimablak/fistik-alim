@@ -712,6 +712,26 @@ a{color:var(--yesil-k)}
 @media(max-width:900px){.v-hero{grid-template-columns:minmax(0,1fr)}.h-sag{max-width:420px}.c1{inset-inline-start:0}}
 @media(max-width:760px){.fiyatlar-b{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.v-sahne::before,.f1,.f2,.cip-f,.giris-sol::before,.karsilama::before,.v-hero .rozet-s i{animation:none}}
+/* Rol menüleri, yeni ekranlar, geçiş animasyonu */
+#ana.gecis > *{animation:ekranGir .42s cubic-bezier(.2,.8,.2,1) both}
+#ana.gecis > *:nth-child(2){animation-delay:.05s}#ana.gecis > *:nth-child(3){animation-delay:.1s}#ana.gecis > *:nth-child(4){animation-delay:.15s}#ana.gecis > *:nth-child(n+5){animation-delay:.2s}
+@keyframes ekranGir{from{opacity:0;transform:translateY(12px)}}
+nav a{transition:background .18s,color .18s,transform .18s}
+nav a:hover{transform:translateX(3px)}
+.rol-rozet{position:absolute;top:22px;inset-inline-end:24px;z-index:1;padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.4);color:#fff;font-weight:800;font-size:13px}
+.sekmeler{display:flex;flex-wrap:wrap;gap:8px}
+.sekmeler button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:99px;background:rgba(255,255,255,.75);border:1px solid var(--cizgi);color:var(--sessiz);font-weight:700}
+.sekmeler button span{min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:var(--cizgi2);display:grid;place-items:center;font-size:12px;color:var(--murekkep)}
+.sekmeler button[aria-selected=true]{background:var(--dugme);color:#fff;border-color:transparent}
+.sekmeler button[aria-selected=true] span{background:rgba(255,255,255,.25);color:#fff}
+.rol-cip{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12.5px;font-weight:800;background:var(--cizgi2);color:var(--murekkep)}
+.r-KANTARCI{background:var(--yesil-a);color:var(--yesil-k)}.r-EKSPER{background:#FDEFD9;color:#B4672B}.r-MUHASEBE{background:#E6F0FA;color:#2F6597}.r-YONETICI{background:var(--pembe-a);color:var(--pembe-k)}.r-ADMIN{background:linear-gradient(90deg,var(--pembe-a),var(--yesil-a));color:var(--murekkep)}
+.avatar.kucuk-av{width:28px;height:28px;font-size:11px;display:inline-grid;vertical-align:middle;margin-inline-end:6px}
+@media(max-width:600px){.rol-rozet{position:static;display:inline-block;margin-top:14px}}
+#menu{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin}
+@media(max-width:960px){#menu{overflow-x:auto;overflow-y:hidden;flex:none}}
+@media (prefers-reduced-motion:reduce){#ana.gecis > *{animation:none}nav a:hover{transform:none}}
+
 </style>
 
 <div class="kabuk">
@@ -738,7 +758,7 @@ a{color:var(--yesil-k)}
 {
 const C = window.Cekirdek;
 const ANAHTAR = 'fistik-alim-v1';
-const ROL_AD = { KANTARCI: 'Kantarcı', EKSPER: 'Eksper', MUHASEBE: 'Muhasebe', YONETICI: 'Yönetici', URETICI: 'Üretici' };
+const ROL_AD = { KANTARCI: 'Kantarcı', EKSPER: 'Eksper', MUHASEBE: 'Muhasebe', YONETICI: 'Yönetici', ADMIN: 'Sistem yöneticisi', URETICI: 'Üretici' };
 const DURUM_AD = { TARTILDI: 'Tartıldı', SINIFLANDIRILDI: 'Sınıflandırıldı', ITIRAZDA: 'İtirazda', ODEME_BEKLIYOR: 'Ödeme bekliyor', ODENDI: 'Ödendi', REDDEDILDI: 'Reddedildi', IPTAL: 'İptal', HAZIRLANDI: 'Hazırlandı', ONAYLANDI: 'Onaylandı', TAMAMLANDI: 'Tamamlandı', BASARISIZ: 'Başarısız', VERILDI: 'Verildi', MAHSUP_EDILDI: 'Mahsup edildi' };
 const VERGI_AD = { MUSTAHSIL: 'Müstahsil', FATURALI: 'Faturalı' };
 const IKON = {
@@ -754,38 +774,64 @@ const IKON = {
   dokum: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
   gunluk: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   ayar: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
-  proje: '<path d="M4 19.5V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2.5zM20 19v3H6"/>'
+  proje: '<path d="M4 19.5V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2.5zM20 19v3H6"/>',
+  tartilanlar: '<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1.2"/><circle cx="3.5" cy="12" r="1.2"/><circle cx="3.5" cy="18" r="1.2"/>',
+  olcumler: '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/>',
+  kullanicilar: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5 1.4 0 2.7.4 3.8 1.1"/><circle cx="18" cy="17" r="2.5"/><path d="M18 12.5v2M18 19.5v2M22.5 17h-2M15.5 17h-2"/>'
 };
 const ikon = k => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IKON[k] || ''}</svg>`;
-const EKRANLAR = [
-  ['ozet', 'Bugün', ''], ['kantar', 'Kantar', 'Alım'], ['kalite', 'Kalite', 'Alım'], ['ureticiler', 'Üreticiler', 'Alım'],
-  ['fiyat', 'Fiyatlar', 'Para'], ['avans', 'Avans', 'Para'], ['odeme', 'Ödemeler', 'Para'],
-  ['stok', 'Depo stoku', 'Depo ve rapor'], ['rapor', 'Raporlar', 'Depo ve rapor'], ['dokum', 'Üretici dökümü', 'Depo ve rapor'],
-  ['gunluk', 'İşlem günlüğü', 'Yönetim'], ['ayar', 'Ayarlar', 'Yönetim'], ['proje', 'Proje belgeleri', 'Yönetim']
-];
+// Her rol yalnızca kendi işinin ekranlarını görür; sistem yöneticisi (ADMIN) hepsini görür.
+// [ekran, menüdeki adı, grup]. Sunucu da aynı kuralı uygular (403 YETKI_YOK): menü yalnızca kolaylıktır.
+const MENU = {
+  KANTARCI: [['ozet', 'Bugün', ''], ['kantar', 'Yeni tartım', 'Kantar'], ['tartilanlar', 'Tartılanlar', 'Kantar'], ['ureticiler', 'Üreticiler', 'Üretici']],
+  EKSPER: [['ozet', 'Bugün', ''], ['kalite', 'Ölçüm bekleyenler', 'Kalite'], ['olcumler', 'Ölçüm geçmişi', 'Kalite'], ['stok', 'Depo stoku', 'Depo']],
+  MUHASEBE: [['ozet', 'Bugün', ''], ['odeme', 'Ödeme hazırlama', 'Ödeme'], ['avans', 'Avanslar', 'Ödeme'], ['dokum', 'Üretici dökümü', 'Rapor'], ['rapor', 'Raporlar', 'Rapor'], ['ureticiler', 'Üreticiler', 'Rapor']],
+  YONETICI: [['ozet', 'Bugün', ''], ['fiyat', 'Günlük fiyat', 'Alım'], ['tartilanlar', 'Teslimatlar', 'Alım'], ['avans', 'Avans ver', 'Para'], ['odeme', 'Ödeme onayı', 'Para'],
+    ['stok', 'Depo stoku', 'Depo ve rapor'], ['rapor', 'Raporlar', 'Depo ve rapor'], ['dokum', 'Üretici dökümü', 'Depo ve rapor'], ['ureticiler', 'Üreticiler', 'Yönetim'], ['gunluk', 'İşlem günlüğü', 'Yönetim'], ['ayar', 'Ayarlar', 'Yönetim']],
+  ADMIN: [['ozet', 'Bugün', ''], ['kantar', 'Kantar', 'Alım'], ['tartilanlar', 'Teslimatlar', 'Alım'], ['kalite', 'Kalite', 'Alım'], ['olcumler', 'Ölçüm geçmişi', 'Alım'], ['ureticiler', 'Üreticiler', 'Alım'],
+    ['fiyat', 'Fiyatlar', 'Para'], ['avans', 'Avans', 'Para'], ['odeme', 'Ödemeler', 'Para'], ['stok', 'Depo stoku', 'Depo ve rapor'], ['rapor', 'Raporlar', 'Depo ve rapor'], ['dokum', 'Üretici dökümü', 'Depo ve rapor'],
+    ['kullanicilar', 'Kullanıcılar', 'Sistem'], ['gunluk', 'İşlem günlüğü', 'Sistem'], ['ayar', 'Ayarlar', 'Sistem'], ['proje', 'Proje belgeleri', 'Sistem']],
+  URETICI: [['dokum', 'Dökümüm', '']]
+};
+const izinli = (rol, ekran) => (MENU[rol] || []).some(([k]) => k === ekran);
 const VITRIN = ['anasayfa', 'giris'];
 // Deneme hesapları (gösterim). Tarayıcı modunda parola, sunucudaki ile aynı PBKDF2 özetiyle doğrulanır.
-const DENEME = { hasan: 'kantar2026', zeynep: 'kalite2026', murat: 'muhasebe2026', fatma: 'yonetim2026' };
+const DENEME = { hasan: 'kantar2026', zeynep: 'kalite2026', murat: 'muhasebe2026', fatma: 'yonetim2026', elif: 'admin2026' };
 const OZET = {
   hasan: ['e067b7bcf2347dae63eaf8dd58bc1a72', 'd1ab8be9cbf51f442d96f8be63a4387b09a83d861683b749de6f634670cbc017'],
   zeynep: ['30abb29d4d8935162f4a2599fdf1005e', 'c7400e6a66b22ce2a9257dc5de817761a6a5581627100c52a16558d41cd42ab8'],
   murat: ['18845827778a9dee8a10d9da0ccb1e72', '2142620f1c0fe0c87df966d0ee66ecde527fa9638ec737cec719571e72719f98'],
-  fatma: ['adeffc777d7531214385342ee847849b', '2fa4820e690a7a492daea76a51874250d9d5311127546dc1f09667c61f9eaa71']
+  fatma: ['adeffc777d7531214385342ee847849b', '2fa4820e690a7a492daea76a51874250d9d5311127546dc1f09667c61f9eaa71'],
+  elif: ['5f3fd5b4fe55bbb6d9deb20cf58f3003', '076212a3ed6c465979ebc88ba4cf025d57db90108985adc3421f4b43edaf919e']
 };
+const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+async function pbkdf2(parola, tuzHex) {
+  const anahtar = await crypto.subtle.importKey('raw', new TextEncoder().encode(parola), 'PBKDF2', false, ['deriveBits']);
+  const tuz = new Uint8Array(tuzHex.match(/../g).map(h => parseInt(h, 16)));
+  return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: tuz, iterations: 200000 }, anahtar, 256));
+}
 async function parolaDogru(kid, parola) {
   const o = OZET[kid]; if (!o || !(window.crypto && crypto.subtle)) return !!o && DENEME[kid] === parola;
-  const anahtar = await crypto.subtle.importKey('raw', new TextEncoder().encode(parola), 'PBKDF2', false, ['deriveBits']);
-  const tuz = new Uint8Array(o[0].match(/../g).map(h => parseInt(h, 16)));
-  const bit = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: tuz, iterations: 200000 }, anahtar, 256);
-  return [...new Uint8Array(bit)].map(b => b.toString(16).padStart(2, '0')).join('') === o[1];
+  return (await pbkdf2(parola, o[0])) === o[1];
+}
+// Tarayıcı modunda sistem yöneticisinin eklediği hesaplar bu tarayıcıda saklanır (parola yine PBKDF2 özeti olarak)
+const HESAP_ANAHTAR = 'fistik-alim-hesaplar';
+function hesaplariYukle() {
+  try { const x = JSON.parse(localStorage.getItem(HESAP_ANAHTAR)); if (x && Array.isArray(x.liste)) { KULLANICILAR = x.liste; Object.assign(OZET, x.ozet || {}); for (const k of x.silinen || []) delete OZET[k]; } } catch (e) { }
+}
+function hesaplariKaydet(silinen) {
+  try { const eski = JSON.parse(localStorage.getItem(HESAP_ANAHTAR) || '{}'); const ek = {}; for (const k of KULLANICILAR) if (!DENEME[k.kullaniciId] && OZET[k.kullaniciId]) ek[k.kullaniciId] = OZET[k.kullaniciId];
+    localStorage.setItem(HESAP_ANAHTAR, JSON.stringify({ liste: KULLANICILAR, ozet: ek, silinen: [...new Set([...(eski.silinen || []), ...(silinen ? [silinen] : [])])].filter(k => !KULLANICILAR.some(x => x.kullaniciId === k)) })); } catch (e) { }
 }
 let VIT = null; // sunucu modunda giriş öncesi herkese açık özet
 // Gösterim kullanıcıları: sunucudaki fistik/baglastiricilar/kullanicilar.py ile aynı liste
 let KULLANICILAR = [
   { kullaniciId: 'hasan', ad: 'Hasan Öztürk', rol: 'KANTARCI' }, { kullaniciId: 'zeynep', ad: 'Zeynep Arslan', rol: 'EKSPER' },
-  { kullaniciId: 'murat', ad: 'Murat Çelik', rol: 'MUHASEBE' }, { kullaniciId: 'fatma', ad: 'Fatma Şahin', rol: 'YONETICI' }
+  { kullaniciId: 'murat', ad: 'Murat Çelik', rol: 'MUHASEBE' }, { kullaniciId: 'fatma', ad: 'Fatma Şahin', rol: 'YONETICI' },
+  { kullaniciId: 'elif', ad: 'Elif Kaya', rol: 'ADMIN' }
 ];
-const ILK_EKRAN = { KANTARCI: 'kantar', EKSPER: 'kalite', MUHASEBE: 'odeme', YONETICI: 'ozet', URETICI: 'dokum' };
+const ILK_EKRAN = { KANTARCI: 'ozet', EKSPER: 'ozet', MUHASEBE: 'ozet', YONETICI: 'ozet', ADMIN: 'ozet', URETICI: 'dokum' };
+let HESAPLAR = null; // sunucu modunda sistem yöneticisinin gördüğü hesap listesi
 const GITHUB = 'https://github.com/hazimablak/fistik-alim';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -804,7 +850,7 @@ const sinifRozet = k => k ? `<span class="sinif ${k}">${k}</span>` : '—';
 let S, U; // S: iş verisi, U: arayüz durumu (rol, saat, oturum üreticisi)
 let MOD = 'yerel', TEST_MODU = false; // 'sunucu': sayfa fıstık alım sunucusundan açıldı, işlemler REST API'ye gider
 
-const kisiBul = id => KULLANICILAR.find(k => k.kullaniciId === id);
+const kisiBul = id => (U && U.kisi && U.kisi.kullaniciId === id ? U.kisi : null) || KULLANICILAR.find(k => k.kullaniciId === id);
 function kisiIcin(rol) { const k = U && kisiBul(U.kullanici); return k && k.rol === rol ? k : KULLANICILAR.find(x => x.rol === rol); }
 function kisiAdi(rol) {
   if (rol === 'BANKA') return 'Banka';
@@ -893,6 +939,8 @@ async function yenile() {
   catch (e) { if (e.status === 401) { U.token = null; U.rol = null; U.kullanici = null; kaydet(); return yenile(); } throw e; }
   S = { surum: 1, sezon: j.sezon, ureticiler: j.ureticiler, teslimatlar: j.teslimatlar, fiyatlar: j.fiyatlar, avanslar: j.avanslar, odemeler: j.odemeler, duzeltmeler: j.duzeltmeler, cikislar: j.cikislar, parametreler: j.parametreler, sayac: j.sayac, kayit: j.kayit };
   TEST_MODU = j.testModu;
+  HESAPLAR = null;
+  if (U.rol === 'ADMIN') { try { HESAPLAR = await api('GET', '/yonetim/kullanicilar'); } catch (e) { HESAPLAR = []; } }
 }
 async function saatGonder(an) { if (MOD === 'sunucu' && TEST_MODU) await fetch('/_test/saat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ an }) }); }
 
@@ -930,6 +978,7 @@ function rolNot(gereken) {
   if (!gereken) return '';
   const r = [].concat(gereken);
   if (r.includes(U.rol)) return '';
+  if (U.rol === 'ADMIN') return `<div class="rolnot"><span>Sistem yöneticisi bu ekranı <b>görür</b>; buradaki işlemi <b>${r.map(x => ROL_AD[x]).join(' ya da ')}</b> yapar. Hesap açan kişinin parayla ilgili işlem yapmaması güvenlik kuralıdır (görevler ayrılığı).</span><button class="kucuk" data-act="rol" data-rol="${r[0]}">${ROL_AD[r[0]]} hesabıyla dene</button></div>`;
   return `<div class="rolnot"><span>Bu ekrandaki işlemler <b>${r.map(x => ROL_AD[x]).join(' ya da ')}</b> rolü ister. Şu an <b>${ROL_AD[U.rol]}</b> olarak girdin; işlem denersen sistem reddeder (403).</span><button class="kucuk" data-act="rol" data-rol="${r[0]}">${ROL_AD[r[0]]} hesabıyla gir</button></div>`;
 }
 function bas(baslik, aciklama, gereken) {
@@ -981,7 +1030,19 @@ V.kantar = () => {
         ${kayitFormu('margin-top:12px')}</details>
     </section>
   </div>
-  <section class="kart"><h3>Bugünün teslimatları (${gun.length})</h3>${teslimatTablo(gun)}</section>`;
+  <section class="kart"><div class="satir" style="justify-content:space-between"><h3>Bugün tartılanlar · ${gun.length}</h3><a href="#tartilanlar">Hepsini gör →</a></div>${teslimatTablo(gun.slice(0, 3))}</section>`;
+};
+
+V.tartilanlar = () => {
+  const bugun = simdi().slice(0, 10), f = U.tFiltre || 'bugun';
+  let liste = S.teslimatlar.slice().reverse();
+  if (f === 'bugun') liste = liste.filter(t => t.tartimAni.slice(0, 10) === bugun);
+  else if (f !== 'hepsi') liste = liste.filter(t => t.durum === f);
+  const say = d => S.teslimatlar.filter(t => t.durum === d).length;
+  const sekmeler = [['bugun', 'Bugün'], ['TARTILDI', 'Ölçüm bekliyor'], ['SINIFLANDIRILDI', 'Sınıflandırıldı'], ['ODENDI', 'Ödendi'], ['REDDEDILDI', 'Reddedildi'], ['hepsi', 'Hepsi']];
+  return bas(U.rol === 'KANTARCI' ? 'Tartılanlar' : 'Teslimatlar', 'Kantardan geçen bütün teslimatlar. Bir satıra dokununca fişi, geçmişi ve yapılabilecek işlemleri açılır' + (U.rol === 'YONETICI' ? ' (düzeltme ve iptal yalnızca yönetici).' : '.'), null) + `
+  <div class="sekmeler" role="tablist">${sekmeler.map(([k, ad]) => `<button role="tab" aria-selected="${k === f}" data-act="tFiltre" data-f="${k}">${ad}${!['bugun', 'hepsi'].includes(k) ? `<span>${say(k)}</span>` : ''}</button>`).join('')}</div>
+  <section class="kart">${teslimatTablo(liste)}</section>`;
 };
 
 V.kalite = () => {
@@ -995,7 +1056,36 @@ V.kalite = () => {
       <div class="form"><label>Çıtlak oranı (%)<input name="citlak" inputmode="decimal" placeholder="88,00" autocomplete="off"></label><label>Nem oranı (%)<input name="nem" inputmode="decimal" placeholder="9,0" autocomplete="off"></label><button class="ana" type="submit">Sınıflandır</button></div>
       <div class="not" data-onizle>Değerleri yazınca sonuç burada görünür.</div></form>`).join('') : '<div class="bos">Ölçüm bekleyen teslimat yok.</div>'}
   </section>
-  <section class="kart"><h3>Son ölçümler</h3>${teslimatTablo(son)}</section>`;
+  <section class="kart"><div class="satir" style="justify-content:space-between"><h3>Son ölçümler</h3><a href="#olcumler">Ölçüm geçmişi →</a></div>${teslimatTablo(son.slice(0, 3))}</section>`;
+};
+
+V.olcumler = () => {
+  const liste = S.teslimatlar.filter(t => t.olcum).slice().sort((a, b) => b.olcum.an.localeCompare(a.olcum.an));
+  const say = k => liste.filter(t => t.sonuc && t.sonuc.sinif === k).length, red = liste.filter(t => t.durum === 'REDDEDILDI').length;
+  return bas('Ölçüm geçmişi', 'Bütün kalite ölçümleri, en yenisi üstte. Sınıf ve fiyat ölçüm anında kilitlenir; itiraz edilen teslimat yeniden ölçülür.', null) + `
+  <div class="ozet">${['A', 'B', 'C'].map(k => `<div class="kart buyuk"><span>${sinifRozet(k)} sınıfı</span><b>${say(k)}</b><small>teslimat</small></div>`).join('')}<div class="kart buyuk"><span>Reddedilen</span><b>${red}</b><small>nem sınırı aşıldı</small></div></div>
+  <section class="kart">${liste.length ? `<div class="scroll"><table class="stack"><thead><tr><th>Ölçüm</th><th>Fiş</th><th>Üretici</th><th class="n">Çıtlak</th><th class="n">Nem</th><th>Sonuç</th><th></th></tr></thead><tbody>${liste.map(t => `<tr><td>${tarih(t.olcum.an)}</td><td>${esc(t.fisNo)}</td><td>${esc(ureticiAd(t.ureticiId))}</td><td class="n">${yuzde(t.olcum.citlak, 2)}</td><td class="n">${yuzde(t.olcum.nem, 1)}</td><td>${t.sonuc ? sinifRozet(t.sonuc.sinif) : cip(t.durum)}</td><td><button class="kucuk" data-act="detay" data-id="${esc(t.id)}">Ayrıntı</button></td></tr>`).join('')}</tbody></table></div>` : '<div class="bos">Henüz ölçüm yok.</div>'}</section>`;
+};
+
+V.kullanicilar = () => {
+  const liste = MOD === 'sunucu' ? (HESAPLAR || []) : KULLANICILAR.map(k => ({ ...k, deneme: !!DENEME[k.kullaniciId] }));
+  const benim = U.kullanici;
+  return bas('Kullanıcılar', 'Personel hesapları. Yeni hesap açabilir ya da kapatabilirsin; silinen kişinin açık oturumu hemen kapanır. Parolalar düz metin olarak değil, PBKDF2 özeti olarak saklanır.', 'ADMIN') + `
+  <div class="izgara">
+    <section class="kart"><h3>Hesaplar · ${liste.length}</h3>
+      <div class="scroll"><table class="stack"><thead><tr><th>Ad soyad</th><th>Kullanıcı adı</th><th>Rol</th><th></th></tr></thead><tbody>${liste.map(k => `<tr><td><span class="avatar kucuk-av">${esc(k.ad.split(' ').map(x => x[0]).slice(0, 2).join(''))}</span> ${esc(k.ad)}${k.kullaniciId === benim ? ' <span class="not">(sen)</span>' : ''}</td><td><code>${esc(k.kullaniciId)}</code></td><td><span class="rol-cip r-${k.rol}">${ROL_AD[k.rol]}</span></td><td>${k.kullaniciId === benim ? '' : `<button class="kucuk tehlike" data-act="hesapSil" data-k="${esc(k.kullaniciId)}">Sil</button>`}</td></tr>`).join('')}</tbody></table></div>
+    </section>
+    <section class="kart"><h3>Yeni hesap</h3>
+      <form class="form" id="fHesap">
+        <label class="tam">Ad soyad<input id="hAd" autocomplete="off" maxlength="60" placeholder="Ahmet Kara"></label>
+        <label>Kullanıcı adı<input id="hKid" autocomplete="off" maxlength="20" placeholder="ahmet"></label>
+        <label>Rol<select id="hRol">${['KANTARCI', 'EKSPER', 'MUHASEBE', 'YONETICI', 'ADMIN'].map(r => `<option value="${r}">${ROL_AD[r]}</option>`).join('')}</select></label>
+        <label class="tam">Parola (en az 8 karakter)<input id="hParola" type="password" autocomplete="new-password" minlength="8"></label>
+        <div class="tam not">Kullanıcı adı harfle başlar; 3-20 küçük harf ya da rakam. Hesap açılınca işlem günlüğüne kimin açtığı yazılır.</div>
+        <button class="ana tam" type="submit">Hesabı aç</button>
+      </form>
+    </section>
+  </div>`;
 };
 
 function onizle(t, citlakS, nemS) {
@@ -1162,8 +1252,8 @@ V.ayar = () => {
 };
 
 
-const ROL_ACIKLAMA = { KANTARCI: 'tartım ve üretici kaydı', EKSPER: 'kalite ölçümü', MUHASEBE: 'ödeme hazırlama', YONETICI: 'fiyat, avans, onay ve ayarlar' };
-const PROJE = { test: 238, cekirdekTest: 61, mutant: '18/18', lean: 11, model: '12 adıma kadar bütün sıralar, 31.424 farklı durum' };
+const ROL_ACIKLAMA = { KANTARCI: 'tartım ve üretici kaydı', EKSPER: 'kalite ölçümü', MUHASEBE: 'ödeme hazırlama', YONETICI: 'fiyat, avans, onay ve ayarlar', ADMIN: 'her şeyi görür, kullanıcı ekler ve siler' };
+const PROJE = { test: 259, cekirdekTest: 61, mutant: '21/21', lean: 11, model: '12 adıma kadar bütün sıralar, 31.424 farklı durum' };
 
 const LOGO = `<svg width="42" height="42" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lgZ" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E7769A"/><stop offset=".55" stop-color="#EE9A7C"/><stop offset="1" stop-color="#8CC152"/></linearGradient><linearGradient id="lgK" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFDF8"/><stop offset="1" stop-color="#F3E3C6"/></linearGradient><linearGradient id="lgI" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B9E06E"/><stop offset="1" stop-color="#5E9A2A"/></linearGradient></defs><rect width="48" height="48" rx="14" fill="url(#lgZ)"/><path d="M33 9c4.5-2.4 8.4-1.6 9.8-.6-1.2 3.4-5 5.6-9.8.6z" fill="#fff" opacity=".9"/><path d="M33 9c-1.6 1.2-2.6 3-3 5" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".9"/><g transform="translate(23 27) scale(1.32) translate(-24 -24) rotate(-24 24 24)"><path d="M24 14c-4 2.4-5.6 7-4.8 11.8.6 3.4 2.2 6 4.8 7.6 2.6-1.6 4.2-4.2 4.8-7.6.8-4.8-.8-9.4-4.8-11.8z" fill="url(#lgI)"/><path d="M21 23c.6 3.8 1.4 6.4 3 8.6 1.6-2.2 2.4-4.8 3-8.6-1 1.6-2 2.4-3 2.4s-2-.8-3-2.4z" fill="#A23E66"/><g transform="rotate(-12 24 40)"><path d="M24 10.5c-5.6 2.8-8.4 9-7.6 15.4.6 5 3.4 8.8 7.6 10.6z" fill="url(#lgK)"/></g><g transform="rotate(11 24 40)"><path d="M24 10.5c5.6 2.8 8.4 9 7.6 15.4-.6 5-3.4 8.8-7.6 10.6z" fill="url(#lgK)"/></g></g></svg>`;
 const MARKA = (koyu) => `<a class="marka" href="#anasayfa">${LOGO}<span><b>Siirt Fıstık</b><small>Alım merkezi</small></span></a>`;
@@ -1267,7 +1357,7 @@ V.giris = () => {
   return `<div class="giris-sayfa">
   <div class="giris-sol">${MARKA(true)}
     <div><h1>Herkes yalnızca kendi işini görür.</h1><p>Her işlem, yapan kişinin adıyla günlüğe yazılır ve silinemez.</p>
-      <div class="roller-l"><div><b>Kantarcı</b><span>Üretici kaydı ve tartım</span></div><div><b>Eksper</b><span>Nem, çıtlak oranı, sınıf</span></div><div><b>Muhasebe</b><span>Avans ve ödeme hazırlığı</span></div><div><b>Yönetici</b><span>Fiyat, oran ve ödeme onayı</span></div><div><b>Üretici</b><span>Kendi fiş ve ödeme dökümü</span></div></div></div>
+      <div class="roller-l"><div><b>Kantarcı</b><span>Üretici kaydı ve tartım</span></div><div><b>Eksper</b><span>Nem, çıtlak oranı, sınıf</span></div><div><b>Muhasebe</b><span>Avans ve ödeme hazırlığı</span></div><div><b>Yönetici</b><span>Fiyat, oran ve ödeme onayı</span></div><div><b>Üretici</b><span>Kendi fiş ve ödeme dökümü</span><div><b>Sistem yöneticisi</b><span>Her şeyi görür, kullanıcı ekler</span></div></div></div></div>
     <div class="not" style="color:#86A081">Parolalar düz metin olarak değil, tuzlanmış PBKDF2 özeti olarak saklanır. Art arda 5 hatalı denemede hesap 5 dakika kilitlenir.</div>
   </div>
   <div class="giris-sag"><a class="git" href="#anasayfa">← Ana sayfa</a><div class="giris-kart">
@@ -1287,7 +1377,7 @@ V.giris = () => {
       <button class="ana" type="submit">Giriş yap</button>
     </form>
     <div class="deneme"><div class="not">Deneme hesapları: birine dokununca bilgileri doldurulur.</div>
-      ${KULLANICILAR.map(k => `<button type="button" data-act="denemeDoldur" data-k="${esc(k.kullaniciId)}"><b>${esc(k.ad)}</b><code>${esc(k.kullaniciId)} / ${esc(DENEME[k.kullaniciId] || '')}</code><span>${ROL_AD[k.rol]}: ${ROL_ACIKLAMA[k.rol]}</span></button>`).join('')}
+      ${KULLANICILAR.filter(k => DENEME[k.kullaniciId]).map(k => `<button type="button" data-act="denemeDoldur" data-k="${esc(k.kullaniciId)}"><b>${esc(k.ad)}</b><code>${esc(k.kullaniciId)} / ${esc(DENEME[k.kullaniciId] || '')}</code><span>${ROL_AD[k.rol]}: ${ROL_ACIKLAMA[k.rol]}</span></button>`).join('')}
     </div>`}
   </div></div></div>`;
 };
@@ -1307,7 +1397,7 @@ V.ozet = () => {
     hazirlanabilir.length && ['MUHASEBE', `${hazirlanabilir.length} üreticinin ödemesi hazırlanabilir`, 'odeme', 'Hazırla'],
     onay.length && ['YONETICI', `${onay.length} ödeme onay bekliyor`, 'odeme', 'Onayla'],
     banka.length && ['YONETICI', `${banka.length} ödeme bankadan sonuç bekliyor`, 'odeme', 'Gör']
-  ].filter(Boolean).sort((a, b) => (b[0] === U.rol) - (a[0] === U.rol));
+  ].filter(Boolean).filter(x => U.rol === 'ADMIN' || x[0] === U.rol);  // herkes kendi işini görür; sistem yöneticisi hepsini
   // Bugün saat saat kantara gelen net fıstık (08:00–18:00)
   const saatler = [...Array(10)].map((_, i) => 8 + i);
   const saatKg = saatler.map(h => gun.filter(t => Number(t.tartimAni.slice(11, 13)) === h).reduce((a, t) => a + t.net, 0));
@@ -1316,15 +1406,19 @@ V.ozet = () => {
   const hakMax = Math.max(1, ...hak.map(x => x[1]));
   const stMax = Math.max(1, st.A, st.B, st.C, st.analizBekleyen);
     const saat = Number(an.slice(11, 13)), selam = saat < 12 ? 'Günaydın' : saat < 18 ? 'İyi günler' : 'İyi akşamlar';
-  const kisayol = [['kantar', 'Yeni tartım'], ['kalite', 'Kalite ölçümü'], ['fiyat', 'Fiyat ilanı'], ['avans', 'Avans ver'], ['odeme', 'Ödemeler']];
+  const kisayol = (MENU[U.rol] || []).filter(([k]) => k !== 'ozet').slice(0, 6);
   return `<section class="karsilama"><div><h2>${selam}, ${esc(kisiAdi(U.rol).split(' ')[0])}</h2>
     <p>${gunAdi(an)}. Bugün ${gun.length ? `${gun.length} teslimat tartıldı, ${kg(net)} net fıstık geldi${brut ? `; sınıflandırılanların tutarı ${tl(brut)}` : ''}.` : 'henüz tartım yapılmadı.'}</p>
-    <div class="kisayol" role="group" aria-label="Kısayollar">${kisayol.map(([e, ad]) => `<a href="#${e}">${ikon(e)}<span>${ad}</span></a>`).join('')}</div></div></section>
+    <div class="kisayol" role="group" aria-label="Kısayollar">${kisayol.map(([e, ad]) => `<a href="#${e}">${ikon(e)}<span>${ad}</span></a>`).join('')}</div></div><span class="rol-rozet">${ROL_AD[U.rol]}</span></section>
   <div class="ozet">
     <div class="kart buyuk"><i class="kcip">${ikon('kantar')}</i><span>Bugünkü teslimat</span><b>${gun.length}</b><small>${kg(net)} net</small></div>
-    <div class="kart buyuk"><i class="kcip">${ikon('fiyat')}</i><span>Bugünkü alım tutarı</span><b>${C.tl(brut)} TL</b><small>sınıflandırılanlar, brüt</small></div>
+    ${['KANTARCI', 'EKSPER'].includes(U.rol)
+      ? `<div class="kart buyuk"><i class="kcip sari">${ikon('kalite')}</i><span>Ölçüm bekleyen</span><b>${bek.length}</b><small>teslimat</small></div>
+    <div class="kart buyuk"><i class="kcip">${ikon('olcumler')}</i><span>Bugün sınıflandırılan</span><b>${gun.filter(t => t.sonuc).length}</b><small>${gun.filter(t => t.durum === 'REDDEDILDI').length} reddedildi</small></div>
+    <div class="kart buyuk"><i class="kcip pembe">${ikon('ureticiler')}</i><span>Kayıtlı üretici</span><b>${S.ureticiler.length}</b><small>bu sezon</small></div>`
+      : `<div class="kart buyuk"><i class="kcip">${ikon('fiyat')}</i><span>Bugünkü alım tutarı</span><b>${C.tl(brut)} TL</b><small>sınıflandırılanlar, brüt</small></div>
     <div class="kart buyuk"><i class="kcip sari">${ikon('kalite')}</i><span>Ölçüm bekleyen</span><b>${bek.length}</b><small>teslimat</small></div>
-    <div class="kart buyuk"><i class="kcip pembe">${ikon('odeme')}</i><span>Süren ödeme</span><b>${onay.length + banka.length}</b><small>${onay.length} onay, ${banka.length} banka bekliyor</small></div>
+    <div class="kart buyuk"><i class="kcip pembe">${ikon('odeme')}</i><span>Süren ödeme</span><b>${onay.length + banka.length}</b><small>${onay.length} onay, ${banka.length} banka bekliyor</small></div>`}
   </div>
   <div class="izgara">
     <section class="kart"><h3>Kantar yoğunluğu</h3><p class="not">Bugün saat saat tartılan net fıstık</p>
@@ -1333,7 +1427,7 @@ V.ozet = () => {
   </div>
   <div class="izgara">
     <section class="kart"><h3>Depo stoku</h3><div class="yatay">${[['A', st.A], ['B', st.B], ['C', st.C], ['analiz', st.analizBekleyen]].map(([k, v]) => `<div><span>${k === 'analiz' ? 'Analiz bekleyen' : sinifRozet(k) + ' sınıfı'}</span><i class="iz"><i class="dol s-${k}" style="width:${v / stMax * 100}%"></i></i><b>${kg(v)}</b></div>`).join('')}</div><a href="#stok">Depo stoku →</a></section>
-    <section class="kart"><h3>En yüksek hakediş</h3>${hak.length ? `<div class="yatay">${hak.map(([u, v]) => `<div><span>${esc(u.ad + ' ' + u.soyad)}</span><i class="iz"><i class="dol" style="width:${v / hakMax * 100}%"></i></i><b>${tl(v)}</b></div>`).join('')}</div>` : '<div class="bos">Henüz sınıflandırılmış teslimat yok.</div>'}<a href="#dokum">Üretici dökümü →</a></section>
+    ${['KANTARCI', 'EKSPER'].includes(U.rol) ? '' : `<section class="kart"><h3>En yüksek hakediş</h3>${hak.length ? `<div class="yatay">${hak.map(([u, v]) => `<div><span>${esc(u.ad + ' ' + u.soyad)}</span><i class="iz"><i class="dol" style="width:${v / hakMax * 100}%"></i></i><b>${tl(v)}</b></div>`).join('')}</div>` : '<div class="bos">Henüz sınıflandırılmış teslimat yok.</div>'}<a href="#dokum">Üretici dökümü →</a></section>`}
   </div>
   <section class="kart"><h3>Son işlemler</h3>${S.kayit.length ? `<div class="scroll"><table class="stack"><thead><tr><th>Zaman</th><th>Kişi</th><th>İşlem</th><th>Ayrıntı</th></tr></thead><tbody>${S.kayit.slice(0, 6).map(k => `<tr><td>${tarih(k.an)}</td><td>${esc(k.kisi || ROL_AD[k.rol] || k.rol)}</td><td>${esc(k.olay)}</td><td>${esc(trSayi(k.ayrinti))}</td></tr>`).join('')}</tbody></table></div><a href="#gunluk">Bütün günlük →</a>` : '<div class="bos">Henüz işlem yok.</div>'}</section>`;
 };
@@ -1419,13 +1513,13 @@ function detay(id) {
 }
 
 // ---- Çizim ----
+let sonEkran = null;
 function ciz() {
   let ekran = (location.hash || '').slice(1);
   const bolum = ['fiyatlar', 'nasil', 'kurallar', 'proje-v'].includes(ekran) ? ekran : null;
   if (bolum) ekran = 'anasayfa';
   if (!U.rol) { if (!VITRIN.includes(ekran)) ekran = 'anasayfa'; }
-  else if (U.rol === 'URETICI' && !['dokum', 'proje'].includes(ekran)) ekran = 'dokum';
-  else if (!V[ekran] || VITRIN.includes(ekran)) ekran = ILK_EKRAN[U.rol];
+  else if (!V[ekran] || VITRIN.includes(ekran) || !izinli(U.rol, ekran)) ekran = ILK_EKRAN[U.rol];
   document.body.dataset.mod = VITRIN.includes(ekran) ? 'vitrin' : 'panel';
   if (document.body.dataset.mod === 'panel') {
     const kisi = kisiAdi(U.rol), bas2 = kisi.split(' ').map(x => x[0]).slice(0, 2).join('');
@@ -1433,16 +1527,19 @@ function ciz() {
     const bek = S.teslimatlar.filter(t => t.durum === 'TARTILDI' || t.durum === 'ITIRAZDA').length;
     const odm = S.odemeler.filter(o => o.durum === 'HAZIRLANDI' || o.durum === 'ONAYLANDI').length;
     const rozet = { kalite: bek, odeme: odm };
-    const menu = U.rol === 'URETICI' ? EKRANLAR.filter(([k]) => k === 'dokum' || k === 'proje') : EKRANLAR;
+    const menu = MENU[U.rol] || [];
     let grup = null;
     document.getElementById('menu').innerHTML = menu.map(([k, ad, g]) => { const b = g && g !== grup && U.rol !== 'URETICI' ? `<div class="grup">${g}</div>` : ''; grup = g; return b + `<a href="#${k}" ${k === ekran ? 'aria-current="page"' : ''}>${ikon(k)}<span>${ad}</span>${rozet[k] ? `<span class="rozet">${rozet[k]}</span>` : ''}</a>`; }).join('');
     document.getElementById('gunBilgi').innerHTML = `${gunAdi(simdi())} <span>${S.sezon.yil} sezonu ${S.sezon.kapali ? 'kapalı' : 'açık'}${MOD === 'sunucu' ? (TEST_MODU ? ', test sunucusu' : '') : ', tarayıcı modu'}</span>`;
-    document.getElementById('saatKutu').style.display = (MOD === 'yerel' || TEST_MODU) && U.rol === 'YONETICI' ? '' : 'none';
+    document.getElementById('saatKutu').style.display = (MOD === 'yerel' || TEST_MODU) && ['YONETICI', 'ADMIN'].includes(U.rol) ? '' : 'none';
     const si = document.getElementById('saatGir');
     if (document.activeElement !== si) si.value = simdi().slice(0, 16);
   }
   if (ekran !== 'kantar') tartiSon = 0;
-  document.getElementById('ana').innerHTML = V[ekran]();
+  const ana = document.getElementById('ana');
+  ana.innerHTML = V[ekran]();
+  if (ekran !== sonEkran && document.body.dataset.mod === 'panel') { ana.classList.remove('gecis'); void ana.offsetWidth; ana.classList.add('gecis'); }
+  sonEkran = ekran;
   if (bolum) { const h = document.getElementById(bolum); if (h) h.scrollIntoView(); } else window.scrollTo(0, 0);
   if (ekran === 'anasayfa') { sayiSay(); hikayeBagla(); } else if (hikayeGozcu) hikayeGozcu.disconnect();
 }
@@ -1479,11 +1576,26 @@ document.addEventListener('click', async e => {
   else if (a === 'girisAc') { U.girisSekme = b.dataset.sekme || 'personel'; kaydet(); location.hash = '#giris'; }
   else if (a === 'sekme') { U.girisSekme = b.dataset.s; kaydet(); ciz(); }
   else if (a === 'denemeDoldur') { document.getElementById('gKullanici').value = b.dataset.k; document.getElementById('gParola').value = DENEME[b.dataset.k] || ''; document.getElementById('gParola').focus(); }
-  else if (a === 'cikis') { U.rol = null; U.kullanici = null; U.token = null; kaydet(); if (MOD === 'sunucu') await yenile(); location.hash = '#anasayfa'; ciz(); }
+  else if (a === 'cikis') { U.rol = null; U.kullanici = null; U.token = null; U.kisi = null; kaydet(); if (MOD === 'sunucu') await yenile(); location.hash = '#anasayfa'; ciz(); }
   else if (a === 'dokumAc') { U.seciliUretici = id; kaydet(); location.hash = '#dokum'; }
   else if (a === 'saat+') { const d = new Date(simdi()); d.setMinutes(d.getMinutes() + Number(b.dataset.dk)); await saatAyarla(yerel(d)); }
   else if (a === 'saatGercek') { if (MOD === 'sunucu') await saatAyarla(yerel(new Date())); else { U.saat = { mod: 'gercek', deger: yerel(new Date()) }; kaydet(); ciz(); } tost('ok', 'Sistem saati gerçek saate ayarlandı'); }
   else if (a === 'detay') detay(id);
+  else if (a === 'tFiltre') { U.tFiltre = b.dataset.f; kaydet(); ciz(); }
+  else if (a === 'hesapSil') {
+    const k = b.dataset.k, kisi = (MOD === 'sunucu' ? HESAPLAR || [] : KULLANICILAR).find(x => x.kullaniciId === k);
+    if (!kisi || !confirm(`${kisi.ad} (${k}) hesabı silinsin mi? Açık oturumu hemen kapanır; bu geri alınamaz.`)) return;
+    try {
+      if (MOD === 'sunucu') { await api('DELETE', '/yonetim/kullanicilar/' + encodeURIComponent(k)); await yenile(); }
+      else {
+        if (k === U.kullanici) throw new C.Hata(409, 'KENDINI_SILEMEZ', 'Kendi hesabınızı silemezsiniz');
+        if (kisi.rol === 'ADMIN' && KULLANICILAR.filter(x => x.rol === 'ADMIN').length === 1) throw new C.Hata(409, 'SON_ADMIN', 'Son sistem yöneticisi silinemez');
+        KULLANICILAR = KULLANICILAR.filter(x => x.kullaniciId !== k); delete OZET[k]; hesaplariKaydet(k);
+        S.kayit.unshift({ an: simdi(), rol: 'ADMIN', olay: 'Kullanıcı silindi', ayrinti: `${kisi.ad} (${k}, ${kisi.rol})`, kisi: kisiAdi('ADMIN') }); kaydet();
+      }
+      ciz(); tost('ok', 'Hesap silindi', kisi.ad);
+    } catch (er) { tost('hata', (er.status || '') + ' · ' + (er.kod || 'HATA'), er.message); }
+  }
   else if (a === 'kapat') kapat();
   else if (a === 'itiraz') { if (await yap('itiraz', id, 'İtiraz kaydedildi; teslimat yeniden ölçüm bekliyor')) detay(id); }
   else if (a === 'duzeltAc') { const t = S.teslimatlar.find(x => x.id === id); document.getElementById('ekForm').innerHTML = `<form class="form" id="fDuzelt" data-id="${esc(id)}"><label>Yeni brüt (kg)<input id="dBrut" inputmode="decimal" value="${C.kg(t.brut).replace(/\./g, '')}"></label><label>Çuval<input id="dCuval" inputmode="numeric" value="${t.cuval}"></label><label class="tam">Gerekçe (zorunlu)<input id="dGerekce" autocomplete="off"></label><button class="ana tam" type="submit">Düzeltmeyi kaydet</button>${t.durum === 'ODENDI' ? '<div class="tam not">Teslimat ödendi: kayıt değişmez, fark bir düzeltme kaydıyla üreticinin bakiyesine yazılır.</div>' : ''}</form>`; }
@@ -1512,12 +1624,12 @@ document.addEventListener('submit', async e => {
       if (MOD === 'sunucu') {
         const r = await fetch('/api/v1/oturum', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kullaniciAdi: kid, parola }) });
         const j = await r.json(); if (!r.ok) throw new C.Hata(r.status, j.hata, j.mesaj);
-        U.token = j.token; U.kullanici = j.kullanici.kullaniciId; U.rol = j.kullanici.rol;
+        U.token = j.token; U.kullanici = j.kullanici.kullaniciId; U.rol = j.kullanici.rol; U.kisi = j.kullanici;
       } else {
         U.hata = (U.hata || []).filter(t => Date.now() - t < 300000);
         if (U.hata.length >= 5) throw new C.Hata(423, 'HESAP_KILITLI', 'Art arda 5 hatalı deneme: 5 dakika bekleyin');
         if (!(await parolaDogru(kid, parola))) { U.hata.push(Date.now()); kaydet(); throw new C.Hata(401, 'HATALI_GIRIS', 'Kullanıcı adı ya da parola yanlış'); }
-        const k = kisiBul(kid); U.hata = []; U.kullanici = kid; U.rol = k.rol;
+        const k = kisiBul(kid); U.hata = []; U.kullanici = kid; U.rol = k.rol; U.kisi = k;
         S.kayit.unshift({ an: simdi(), rol: k.rol, olay: 'Giriş', ayrinti: k.ad, kisi: k.ad });
       }
       kaydet(); if (MOD === 'sunucu') await yenile(); location.hash = '#' + ILK_EKRAN[U.rol]; ciz(); tost('ok', 'Hoş geldin, ' + kisiAdi(U.rol));
@@ -1535,6 +1647,22 @@ document.addEventListener('submit', async e => {
         U.oturumUretici = u.id;
       }
       U.rol = 'URETICI'; U.kullanici = null; kaydet(); if (MOD === 'sunucu') await yenile(); location.hash = '#dokum'; ciz(); tost('ok', 'Hoş geldin, ' + ureticiAd(U.oturumUretici));
+    } catch (er) { tost('hata', (er.status || '') + ' · ' + (er.kod || 'HATA'), er.message); }
+  } else if (f.id === 'fHesap') {
+    const g = { kullaniciId: val('hKid').trim().toLowerCase(), ad: val('hAd').replace(/\s+/g, ' ').trim(), rol: val('hRol'), parola: val('hParola') };
+    try {
+      if (MOD === 'sunucu') { await api('POST', '/yonetim/kullanicilar', g); await yenile(); }
+      else {
+        if (!/^[a-z][a-z0-9]{2,19}$/.test(g.kullaniciId)) throw new C.Hata(422, 'GECERSIZ_KULLANICI', 'Kullanıcı adı harfle başlamalı; 3-20 küçük harf ya da rakam olmalı');
+        if (!g.ad || g.ad.length > 60) throw new C.Hata(422, 'GECERSIZ_AD', 'Ad soyad 1-60 karakter olmalı');
+        if (g.parola.length < 8) throw new C.Hata(422, 'ZAYIF_PAROLA', 'Parola en az 8 karakter olmalı');
+        if (KULLANICILAR.some(x => x.kullaniciId === g.kullaniciId)) throw new C.Hata(409, 'KULLANICI_VAR', 'Bu kullanıcı adı zaten var');
+        const tuz = hex(crypto.getRandomValues(new Uint8Array(16)));
+        OZET[g.kullaniciId] = [tuz, await pbkdf2(g.parola, tuz)];
+        KULLANICILAR = [...KULLANICILAR, { kullaniciId: g.kullaniciId, ad: g.ad, rol: g.rol }]; hesaplariKaydet();
+        S.kayit.unshift({ an: simdi(), rol: 'ADMIN', olay: 'Kullanıcı eklendi', ayrinti: `${g.ad} (${g.kullaniciId}, ${g.rol})`, kisi: kisiAdi('ADMIN') }); kaydet();
+      }
+      ciz(); tost('ok', 'Hesap açıldı', `${g.ad} artık "${g.kullaniciId}" ile giriş yapabilir`);
     } catch (er) { tost('hata', (er.status || '') + ' · ' + (er.kod || 'HATA'), er.message); }
   } else if (f.id === 'fTartim') {
     const r = await yap('tartim', { ureticiId: val('tUretici'), brutKg: val('tBrut'), cuvalSayisi: val('tCuval') === '' ? null : Number(val('tCuval')), getirenKisi: val('tGetiren') }, 'Tartım kaydedildi');
@@ -1603,7 +1731,7 @@ async function basla() {
     await yenile();
     if (TEST_MODU && VIT && !VIT.uretici && !U.token) { await ornekVeriSunucu(); U.token = null; U.rol = null; await yenile(); }
     else if (TEST_MODU) U.saat.deger = sunucu.an.slice(0, 19);
-  } else if (!yukle()) { ornekVeri(); kaydet(); }
+  } else { hesaplariYukle(); if (!yukle()) { ornekVeri(); kaydet(); } }
   ciz();
 }
 basla();

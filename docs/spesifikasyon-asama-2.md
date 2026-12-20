@@ -28,7 +28,7 @@ Spesifikasyonun geri kalanı bu 20 karara dayanır. Hepsi "Önerildi" durumundad
 | K-16 | B-20, B-21 | Ödeme üretici bazında toplu yapılır: ödenmemiş bütün sınıflandırılmış teslimatlar tek ödemede toplanır. Muhasebe hazırlar, yönetici onaylar, banka havalesiyle gönderilir. | Önerildi |
 | K-17 | B-22 | Ödenmiş teslimat değiştirilemez. Sonradan bulunan hata bir düzeltme kaydıyla üreticinin bakiyesine yansır; eksi bakiye sonraki ödemeden düşülür. | Önerildi |
 | K-18 | B-23, B-24, B-25 | Tek depo vardır; stok sınıf ve sezon bazında tutulur. Fıstık sınıflandırma anında stoğa girer; tartılmış ama sınıflandırılmamış miktar "analiz bekleyen" olarak ayrı gösterilir. Stok çıkışı (satış, fire) kaydedilir; stok eksiye düşemez. | Önerildi |
-| K-19 | B-26, B-27, B-28 | Roller: KANTARCI, EKSPER, MUHASEBE, YÖNETİCİ, ÜRETİCİ. Üretici yalnızca kendi hesap dökümünü görür. Raporlar: günlük alım, üretici dökümü, borsa tescil listesi, stok. | Önerildi |
+| K-19 | B-26, B-27, B-28 | Roller: KANTARCI, EKSPER, MUHASEBE, YÖNETİCİ, SİSTEM YÖNETİCİSİ (ADMIN), ÜRETİCİ. Her rol yalnızca kendi ekranlarını görür; üretici yalnızca kendi hesap dökümünü görür. Sistem yöneticisi her şeyi görür ve personel hesabı açar/kapatır, ama tartım, sınıflandırma, fiyat, avans ve ödeme onayı yapamaz (görevler ayrılığı); kendini ve son sistem yöneticisini silemez. Raporlar: günlük alım, üretici dökümü, borsa tescil listesi, stok. | Önerildi |
 | K-20 | B-29 | Teslimatlar açık sezona yazılır. Kapalı sezonda kayıt değiştirilemez; üretici bakiyesi yeni sezona devreder. | Önerildi |
 
 **Parametreler.** Değerler örnek olarak seçildi ve müşteriyle doğrulanacak; değişiklik yalnızca bu tabloyu değiştirir.
@@ -406,7 +406,7 @@ Yedi işlevsel olmayan gereksinim dört soruyla ölçülebilir hale getirildi (H
 
 ## Arayüz sözleşmesi
 
-Sunucu 36 uç noktalı bir REST API sunar; web ekranları ve kara kutu testleri yalnızca bu sözleşme üzerinden konuşur. Hoca kendi sözleşmesini verirse uç noktalar ona göre yeniden adlandırılır; davranış ve hata kodları aynı kalır.
+Sunucu 39 uç noktalı bir REST API sunar (hesap yönetimi için `/yonetim/kullanicilar` dahil); web ekranları ve kara kutu testleri yalnızca bu sözleşme üzerinden konuşur. Hoca kendi sözleşmesini verirse uç noktalar ona göre yeniden adlandırılır; davranış ve hata kodları aynı kalır.
 
 **Genel kurallar.** Taban adres `/api/v1`. Her istek `Authorization: Bearer <token>` taşır; token kullanıcıyı ve rolünü belirler. Ondalık sayılar JSON'da metin olarak gider ("1000.0", "388080.00") ki kayan nokta hatası olmasın. Zamanlar ISO 8601, Türkiye saati (+03:00). Tartım anını istemci değil sunucu belirler. Listeler aksi yazılmadıkça en yeniden eskiye sıralanır; bu sıra sözleşmenin parçasıdır (Hyrum yasası, Hafta 9). İstemciler hata mesajının metnine değil, hata koduna bakar; metin değişebilir.
 
@@ -613,7 +613,7 @@ Yedi karar kaydı, koddan hiçbir zaman çıkarılamayacak iki şeyi saklar: red
 
 ## Kara kutu doğrulama paketi
 
-Paket 238 testten oluşur; hepsi yazıldı ve geçiyor (hem süreç içinde hem ayrı çalışan bir sunucuya karşı), 18 kendi hatalı sürümümüzün 18’i yakalanıyor. Ayrıca \`lean/\` klasöründe Lean 4 ile 11 teorem kanıtlandı (para hesapları, avans ve D-1, durum makinesi); CI her değişiklikte kanıtları yeniden denetler. Buna ek olarak bir model denetleyicisi (Hafta 6), bir üretici ve iki teslimatlık küçük bir dünyada 12 adıma kadar bütün işlem sıralarını dener ve her adımdan sonra değişmezleri kontrol eder; rastgele testlerin kaçırdığı HKA-07 ve HKA-08 bu yolla bulundu. Paket sisteme yalnızca Arayüz sözleşmesi üzerinden dokunur; kodun içine hiç bakmaz. Beklenen değerlerin tek kaynağı bu belgedir (test kâhini, Hafta 10). Test kodunu bir agent yazabilir; beklenen değerleri asla agent belirlemez ve bir test başarısız olunca önce "spesifikasyon mu, test mi, ürün mü yanlış?" sorulur.
+Paket 259 testten oluşur; hepsi yazıldı ve geçiyor (hem süreç içinde hem ayrı çalışan bir sunucuya karşı), 21 kendi hatalı sürümümüzün 21’i yakalanıyor. Ayrıca \`lean/\` klasöründe Lean 4 ile 11 teorem kanıtlandı (para hesapları, avans ve D-1, durum makinesi); CI her değişiklikte kanıtları yeniden denetler. Buna ek olarak bir model denetleyicisi (Hafta 6), bir üretici ve iki teslimatlık küçük bir dünyada 12 adıma kadar bütün işlem sıralarını dener ve her adımdan sonra değişmezleri kontrol eder; rastgele testlerin kaçırdığı HKA-07 ve HKA-08 bu yolla bulundu. Paket sisteme yalnızca Arayüz sözleşmesi üzerinden dokunur; kodun içine hiç bakmaz. Beklenen değerlerin tek kaynağı bu belgedir (test kâhini, Hafta 10). Test kodunu bir agent yazabilir; beklenen değerleri asla agent belirlemez ve bir test başarısız olunca önce "spesifikasyon mu, test mi, ürün mü yanlış?" sorulur.
 
 ### Testlerin dağılımı
 

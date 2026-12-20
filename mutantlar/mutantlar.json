@@ -1,147 +1,171 @@
 [
-  {
-    "id": "M-01",
-    "aciklama": "Sınıf sınırı ≥ 85 yerine > 85",
-    "dosya": "fistik/alan/kalite.py",
-    "eski": "if citlak >= p[\"A_ESIK\"]:",
-    "yeni": "if citlak > p[\"A_ESIK\"]:",
-    "yakalamasi_gereken": "T-SB çıtlak %85,00"
-  },
-  {
-    "id": "M-02",
-    "aciklama": "Nem kesintisi eşik düşülmeden hesaplanıyor",
-    "dosya": "fistik/alan/kalite.py",
-    "eski": "return yuvarla(net * (nem - p[\"NEM_ESIK\"]), 1000)",
-    "yeni": "return yuvarla(net * nem, 1000)",
-    "yakalamasi_gereken": "AC-10, T-SB nem %7,1",
-    "not": "İlk M-02 ('≤ 7' yerine '< 7') eşdeğer mutanttı: nem tam 7,0 iken iki sürüm de 0 kesinti verir, hiçbir test öldüremez. Skordan çıkarıldı (Hafta 11)."
-  },
-  {
-    "id": "M-03",
-    "aciklama": "Nem %15,0 de reddediliyor",
-    "dosya": "fistik/alan/kalite.py",
-    "eski": "if nem > p[\"NEM_RED\"]:",
-    "yeni": "if nem >= p[\"NEM_RED\"]:",
-    "yakalamasi_gereken": "T-SB nem %15,0"
-  },
-  {
-    "id": "M-04",
-    "aciklama": "FATURALI üreticiden stopaj kesiliyor",
-    "dosya": "fistik/alan/kesinti.py",
-    "eski": "KesintiKurali(\"stopaj\", \"STOPAJ_BP\", lambda vergi: vergi == \"MUSTAHSIL\")",
-    "yeni": "KesintiKurali(\"stopaj\", \"STOPAJ_BP\", lambda vergi: True)",
-    "yakalamasi_gereken": "AC-11, KT-2 satır 2"
-  },
-  {
-    "id": "M-05",
-    "aciklama": "Kesintiler brüt yerine borsa düşülmüş tutardan hesaplanıyor",
-    "dosya": "fistik/alan/kesinti.py",
-    "eski": "yuvarla(brut * p[k.oran_anahtari], 10000)",
-    "yeni": "yuvarla((brut - yuvarla(brut * p[\"BORSA_BP\"], 10000)) * p[k.oran_anahtari], 10000)",
-    "yakalamasi_gereken": "AC-10"
-  },
-  {
-    "id": "M-06",
-    "aciklama": "Avans kesintilerden önce düşülüyor (kesintiler avans payı kadar eksik)",
-    "dosya": "fistik/alan/odeme.py",
-    "eski": "hak, av_t, dz_t, hak - av_t + dz_t, an)",
-    "yeni": "hak, av_t, dz_t, hak - av_t + dz_t + av_t * 32 // 1000, an)",
-    "yakalamasi_gereken": "AC-30"
-  },
-  {
-    "id": "M-07",
-    "aciklama": "Fiyat tartım anı yerine en son fiyattan alınıyor",
-    "dosya": "fistik/alan/kalite.py",
-    "eski": "fiyat.gecerli_fiyat(d, sinif, t.tartim_ani)",
-    "yeni": "fiyat.gecerli_fiyat(d, sinif, \"9999-12-31T23:59:59\")",
-    "yakalamasi_gereken": "AC-18"
-  },
-  {
-    "id": "M-08",
-    "aciklama": "Fiyatın başlangıç anı dahil edilmiyor",
-    "dosya": "fistik/alan/fiyat.py",
-    "eski": "f.sinif == sinif and f.baslangic <= an",
-    "yeni": "f.sinif == sinif and f.baslangic < an",
-    "yakalamasi_gereken": "AC-16"
-  },
-  {
-    "id": "M-09",
-    "aciklama": "Dara düşülmüyor",
-    "dosya": "fistik/alan/tartim.py",
-    "eski": "\"net\": brut - dara",
-    "yeni": "\"net\": brut",
-    "yakalamasi_gereken": "AC-01"
-  },
-  {
-    "id": "M-10",
-    "aciklama": "Avans limitine tam eşit tutar reddediliyor",
-    "dosya": "fistik/alan/avans.py",
-    "eski": "if k > izin:",
-    "yeni": "if k >= izin:",
-    "yakalamasi_gereken": "AC-20"
-  },
-  {
-    "id": "M-11",
-    "aciklama": "Banka hatasında teslimat ÖDENDİ kalıyor",
-    "dosya": "fistik/alan/odeme.py",
-    "eski": "        _geri_al(d, o, an, rol, \"Banka hatası; ödeme başarısız\")",
-    "yeni": "        _tamamla(d, o, an, rol)\n        o.durum = OdemeDurumu.BASARISIZ",
-    "yakalamasi_gereken": "AC-32"
-  },
-  {
-    "id": "M-12",
-    "aciklama": "Aynı üretici için ikinci ödeme hazırlanabiliyor",
-    "dosya": "fistik/alan/odeme.py",
-    "eski": "if aktif_odeme(d, u.id):",
-    "yeni": "if False:",
-    "yakalamasi_gereken": "AC-33, P-7"
-  },
-  {
-    "id": "M-13",
-    "aciklama": "İtirazdan sonra sınıf değişmiyor; eski sınıfın stoğu düşülmüyor",
-    "dosya": "fistik/alan/kalite.py",
-    "eski": "t.durum, t.sonuc = TeslimatDurumu.SINIFLANDIRILDI, sonuc",
-    "yeni": "t.durum, t.sonuc = TeslimatDurumu.SINIFLANDIRILDI, (sonuc if once != TeslimatDurumu.ITIRAZDA else __import__(\"dataclasses\").replace(sonuc, sinif=t.sonuc.sinif))",
-    "yakalamasi_gereken": "AC-41, P-2"
-  },
-  {
-    "id": "M-14",
-    "aciklama": "Tutarlar aşağı yuvarlanıyor (kesme)",
-    "dosya": "fistik/alan/temel.py",
-    "eski": "return (2 * a + b) // (2 * b)",
-    "yeni": "return a // b",
-    "yakalamasi_gereken": "T-YUV-1"
-  },
-  {
-    "id": "M-15",
-    "aciklama": "Kantarcı fiyat girebiliyor",
-    "dosya": "fistik/alan/yetki.py",
-    "eski": "\"fiyat_gir\": (\"YONETICI\",),",
-    "yeni": "\"fiyat_gir\": (\"YONETICI\", \"KANTARCI\"),",
-    "yakalamasi_gereken": "AC-50"
-  },
-  {
-    "id": "M-16",
-    "aciklama": "Süren ödemesi olan üreticiye avans verilebiliyor (HKA-07 geri geldi)",
-    "dosya": "fistik/alan/avans.py",
-    "eski": "    if acik_odeme(d, uretici_id):\n        # Ödeme",
-    "yeni": "    if False:\n        # Ödeme",
-    "yakalamasi_gereken": "HKA-07, T-MD"
-  },
-  {
-    "id": "M-17",
-    "aciklama": "Süren ödeme varken ödenmiş teslimat düzeltilebiliyor (HKA-08 geri geldi)",
-    "dosya": "fistik/alan/tartim.py",
-    "eski": "        if any(o.uretici_id == t.uretici_id and o.durum in",
-    "yeni": "        if False and any(o.uretici_id == t.uretici_id and o.durum in",
-    "yakalamasi_gereken": "HKA-08, T-MD"
-  },
-  {
-    "id": "M-18",
-    "aciklama": "Kesinti oranları toplamına üst sınır yok (HKA-09 geri geldi)",
-    "dosya": "fistik/alan/fiyat.py",
-    "eski": "    if deger[\"STOPAJ_BP\"] + deger[\"BORSA_BP\"] + deger[\"BAGKUR_BP\"] > 5000:",
-    "yeni": "    if False:",
-    "yakalamasi_gereken": "T-LEAN, HKA-09"
-  }
+ {
+  "id": "M-01",
+  "aciklama": "Sınıf sınırı ≥ 85 yerine > 85",
+  "dosya": "fistik/alan/kalite.py",
+  "eski": "if citlak >= p[\"A_ESIK\"]:",
+  "yeni": "if citlak > p[\"A_ESIK\"]:",
+  "yakalamasi_gereken": "T-SB çıtlak %85,00"
+ },
+ {
+  "id": "M-02",
+  "aciklama": "Nem kesintisi eşik düşülmeden hesaplanıyor",
+  "dosya": "fistik/alan/kalite.py",
+  "eski": "return yuvarla(net * (nem - p[\"NEM_ESIK\"]), 1000)",
+  "yeni": "return yuvarla(net * nem, 1000)",
+  "yakalamasi_gereken": "AC-10, T-SB nem %7,1",
+  "not": "İlk M-02 ('≤ 7' yerine '< 7') eşdeğer mutanttı: nem tam 7,0 iken iki sürüm de 0 kesinti verir, hiçbir test öldüremez. Skordan çıkarıldı (Hafta 11)."
+ },
+ {
+  "id": "M-03",
+  "aciklama": "Nem %15,0 de reddediliyor",
+  "dosya": "fistik/alan/kalite.py",
+  "eski": "if nem > p[\"NEM_RED\"]:",
+  "yeni": "if nem >= p[\"NEM_RED\"]:",
+  "yakalamasi_gereken": "T-SB nem %15,0"
+ },
+ {
+  "id": "M-04",
+  "aciklama": "FATURALI üreticiden stopaj kesiliyor",
+  "dosya": "fistik/alan/kesinti.py",
+  "eski": "KesintiKurali(\"stopaj\", \"STOPAJ_BP\", lambda vergi: vergi == \"MUSTAHSIL\")",
+  "yeni": "KesintiKurali(\"stopaj\", \"STOPAJ_BP\", lambda vergi: True)",
+  "yakalamasi_gereken": "AC-11, KT-2 satır 2"
+ },
+ {
+  "id": "M-05",
+  "aciklama": "Kesintiler brüt yerine borsa düşülmüş tutardan hesaplanıyor",
+  "dosya": "fistik/alan/kesinti.py",
+  "eski": "yuvarla(brut * p[k.oran_anahtari], 10000)",
+  "yeni": "yuvarla((brut - yuvarla(brut * p[\"BORSA_BP\"], 10000)) * p[k.oran_anahtari], 10000)",
+  "yakalamasi_gereken": "AC-10"
+ },
+ {
+  "id": "M-06",
+  "aciklama": "Avans kesintilerden önce düşülüyor (kesintiler avans payı kadar eksik)",
+  "dosya": "fistik/alan/odeme.py",
+  "eski": "hak, av_t, dz_t, hak - av_t + dz_t, an)",
+  "yeni": "hak, av_t, dz_t, hak - av_t + dz_t + av_t * 32 // 1000, an)",
+  "yakalamasi_gereken": "AC-30"
+ },
+ {
+  "id": "M-07",
+  "aciklama": "Fiyat tartım anı yerine en son fiyattan alınıyor",
+  "dosya": "fistik/alan/kalite.py",
+  "eski": "fiyat.gecerli_fiyat(d, sinif, t.tartim_ani)",
+  "yeni": "fiyat.gecerli_fiyat(d, sinif, \"9999-12-31T23:59:59\")",
+  "yakalamasi_gereken": "AC-18"
+ },
+ {
+  "id": "M-08",
+  "aciklama": "Fiyatın başlangıç anı dahil edilmiyor",
+  "dosya": "fistik/alan/fiyat.py",
+  "eski": "f.sinif == sinif and f.baslangic <= an",
+  "yeni": "f.sinif == sinif and f.baslangic < an",
+  "yakalamasi_gereken": "AC-16"
+ },
+ {
+  "id": "M-09",
+  "aciklama": "Dara düşülmüyor",
+  "dosya": "fistik/alan/tartim.py",
+  "eski": "\"net\": brut - dara",
+  "yeni": "\"net\": brut",
+  "yakalamasi_gereken": "AC-01"
+ },
+ {
+  "id": "M-10",
+  "aciklama": "Avans limitine tam eşit tutar reddediliyor",
+  "dosya": "fistik/alan/avans.py",
+  "eski": "if k > izin:",
+  "yeni": "if k >= izin:",
+  "yakalamasi_gereken": "AC-20"
+ },
+ {
+  "id": "M-11",
+  "aciklama": "Banka hatasında teslimat ÖDENDİ kalıyor",
+  "dosya": "fistik/alan/odeme.py",
+  "eski": "        _geri_al(d, o, an, rol, \"Banka hatası; ödeme başarısız\")",
+  "yeni": "        _tamamla(d, o, an, rol)\n        o.durum = OdemeDurumu.BASARISIZ",
+  "yakalamasi_gereken": "AC-32"
+ },
+ {
+  "id": "M-12",
+  "aciklama": "Aynı üretici için ikinci ödeme hazırlanabiliyor",
+  "dosya": "fistik/alan/odeme.py",
+  "eski": "if aktif_odeme(d, u.id):",
+  "yeni": "if False:",
+  "yakalamasi_gereken": "AC-33, P-7"
+ },
+ {
+  "id": "M-13",
+  "aciklama": "İtirazdan sonra sınıf değişmiyor; eski sınıfın stoğu düşülmüyor",
+  "dosya": "fistik/alan/kalite.py",
+  "eski": "t.durum, t.sonuc = TeslimatDurumu.SINIFLANDIRILDI, sonuc",
+  "yeni": "t.durum, t.sonuc = TeslimatDurumu.SINIFLANDIRILDI, (sonuc if once != TeslimatDurumu.ITIRAZDA else __import__(\"dataclasses\").replace(sonuc, sinif=t.sonuc.sinif))",
+  "yakalamasi_gereken": "AC-41, P-2"
+ },
+ {
+  "id": "M-14",
+  "aciklama": "Tutarlar aşağı yuvarlanıyor (kesme)",
+  "dosya": "fistik/alan/temel.py",
+  "eski": "return (2 * a + b) // (2 * b)",
+  "yeni": "return a // b",
+  "yakalamasi_gereken": "T-YUV-1"
+ },
+ {
+  "id": "M-15",
+  "aciklama": "Kantarcı fiyat girebiliyor",
+  "dosya": "fistik/alan/yetki.py",
+  "eski": "\"fiyat_gir\": (\"YONETICI\",),",
+  "yeni": "\"fiyat_gir\": (\"YONETICI\", \"KANTARCI\"),",
+  "yakalamasi_gereken": "AC-50"
+ },
+ {
+  "id": "M-16",
+  "aciklama": "Süren ödemesi olan üreticiye avans verilebiliyor (HKA-07 geri geldi)",
+  "dosya": "fistik/alan/avans.py",
+  "eski": "    if acik_odeme(d, uretici_id):\n        # Ödeme",
+  "yeni": "    if False:\n        # Ödeme",
+  "yakalamasi_gereken": "HKA-07, T-MD"
+ },
+ {
+  "id": "M-17",
+  "aciklama": "Süren ödeme varken ödenmiş teslimat düzeltilebiliyor (HKA-08 geri geldi)",
+  "dosya": "fistik/alan/tartim.py",
+  "eski": "        if any(o.uretici_id == t.uretici_id and o.durum in",
+  "yeni": "        if False and any(o.uretici_id == t.uretici_id and o.durum in",
+  "yakalamasi_gereken": "HKA-08, T-MD"
+ },
+ {
+  "id": "M-18",
+  "aciklama": "Kesinti oranları toplamına üst sınır yok (HKA-09 geri geldi)",
+  "dosya": "fistik/alan/fiyat.py",
+  "eski": "    if deger[\"STOPAJ_BP\"] + deger[\"BORSA_BP\"] + deger[\"BAGKUR_BP\"] > 5000:",
+  "yeni": "    if False:",
+  "yakalamasi_gereken": "T-LEAN, HKA-09"
+ },
+ {
+  "id": "M-19",
+  "aciklama": "Görevler ayrılığı bozuldu: sistem yöneticisi tartım yapabiliyor",
+  "dosya": "fistik/alan/yetki.py",
+  "eski": "    \"tartim\": (\"KANTARCI\",),",
+  "yeni": "    \"tartim\": (\"KANTARCI\", \"ADMIN\"),",
+  "yakalamasi_gereken": "T-ADM"
+ },
+ {
+  "id": "M-20",
+  "aciklama": "Son sistem yöneticisi silinebiliyor (sistem yönetilemez hâle gelir)",
+  "dosya": "fistik/baglastiricilar/kullanicilar.py",
+  "eski": "            if k[1] == \"ADMIN\" and sum(1 for v in self.hesaplar.values() if v[1] == \"ADMIN\") == 1:",
+  "yeni": "            if False:",
+  "yakalamasi_gereken": "T-ADM"
+ },
+ {
+  "id": "M-21",
+  "aciklama": "Silinen hesabın açık oturumu geçerli kalıyor",
+  "dosya": "fistik/baglastiricilar/kullanicilar.py",
+  "eski": "        k = self.hesaplar.get(veri.get(\"k\"))",
+  "yeni": "        k = KULLANICILAR.get(veri.get(\"k\"))",
+  "yakalamasi_gereken": "T-ADM"
+ }
 ]

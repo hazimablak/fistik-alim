@@ -5,7 +5,7 @@ Taban adres /api/v1. Her istek `Authorization: Bearer <token>` taşır:
                     ile alınan imzalı oturum tokenı; günlüğe kişinin adı yazılır.
   BANKA:<anahtar>   banka bağdaştırıcısı (FISTIK_BANKA_ANAHTARI)
 Yalnızca test modunda (FISTIK_TEST_MODU=1) ayrıca: KISI:<kullanici-id>,
-KANTARCI · EKSPER · MUHASEBE · YONETICI · BANKA · URETICI:<uretici-id>.
+KANTARCI · EKSPER · MUHASEBE · YONETICI · ADMIN · BANKA · URETICI:<uretici-id>.
 Ondalık değerler metin olarak gider ve gelir ("1000.0", "388080.00").
 Hatalar: {"hata": KOD, "mesaj": ..., "ayrinti": {...}}.
 """
@@ -29,6 +29,7 @@ TZ = "+03:00"
 PARAM_ONDALIK = {"DARA": 1, "KAPASITE": 1, "A_ESIK": 2, "B_ESIK": 2, "NEM_ESIK": 1, "NEM_RED": 1,
                  "AVANS_BP": 2, "STOPAJ_BP": 2, "BORSA_BP": 2, "BAGKUR_BP": 2}
 KISI: contextvars.ContextVar[str | None] = contextvars.ContextVar("kisi", default=None)
+KULLANICI: contextvars.ContextVar[str | None] = contextvars.ContextVar("kullanici", default=None)
 WEB = Path(__file__).resolve().parents[2] / "web" / "index.html"
 
 
@@ -148,21 +149,24 @@ def uygulama_olustur(test_modu: bool | None = None) -> FastAPI:
             raise Hata(401, "KIMLIK_YOK", "Authorization: Bearer <token> başlığı gerekli")
         tok = h[7:].strip()
         KISI.set(None)
+        KULLANICI.set(None)
         if tok.startswith("S."):
             o = durum["kimlik"].dogrula(tok)
             if not o:
                 raise Hata(401, "OTURUM_GECERSIZ", "Oturum süresi doldu ya da token geçersiz; yeniden giriş yapın")
             KISI.set(o["kisi"])
+            KULLANICI.set(o["kullanici"])
             return o["rol"], o["uretici"]
         if banka_anahtari and tok == "BANKA:" + banka_anahtari:
             return "BANKA", None
         if not test_modu:
             raise Hata(401, "KIMLIK_YOK", "Geçersiz token")
         if tok.startswith("KISI:"):
-            k = kullanicilar.bul(tok[5:])
+            k = durum["kimlik"].bul(tok[5:])
             if not k:
                 raise Hata(401, "KIMLIK_YOK", "Bilinmeyen kullanıcı")
             KISI.set(k[0])
+            KULLANICI.set(tok[5:])
             return k[1], None
         if tok.startswith("URETICI:"):
             return "URETICI", tok[8:]
@@ -501,6 +505,40 @@ def uygulama_olustur(test_modu: bool | None = None) -> FastAPI:
         """Giriş ekranı için gösterim kullanıcıları (şifresiz; ders projesi)."""
         return kullanicilar.liste()
 
+    # Hesap yönetimi: yalnızca sistem yöneticisi (ADMIN)
+    def _sonuc(r: dict) -> dict:
+        if "hata" in r:
+            raise Hata(*r["hata"])
+        return r
+
+    @app.get(A + "/yonetim/kullanicilar")
+    async def hesap_listesi(req: Request):
+        rol, _ = oturum(req)
+        yetki.kontrol(rol, "kullanici_yonet")
+        return durum["kimlik"].tum_liste()
+
+    @app.post(A + "/yonetim/kullanicilar", status_code=201)
+    async def hesap_ekle(req: Request):
+        rol, _ = oturum(req)
+        yetki.kontrol(rol, "kullanici_yonet")
+        b = await govde(req)
+        k = _sonuc(durum["kimlik"].ekle(b.get("kullaniciId"), b.get("ad"), b.get("rol"), b.get("parola"),
+                                        yetki.PERSONEL_ROLLERI))
+        with kilit:
+            iz(durum["d"], durum["saat"].simdi(), rol, "Kullanıcı eklendi", f"{k['ad']} ({k['kullaniciId']}, {k['rol']})")
+            durum["d"].kayit[0]["kisi"] = KISI.get()
+        return k
+
+    @app.delete(A + "/yonetim/kullanicilar/{kid}")
+    async def hesap_sil(kid: str, req: Request):
+        rol, _ = oturum(req)
+        yetki.kontrol(rol, "kullanici_yonet")
+        k = _sonuc(durum["kimlik"].sil(kid, KULLANICI.get()))
+        with kilit:
+            iz(durum["d"], durum["saat"].simdi(), rol, "Kullanıcı silindi", f"{k['ad']} ({k['kullaniciId']}, {k['rol']})")
+            durum["d"].kayit[0]["kisi"] = KISI.get()
+        return {"silindi": k["kullaniciId"]}
+
     @app.get(A + "/saat")
     async def saat_oku():
         return {"an": zaman(durum["saat"].simdi()), "testModu": test_modu}
@@ -518,6 +556,7 @@ def uygulama_olustur(test_modu: bool | None = None) -> FastAPI:
                 durum["d"] = BellekDepo()
                 durum["saat"] = SahteSaat()
                 durum["kimlik"].sayaclari_sifirla()  # açık oturumlar geçerli kalır
+                durum["kimlik"].hesaplari_sifirla()
             return {"tamam": True}
 
     @app.get("/", include_in_schema=False)

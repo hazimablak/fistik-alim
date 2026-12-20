@@ -35,9 +35,9 @@ Web arayüzü (`web/index.html`) iki modda çalışır. Sunucudan açılınca b�
 ## Testler
 
 ```bash
-pytest                                  # 238 test (yaklaşık 35 sn)
+pytest                                  # 259 test (yaklaşık 40 sn)
 FISTIK_OZELLIK_ORNEK=1000 pytest tests/test_ozellik.py   # uzun özellik testleri
-python mutantlar/calistir.py            # 18 kendi hatalı sürümümüz; beklenen 18/18
+python mutantlar/calistir.py            # 21 kendi hatalı sürümümüz; beklenen 21/21
 python scripts/model_denetle.py 12      # model denetimi: 12 adıma kadar bütün işlem sıraları
 cd lean && lake build                   # Lean 4 kanıtları (lean/README.md)
 node web/test_cekirdek.js               # tarayıcı çekirdeğinin testleri
@@ -59,7 +59,8 @@ FISTIK_URL=http://localhost:8000 pytest
 | T-MD | `tests/test_model_denetimi.py` | Model denetimi (Hafta 6): bütün sıralar, değişmezler | 2 |
 | T-GÜV | `tests/test_guvenlik.py` | Parola, kilitleme, imzalı oturum, üretim modu | 10 |
 | T-LEAN | `tests/test_lean.py` | Lean kanıtlarının kodla bağı, varsayımların kural olması | 7 |
-| | | **Toplam** | **238** |
+| T-ADM | `tests/test_kullanici_yonetimi.py` | Sistem yöneticisi, hesap ekleme/silme, sınır değerler, görevler ayrılığı | 21 |
+| | | **Toplam** | **259** |
 
 T-MD dışındaki testler sisteme yalnızca REST API üzerinden dokunur (`tests/istemci.py`); beklenen değerler spesifikasyondan gelir, koddan değil. T-MD tasarımı denetler: bir üretici ve iki teslimatlık küçük bir dünyada bütün işlem sıralarını dener ve her adımdan sonra değişmezleri kontrol eder. Rastgele testlerin kaçırdığı iki tasarım hatası (HKA-07, HKA-08) bu yolla bulundu.
 
@@ -84,9 +85,24 @@ T-MD dışındaki testler sisteme yalnızca REST API üzerinden dokunur (`tests/
 
 Personel, kullanıcı adı ve parolayla giriş yapar (`POST /api/v1/oturum`) ve imzalı bir oturum tokenı alır: `Authorization: Bearer S.<veri>.<imza>`. Parolalar tuzlanmış PBKDF2-SHA256 özeti olarak saklanır; art arda 5 hatalı denemede hesap 5 dakika kilitlenir; token 12 saat geçerlidir ve değiştirilirse reddedilir. Üretici, TCKN ve kayıtlı telefonunun son 4 hanesiyle girer (`POST /api/v1/oturum/uretici`) ve yalnızca kendi kayıtlarını görür. Her işlem, yapan kişinin adıyla günlüğe yazılır.
 
-Deneme hesapları (gösterim): `hasan / kantar2026` (kantarcı), `zeynep / kalite2026` (eksper), `murat / muhasebe2026` (muhasebe), `fatma / yonetim2026` (yönetici). Üretici: TCKN `12345678901`, telefon son 4 hane `2030`.
+Deneme hesapları (gösterim): `hasan / kantar2026` (kantarcı), `zeynep / kalite2026` (eksper), `murat / muhasebe2026` (muhasebe), `fatma / yonetim2026` (yönetici), `elif / admin2026` (sistem yöneticisi). Üretici: TCKN `12345678901`, telefon son 4 hane `2030`.
 
-Yalnızca test modunda (`FISTIK_TEST_MODU=1`) testlerin kullandığı basit tokenlar da geçerlidir: `KANTARCI`, `EKSPER`, `MUHASEBE`, `YONETICI`, `BANKA`, `URETICI:<id>`, `KISI:<kullanici-id>`. Üretim modunda bunlar 401 ile reddedilir.
+### Roller ve ekranlar
+
+Her kişi yalnızca kendi işinin ekranlarını görür; sunucu da aynı kuralı uygular (başka rolün işlemi `403 YETKI_YOK`).
+
+| Rol | Menü |
+| --- | --- |
+| Kantarcı | Bugün, Yeni tartım, Tartılanlar, Üreticiler |
+| Eksper | Bugün, Ölçüm bekleyenler, Ölçüm geçmişi, Depo stoku |
+| Muhasebe | Bugün, Ödeme hazırlama, Avanslar, Üretici dökümü, Raporlar, Üreticiler |
+| Yönetici | Bugün, Günlük fiyat, Teslimatlar, Avans ver, Ödeme onayı, Depo stoku, Raporlar, Üretici dökümü, Üreticiler, İşlem günlüğü, Ayarlar |
+| Sistem yöneticisi (ADMIN) | Bütün ekranlar, ayrıca Kullanıcılar ve Proje belgeleri |
+| Üretici | Kendi dökümü |
+
+Sistem yöneticisi her şeyi görür ve personel hesabı açar/kapatır (`GET/POST /api/v1/yonetim/kullanicilar`, `DELETE /api/v1/yonetim/kullanicilar/{id}`), ama tartım, sınıflandırma, fiyat, avans ve ödeme onayı yapamaz: hesap açan kişinin parayla ilgili işlem yapmaması güvenlik kuralıdır (görevler ayrılığı). Kendi hesabını ve son sistem yöneticisini silemez; silinen kişinin açık oturumu hemen kapanır. Kullanıcı adı 3-20 küçük harf ya da rakam, parola en az 8 karakterdir.
+
+Yalnızca test modunda (`FISTIK_TEST_MODU=1`) testlerin kullandığı basit tokenlar da geçerlidir: `KANTARCI`, `EKSPER`, `MUHASEBE`, `YONETICI`, `ADMIN`, `BANKA`, `URETICI:<id>`, `KISI:<kullanici-id>`. Üretim modunda bunlar 401 ile reddedilir.
 
 ## Sınırlar
 

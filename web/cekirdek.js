@@ -5,7 +5,7 @@
 (function (root) {
   'use strict';
 
-  const ROLLER = ['KANTARCI', 'EKSPER', 'MUHASEBE', 'YONETICI', 'URETICI'];
+  const ROLLER = ['KANTARCI', 'EKSPER', 'MUHASEBE', 'YONETICI', 'ADMIN', 'URETICI'];
   const YETKI = {
     uretici_kaydet: ['KANTARCI'],
     tartim: ['KANTARCI'],
@@ -20,9 +20,10 @@
     odeme_onay: ['YONETICI'],
     odeme_iptal: ['YONETICI'],
     stok_cikis: ['YONETICI'],
-    rapor: ['YONETICI', 'MUHASEBE'],
-    dokum: ['YONETICI', 'MUHASEBE', 'URETICI'],
-    sezon_kapat: ['YONETICI']
+    rapor: ['YONETICI', 'MUHASEBE', 'ADMIN'],
+    dokum: ['YONETICI', 'MUHASEBE', 'ADMIN', 'URETICI'],
+    sezon_kapat: ['YONETICI'],
+    kullanici_yonet: ['ADMIN']   // sistem yöneticisi: hesap açar/kapatır, para ve tartım işlemi yapmaz
   };
 
   const VARSAYILAN_PARAM = {
