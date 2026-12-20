@@ -4,6 +4,5 @@ Fotoğraflar Pexels'ten alındı ve Pexels lisansıyla ücretsiz kullanılabilir
 
 | Dosya | Kaynak |
 | --- | --- |
-| `ana.webp` | https://www.pexels.com/photo/7717478/ |
-| `giris.webp` | https://www.pexels.com/photo/10111950/ |
 | `serit.webp` | https://www.pexels.com/photo/27644256/ |
+| `kavrulmus.webp`, `kare.webp` | https://www.pexels.com/photo/8711542/ |
