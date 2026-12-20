@@ -729,6 +729,7 @@ nav a:hover{transform:translateX(3px)}
 .avatar.kucuk-av{width:28px;height:28px;font-size:11px;display:inline-grid;vertical-align:middle;margin-inline-end:6px}
 @media(max-width:600px){.rol-rozet{position:static;display:inline-block;margin-top:14px}}
 #menu{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin}
+.rolnot.bilgi{background:linear-gradient(90deg,rgba(234,245,220,.7),rgba(252,230,238,.6));border-color:rgba(234,220,203,.9);font-size:14px}
 @media(max-width:960px){#menu{overflow-x:auto;overflow-y:hidden;flex:none}}
 @media (prefers-reduced-motion:reduce){#ana.gecis > *{animation:none}nav a:hover{transform:none}}
 
@@ -1460,11 +1461,14 @@ function kapat() { if (dlg.open) dlg.close(); }
 // ---- Ortak parçalar ----
 const ureticiAd = id => { const u = S.ureticiler.find(x => x.id === id); return u ? u.ad + ' ' + u.soyad : '—'; };
 const ureticiSec = (id, sec, bos) => `<select id="${id}">${bos ? `<option value="">${bos}</option>` : ''}${S.ureticiler.map(u => `<option value="${esc(u.id)}" ${u.id === sec ? 'selected' : ''}>${esc(u.ad + ' ' + u.soyad)} · ${esc(maskele(u.tckn))}</option>`).join('')}</select>`;
+// Bu kişi bu işlemi yapabilir mi? (C.YETKI sunucudaki yetki tablosunun aynısı)
+const yapar = islem => (C.YETKI[islem] || []).includes(U.rol);
 function rolNot(gereken) {
   if (!gereken) return '';
   const r = [].concat(gereken);
   if (r.includes(U.rol)) return '';
-  if (U.rol === 'ADMIN') return `<div class="rolnot"><span>Sistem yöneticisi bu ekranı <b>görür</b>; buradaki işlemi <b>${r.map(x => ROL_AD[x]).join(' ya da ')}</b> yapar. Hesap açan kişinin parayla ilgili işlem yapmaması güvenlik kuralıdır (görevler ayrılığı).</span><button class="kucuk" data-act="rol" data-rol="${r[0]}">${ROL_AD[r[0]]} hesabıyla dene</button></div>`;
+  if (U.rol !== 'ADMIN') return '';   // diğer roller yalnızca kendi işini görür; yapamayacakları düğmeler hiç çizilmez
+  if (U.rol === 'ADMIN') return `<div class="rolnot bilgi"><span>Sistem yöneticisi bu ekranı <b>görür</b>; buradaki işlemi <b>${r.map(x => ROL_AD[x]).join(' ya da ')}</b> yapar. Hesap açan kişinin parayla ilgili işlem yapmaması güvenlik kuralıdır (görevler ayrılığı).</span><button class="kucuk" data-act="rol" data-rol="${r[0]}">${ROL_AD[r[0]]} hesabıyla dene</button></div>`;
   return `<div class="rolnot"><span>Bu ekrandaki işlemler <b>${r.map(x => ROL_AD[x]).join(' ya da ')}</b> rolü ister. Şu an <b>${ROL_AD[U.rol]}</b> olarak girdin; işlem denersen sistem reddeder (403).</span><button class="kucuk" data-act="rol" data-rol="${r[0]}">${ROL_AD[r[0]]} hesabıyla gir</button></div>`;
 }
 function bas(baslik, aciklama, gereken) {
@@ -1619,7 +1623,7 @@ V.avans = () => {
   const tavan = Math.floor(acik * p.AVANS_BP / 10000);
   return bas('Avans', `Avans yalnızca sınıflandırılmış ama ödenmemiş hakedişe karşı verilir, en fazla bunun ${yuzde(p.AVANS_BP, 2)} kadarı. Verilmiş avanslar ve üreticinin borcu bu tavandan düşülür; süren ödemesi olan üreticiye avans verilmez. Böylece firma hiçbir zaman hak edilenden fazla ödemez.`, 'YONETICI') + `
   <div class="izgara">
-    <section class="kart"><h3>Avans ver</h3>
+    <section class="kart"><h3>${yapar('avans_ver') ? 'Avans ver' : 'Avans hakkı'}</h3>
       <label>Üretici ${ureticiSec('aUretici', uid)}</label>
       ${suren ? `<div class="rolnot">Bu üreticinin süren bir ödemesi var (${esc(suren.id)}). Avans, ödeme tamamlanınca ya da iptal edilince verilebilir.</div>` : ''}
       <div class="hesap">
@@ -1629,7 +1633,7 @@ V.avans = () => {
         ${borc ? `<span>Üreticinin açık borcu</span><span class="eksi">− ${tl(-borc)}</span>` : ''}
         <span class="top">Verilebilecek en yüksek avans</span><span class="top" style="color:var(--yesil)">${tl(lim)}</span>
       </div>
-      <form class="form" id="fAvans"><label>Tutar (TL)<input id="aTutar" inputmode="decimal" placeholder="${C.tl(lim).replace(/\./g, '')}" autocomplete="off"></label><button class="ana" type="submit" ${lim > 0 ? '' : 'disabled'}>Avansı ver</button></form>
+      ${yapar('avans_ver') || U.rol === 'ADMIN' ? `<form class="form" id="fAvans"><label>Tutar (TL)<input id="aTutar" inputmode="decimal" placeholder="${C.tl(lim).replace(/\./g, '')}" autocomplete="off"></label><button class="ana" type="submit" ${lim > 0 ? '' : 'disabled'}>Avansı ver</button></form>` : '<div class="not">Avansı yönetici verir. Burada üreticinin avans hakkını ve verilen avansları takip edersin; ödeme hazırlarken bu avanslar hakedişten düşülür.</div>'}
     </section>
     <section class="kart"><h3>Verilen avanslar</h3>
       ${av.length ? `<div class="scroll"><table class="stack"><thead><tr><th>No</th><th>Üretici</th><th>Tarih</th><th class="n">Tutar</th><th>Durum</th></tr></thead><tbody>${av.map(a => `<tr><td>${esc(a.id)}</td><td>${esc(ureticiAd(a.ureticiId))}</td><td>${tarih(a.an)}</td><td class="n">${tl(a.tutar)}</td><td>${cip(a.durum)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="bos">Avans verilmedi.</div>'}
@@ -1647,14 +1651,14 @@ V.odeme = () => {
   <section class="kart"><h3>Ödenmeyi bekleyen hakedişler</h3>
     <div class="scroll"><table class="stack"><thead><tr><th>Üretici</th><th class="n">Teslimat</th><th class="n">Hakediş</th><th class="n">Avans</th><th class="n">Bakiye</th><th></th></tr></thead><tbody>${satirlar.map(r => `<tr>
       <td>${esc(r.u.ad + ' ' + r.u.soyad)}</td><td class="n">${r.adet}</td><td class="n">${tl(r.hak)}</td><td class="n">${tl(r.av)}</td><td class="n" style="${r.bak < 0 ? 'color:var(--kirmizi)' : ''}">${tl(r.bak)}</td>
-      <td>${r.aktif ? `<span class="not">${esc(r.aktif.id)} sürüyor</span>` : r.adet ? `<button class="kucuk" data-act="odemeHazirla" data-id="${esc(r.u.id)}">Ödeme hazırla</button>` : '<span class="not">Ödenecek teslimat yok</span>'}</td></tr>`).join('')}</tbody></table></div>
+      <td>${r.aktif ? `<span class="not">${esc(r.aktif.id)} sürüyor</span>` : r.adet ? (yapar('odeme_hazirla') || U.rol === 'ADMIN' ? `<button class="kucuk" data-act="odemeHazirla" data-id="${esc(r.u.id)}">Ödeme hazırla</button>` : '<span class="not">Muhasebe hazırlayacak</span>') : '<span class="not">Ödenecek teslimat yok</span>'}</td></tr>`).join('')}</tbody></table></div>
   </section>
   <section class="kart"><h3>Ödemeler</h3>
     ${od.length ? od.map(o => `<div class="kart" style="background:var(--bg)">
       <div class="satir" style="justify-content:space-between"><div><b>${esc(o.id)}</b> · ${esc(ureticiAd(o.ureticiId))} · ${tarih(o.olusturma)}</div>${cip(o.durum)}</div>
       <div class="hesap"><span>${o.teslimatIdleri.length} teslimatın hakedişi</span><span>${tl(o.hakedisToplami)}</span><span>Mahsup edilen avans</span><span>− ${tl(o.avansMahsup)}</span>${o.duzeltmeToplami ? `<span>Düzeltmeler</span><span>${tl(o.duzeltmeToplami)}</span>` : ''}<span class="top">Ödenecek</span><span class="top">${tl(o.odenecek)}</span></div>
-      <div class="satir">${o.durum === 'HAZIRLANDI' ? `<button class="ana kucuk" data-act="odemeOnay" data-id="${esc(o.id)}">Onayla</button><button class="kucuk tehlike" data-act="odemeIptal" data-id="${esc(o.id)}">İptal et</button>` : ''}
-      ${o.durum === 'ONAYLANDI' ? `<span class="not">Banka simülatörü:</span><button class="kucuk" data-act="banka" data-ok="1" data-id="${esc(o.id)}">Havale başarılı</button><button class="kucuk tehlike" data-act="banka" data-ok="0" data-id="${esc(o.id)}">Banka hatası</button>` : ''}</div>
+      <div class="satir">${o.durum === 'HAZIRLANDI' && !(yapar('odeme_onay') || U.rol === 'ADMIN') ? '<span class="not">Yönetici onayı bekleniyor</span>' : ''}${o.durum === 'HAZIRLANDI' && (yapar('odeme_onay') || U.rol === 'ADMIN') ? `<button class="ana kucuk" data-act="odemeOnay" data-id="${esc(o.id)}">Onayla</button><button class="kucuk tehlike" data-act="odemeIptal" data-id="${esc(o.id)}">İptal et</button>` : ''}
+      ${o.durum === 'ONAYLANDI' && !['YONETICI', 'ADMIN'].includes(U.rol) ? '<span class="not">Bankadan sonuç bekleniyor</span>' : ''}${o.durum === 'ONAYLANDI' && ['YONETICI', 'ADMIN'].includes(U.rol) ? `<span class="not">Banka simülatörü:</span><button class="kucuk" data-act="banka" data-ok="1" data-id="${esc(o.id)}">Havale başarılı</button><button class="kucuk tehlike" data-act="banka" data-ok="0" data-id="${esc(o.id)}">Banka hatası</button>` : ''}</div>
     </div>`).join('') : '<div class="bos">Henüz ödeme hazırlanmadı.</div>'}
   </section>`;
 };
@@ -1665,10 +1669,10 @@ V.stok = () => {
   return bas('Depo stoku', 'Fıstık sınıflandırıldığı anda kendi sınıfının stoğuna girer. Tartılmış ama ölçülmemiş miktar ayrı tutulur. Stok eksiye düşemez.', 'YONETICI') + `
   <div class="ozet">${[['A', st.A], ['B', st.B], ['C', st.C]].map(([k, v]) => `<div class="kart buyuk">${sinifRozet(k)}<b>${C.kg(v)}</b><span>kg</span><div class="cubuk"><i style="width:${(v / top * 100).toFixed(1)}%"></i></div></div>`).join('')}
   <div class="kart buyuk"><span class="cip c-TARTILDI" style="justify-self:start">Analiz bekleyen</span><b>${C.kg(st.analizBekleyen)}</b><span>kg</span><div class="cubuk"><i style="width:${(st.analizBekleyen / top * 100).toFixed(1)}%;background:var(--mute)"></i></div></div></div>
-  <div class="izgara">
-    <section class="kart"><h3>Stok çıkışı</h3>
+  <div class="${yapar('stok_cikis') || U.rol === 'ADMIN' ? 'izgara' : ''}">
+    ${yapar('stok_cikis') || U.rol === 'ADMIN' ? `<section class="kart"><h3>Stok çıkışı</h3>
       <form class="form" id="fCikis"><label>Sınıf<select id="cSinif"><option>A</option><option>B</option><option>C</option></select></label><label>Miktar (kg)<input id="cKg" inputmode="decimal" autocomplete="off"></label>
-      <label>Neden<select id="cNeden"><option value="SATIS">Satış</option><option value="FIRE">Fire</option></select></label><button class="ana" type="submit">Çıkışı kaydet</button></form></section>
+      <label>Neden<select id="cNeden"><option value="SATIS">Satış</option><option value="FIRE">Fire</option></select></label><button class="ana" type="submit">Çıkışı kaydet</button></form></section>` : ''}
     <section class="kart"><h3>Çıkışlar</h3>${cik.length ? `<div class="scroll"><table><thead><tr><th>Tarih</th><th>Sınıf</th><th class="n">Miktar</th><th>Neden</th></tr></thead><tbody>${cik.map(c => `<tr><td>${tarih(c.an)}</td><td>${sinifRozet(c.sinif)}</td><td class="n">${kg(c.kg)}</td><td>${c.neden === 'SATIS' ? 'Satış' : 'Fire'}</td></tr>`).join('')}</tbody></table></div>` : '<div class="bos">Çıkış yok.</div>'}</section>
   </div>`;
 };
@@ -1680,8 +1684,8 @@ V.dokum = () => {
   const secici = U.rol === 'URETICI'
     ? `<label>Giriş yapan üretici ${ureticiSec('oUretici', U.oturumUretici)}</label><div class="not">Üretici rolünde yalnızca kendi dökümün görünür.</div>`
     : `<label>Üretici ${ureticiSec('dUretici', uid)}</label>`;
-  if (!d) return bas('Üretici dökümü', 'Bir üreticinin bütün teslimatları, kesintileri, avansları ve ödemeleri.', ['YONETICI', 'MUHASEBE', 'URETICI']) + `<section class="kart">${secici}<div class="rolnot">${esc(hataM)}</div></section>`;
-  return bas('Üretici dökümü', 'Bir üreticinin bütün teslimatları, kesintileri, avansları ve ödemeleri.', ['YONETICI', 'MUHASEBE', 'URETICI']) + `
+  if (!d) return bas('Üretici dökümü', 'Bir üreticinin bütün teslimatları, kesintileri, avansları ve ödemeleri.', ['YONETICI', 'MUHASEBE', 'ADMIN', 'URETICI']) + `<section class="kart">${secici}<div class="rolnot">${esc(hataM)}</div></section>`;
+  return bas('Üretici dökümü', 'Bir üreticinin bütün teslimatları, kesintileri, avansları ve ödemeleri.', ['YONETICI', 'MUHASEBE', 'ADMIN', 'URETICI']) + `
   <section class="kart">${secici}
     <div class="ozet"><div class="buyuk"><b>${C.tl(d.acikHakedis)}</b><span>açık hakediş, TL</span></div><div class="buyuk"><b style="${d.bakiye < 0 ? 'color:var(--kirmizi)' : 'color:var(--yesil)'}">${C.tl(d.bakiye)}</b><span>bakiye, TL (− ise borç)</span></div><div class="buyuk"><b>${d.teslimatlar.length}</b><span>teslimat</span></div><div class="buyuk"><b>${VERGI_AD[d.uretici.vergiDurumu]}</b><span>vergi durumu</span></div></div>
   </section>
@@ -1700,9 +1704,9 @@ V.rapor = () => {
   let r, b, h = '';
   try { r = C.raporGunluk(S, U.rol, gun); b = C.raporBorsa(S, U.rol, gun); } catch (e) { h = e.status + ' · ' + e.kod + ' — ' + e.message; }
   const tarihGir = `<label style="max-width:240px">Gün<input type="date" id="rTarih" value="${esc(gun)}"></label>`;
-  if (h) return bas('Raporlar', 'Günlük alım raporu ve borsa tescil listesi.', ['YONETICI', 'MUHASEBE']) + `<section class="kart">${tarihGir}<div class="rolnot">${esc(h)}</div></section>`;
+  if (h) return bas('Raporlar', 'Günlük alım raporu ve borsa tescil listesi.', ['YONETICI', 'MUHASEBE', 'ADMIN']) + `<section class="kart">${tarihGir}<div class="rolnot">${esc(h)}</div></section>`;
   const toplam = ['A', 'B', 'C'].reduce((a, k) => ({ adet: a.adet + r.sinif[k].adet, kg: a.kg + r.sinif[k].kg, brut: a.brut + r.sinif[k].brut, hakedis: a.hakedis + r.sinif[k].hakedis }), { adet: 0, kg: 0, brut: 0, hakedis: 0 });
-  return bas('Raporlar', 'Günlük alım raporu ve borsa tescil listesi. Borsa dışı alımlar ertesi iş günü akşamına kadar tescil ettirilmelidir.', ['YONETICI', 'MUHASEBE']) + `
+  return bas('Raporlar', 'Günlük alım raporu ve borsa tescil listesi. Borsa dışı alımlar ertesi iş günü akşamına kadar tescil ettirilmelidir.', ['YONETICI', 'MUHASEBE', 'ADMIN']) + `
   <section class="kart">${tarihGir}
     <div class="ozet"><div class="buyuk"><b>${r.teslimatSayisi}</b><span>teslimat</span></div><div class="buyuk"><b>${C.kg(toplam.kg)}</b><span>kg değerlenen</span></div><div class="buyuk"><b>${C.tl(toplam.brut)}</b><span>TL brüt alım</span></div><div class="buyuk"><b>${r.bekleyen} · ${r.reddedilen}</b><span>ölçüm bekleyen · reddedilen</span></div></div>
     <div class="scroll"><table><thead><tr><th>Sınıf</th><th class="n">Teslimat</th><th class="n">Değerlenen</th><th class="n">Brüt tutar</th><th class="n">Hakediş</th></tr></thead><tbody>${['A', 'B', 'C'].map(k => `<tr><td>${sinifRozet(k)}</td><td class="n">${r.sinif[k].adet}</td><td class="n">${kg(r.sinif[k].kg)}</td><td class="n">${tl(r.sinif[k].brut)}</td><td class="n">${tl(r.sinif[k].hakedis)}</td></tr>`).join('')}<tr><td><b>Toplam</b></td><td class="n"><b>${toplam.adet}</b></td><td class="n"><b>${kg(toplam.kg)}</b></td><td class="n"><b>${tl(toplam.brut)}</b></td><td class="n"><b>${tl(toplam.hakedis)}</b></td></tr></tbody></table></div>
@@ -1925,7 +1929,7 @@ V.ureticiler = () => {
   <section class="kart"><div class="form"><label class="tam">Ad, soyad ya da TCKN ile ara<input id="uAra" value="${esc(U.ara || '')}" autocomplete="off" placeholder="Ali, Yılmaz ya da 12345678901"></label></div>
     ${liste.length ? `<div class="scroll"><table class="stack"><thead><tr><th>Ad soyad</th><th>TCKN</th><th>Telefon</th><th>Vergi durumu</th><th class="n">Teslimat</th><th class="n">Açık hakediş</th><th class="n">Bakiye</th><th></th></tr></thead><tbody>${liste.map(u => { const b = C.bakiye(S, u.id); return `<tr><td><b>${esc(u.ad + ' ' + u.soyad)}</b></td><td>${esc(maskele(u.tckn))}</td><td>${esc(u.telefon)}</td><td>${VERGI_AD[u.vergiDurumu]}</td><td class="n">${S.teslimatlar.filter(t => t.ureticiId === u.id && t.durum !== 'IPTAL').length}</td><td class="n">${tl(C.acikHakedis(S, u.id))}</td><td class="n" style="${b < 0 ? 'color:var(--kirmizi)' : ''}">${tl(b)}</td><td><button class="kucuk" data-act="dokumAc" data-id="${esc(u.id)}">Döküm</button></td></tr>`; }).join('')}</tbody></table></div>` : '<div class="bos">Aramaya uyan üretici yok.</div>'}
   </section>
-  <section class="kart"><h3>Yeni üretici kaydı</h3>${rolNot('KANTARCI')}${kayitFormu()}</section>`;
+  ${yapar('uretici_kaydet') || U.rol === 'ADMIN' ? `<section class="kart"><h3>Yeni üretici kaydı</h3>${rolNot('KANTARCI')}${kayitFormu()}</section>` : ''}`;
 };
 
 V.proje = () => {
@@ -1991,9 +1995,9 @@ function detay(id) {
    </div>${t.getiren ? `<div class="not">Getiren: ${esc(t.getiren)}</div>` : ''}</div>
    <div><b>Geçmiş</b><div class="zaman">${t.gecmis.map(g => `<div><b>${esc(g.olay)}</b>${tarih(g.an)} · ${esc(ROL_AD[g.rol] || g.rol)}${g.ayrinti ? ' · ' + esc(trSayi(g.ayrinti)) : ''}</div>`).join('')}</div></div>
    <div class="satir">
-     ${t.durum === 'SINIFLANDIRILDI' && !t.itirazKullanildi ? `<button data-act="itiraz" data-id="${esc(t.id)}">İtiraz et</button>` : ''}
-     ${['TARTILDI', 'SINIFLANDIRILDI', 'ODENDI'].includes(t.durum) ? `<button data-act="duzeltAc" data-id="${esc(t.id)}">Tartımı düzelt</button>` : ''}
-     ${t.durum === 'TARTILDI' ? `<button class="tehlike" data-act="iptalAc" data-id="${esc(t.id)}">Teslimatı iptal et</button>` : ''}
+     ${t.durum === 'SINIFLANDIRILDI' && !t.itirazKullanildi && yapar('itiraz') ? `<button data-act="itiraz" data-id="${esc(t.id)}">İtiraz et</button>` : ''}
+     ${['TARTILDI', 'SINIFLANDIRILDI', 'ODENDI'].includes(t.durum) && yapar('duzelt') ? `<button data-act="duzeltAc" data-id="${esc(t.id)}">Tartımı düzelt</button>` : ''}
+     ${t.durum === 'TARTILDI' && yapar('teslimat_iptal') ? `<button class="tehlike" data-act="iptalAc" data-id="${esc(t.id)}">Teslimatı iptal et</button>` : ''}
      <button data-act="kapat" style="margin-inline-start:auto">Kapat</button>
    </div><div id="ekForm"></div>`);
 }
@@ -2062,7 +2066,7 @@ document.addEventListener('click', async e => {
   else if (a === 'girisAc') { U.girisSekme = b.dataset.sekme || 'personel'; kaydet(); location.hash = '#giris'; }
   else if (a === 'sekme') { U.girisSekme = b.dataset.s; kaydet(); ciz(); }
   else if (a === 'denemeDoldur') { document.getElementById('gKullanici').value = b.dataset.k; document.getElementById('gParola').value = DENEME[b.dataset.k] || ''; document.getElementById('gParola').focus(); }
-  else if (a === 'cikis') { U.rol = null; U.kullanici = null; U.token = null; U.kisi = null; kaydet(); if (MOD === 'sunucu') await yenile(); location.hash = '#anasayfa'; ciz(); }
+  else if (a === 'cikis') { U.rol = null; U.kullanici = null; U.token = null; U.kisi = null; kaydet(); if (MOD === 'sunucu') await yenile(); location.hash = '#giris'; ciz(); tost('ok', 'Çıkış yapıldı', 'Başka bir hesapla giriş yapabilirsin'); }
   else if (a === 'dokumAc') { U.seciliUretici = id; kaydet(); location.hash = '#dokum'; }
   else if (a === 'saat+') { const d = new Date(simdi()); d.setMinutes(d.getMinutes() + Number(b.dataset.dk)); await saatAyarla(yerel(d)); }
   else if (a === 'saatGercek') { if (MOD === 'sunucu') await saatAyarla(yerel(new Date())); else { U.saat = { mod: 'gercek', deger: yerel(new Date()) }; kaydet(); ciz(); } tost('ok', 'Sistem saati gerçek saate ayarlandı'); }
