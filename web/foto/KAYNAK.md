@@ -1,8 +1,3 @@
-# Fotoğraf kaynakları
+# Fotoğraflar
 
-Fotoğraflar Pexels'ten alındı ve Pexels lisansıyla ücretsiz kullanılabilir (atıf zorunlu değil); küçültülüp WebP biçimine çevrildi.
-
-| Dosya | Kaynak |
-| --- | --- |
-| `serit.webp` | https://www.pexels.com/photo/27644256/ |
-| `kavrulmus.webp`, `kare.webp` | https://www.pexels.com/photo/8711542/ |
+`dal.webp`, `kase.webp`, `yaprak.webp`: proje sahibinin derste kullanmak üzere seçtiği fıstık fotoğrafları. Yalnızca BMH-405 ders sunumu için, hocanın izniyle kullanılmıştır; ders bitince kaldırılacaktır. Ticari kullanım için lisanslı ya da kendi çekilmiş fotoğraflarla değiştirilmelidir.
