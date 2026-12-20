@@ -130,6 +130,7 @@ def _arayuz_bicimi(v: Any) -> Any:
 # ---- Uygulama ----------------------------------------------------------------
 
 def uygulama_olustur(test_modu: bool | None = None) -> FastAPI:
+    ortamdan = test_modu is None   # sunucu olarak çalışıyor (testler test_modu'nu açıkça verir)
     if test_modu is None:
         test_modu = os.environ.get("FISTIK_TEST_MODU") == "1"
     app = FastAPI(title="Fıstık Alım Sistemi", version="1.0.0",
@@ -564,6 +565,12 @@ def uygulama_olustur(test_modu: bool | None = None) -> FastAPI:
         if WEB.exists():
             return FileResponse(WEB)
         return JSONResponse({"mesaj": "Fıstık Alım Sistemi API · /docs"})
+
+    # Gösterim sunucusu: test modunda açılışta örnek veri yüklenir (FISTIK_ORNEK_VERI=0 ile kapatılır).
+    ornek = os.environ.get("FISTIK_ORNEK_VERI", "1" if ortamdan else "0") == "1"
+    if test_modu and ornek:
+        from fistik.api import ornek_veri
+        ornek_veri.yukle(app)
 
     return app
 

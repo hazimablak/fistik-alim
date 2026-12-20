@@ -35,7 +35,7 @@ Web arayüzü (`web/index.html`) iki modda çalışır. Sunucudan açılınca b�
 ## Testler
 
 ```bash
-pytest                                  # 259 test (yaklaşık 40 sn)
+pytest                                  # 261 test (yaklaşık 40 sn)
 FISTIK_OZELLIK_ORNEK=1000 pytest tests/test_ozellik.py   # uzun özellik testleri
 python mutantlar/calistir.py            # 21 kendi hatalı sürümümüz; beklenen 21/21
 python scripts/model_denetle.py 12      # model denetimi: 12 adıma kadar bütün işlem sıraları
@@ -60,7 +60,8 @@ FISTIK_URL=http://localhost:8000 pytest
 | T-GÜV | `tests/test_guvenlik.py` | Parola, kilitleme, imzalı oturum, üretim modu | 10 |
 | T-LEAN | `tests/test_lean.py` | Lean kanıtlarının kodla bağı, varsayımların kural olması | 7 |
 | T-ADM | `tests/test_kullanici_yonetimi.py` | Sistem yöneticisi, hesap ekleme/silme, sınır değerler, görevler ayrılığı | 21 |
-| | | **Toplam** | **259** |
+| T-ORN | `tests/test_ornek_veri.py` | Gösterim sunucusunun açılışta yüklediği örnek veri | 2 |
+| | | **Toplam** | **261** |
 
 T-MD dışındaki testler sisteme yalnızca REST API üzerinden dokunur (`tests/istemci.py`); beklenen değerler spesifikasyondan gelir, koddan değil. T-MD tasarımı denetler: bir üretici ve iki teslimatlık küçük bir dünyada bütün işlem sıralarını dener ve her adımdan sonra değişmezleri kontrol eder. Rastgele testlerin kaçırdığı iki tasarım hatası (HKA-07, HKA-08) bu yolla bulundu.
 
@@ -106,6 +107,6 @@ Yalnızca test modunda (`FISTIK_TEST_MODU=1`) testlerin kullandığı basit toke
 
 ## Sınırlar
 
-- Kayıtlar bellekte tutulur; sunucu yeniden başlayınca silinir. Kalıcı veritabanı (PostgreSQL) bağdaştırıcısı aynı `Depo` portunu gerçekleştirir.
+- Kayıtlar bellekte tutulur; sunucu yeniden başlayınca silinir. Test modunda sunucu her açılışta örnek veriyi yeniden yükler (`fistik/api/ornek_veri.py`; kapatmak için `FISTIK_ORNEK_VERI=0`). Kalıcı veritabanı (PostgreSQL) bağdaştırıcısı aynı `Depo` portunu gerçekleştirir.
 - Banka, vergi dairesi (e-Müstahsil) ve ticaret borsası bağdaştırıcıları bu sürümde yoktur; banka sonucu `/odemeler/{id}/banka-sonucu` ucuna olay olarak gelir.
 - Stopaj, borsa ve Bağ-Kur oranları örnek değerlerdir ve müşteriyle doğrulanmalıdır (Ayarlar ekranından ya da `/parametreler` ucundan değiştirilir).
