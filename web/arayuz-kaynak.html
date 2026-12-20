@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Siirt fıstığı alım merkezi için kantar, kalite, fiyat, avans, ödeme, depo ve rapor uygulaması. Herkese açık bir tanıtım sayfasında günün fiyatları ve örnek bir kantar fişi, personel ve üretici girişi, koyu yeşil kenar menülü bir yönetim paneli ve tartı göstergesi görünümünde bir kantar ekranı var.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Nunito:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{
   color-scheme:light;
@@ -293,7 +293,7 @@ dialog[open] .fis{animation:yazdir .55s cubic-bezier(.2,.8,.2,1)}
 @keyframes yazdir{from{clip-path:inset(0 0 100% 0);transform:translateY(-8px)}to{clip-path:inset(0 0 0 0);transform:none}}
 /* ==== Tanıtım sayfası: fotoğraflı giriş ==== */
 .v-sahne{position:relative;isolation:isolate;overflow:hidden;color:#fff;min-height:min(760px,100svh);display:flex;flex-direction:column}
-.v-sahne::before{content:'';position:absolute;inset:-2%;z-index:-2;background:url(FOTO:kavrulmus) center/cover no-repeat;animation:yakinlas 28s ease-in-out infinite alternate}
+.v-sahne::before{content:'';position:absolute;inset:-2%;z-index:-2;background:var(--foto-k) center/cover no-repeat;animation:yakinlas 28s ease-in-out infinite alternate}
 .v-sahne::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,rgba(24,21,40,.88) 0%,rgba(24,21,40,.66) 46%,rgba(24,21,40,.25) 100%)}
 @keyframes yakinlas{from{transform:scale(1)}to{transform:scale(1.09) translateX(-1.5%)}}
 .v-sahne .v-ust .marka,.v-sahne .v-ust nav a{color:#fff}
@@ -316,7 +316,7 @@ dialog[open] .fis{animation:yazdir .55s cubic-bezier(.2,.8,.2,1)}
 .pano-satir{border-bottom-color:var(--cizgi2)}
 .pano-satir .fiyat small{color:var(--sessiz)}
 .v-serit{background:var(--kagit);border:0}
-.v-foto{height:220px;background:url(FOTO:serit) center 40%/cover;position:relative}
+.v-foto{height:220px;background:var(--foto-s) center 40%/cover;position:relative}
 .v-foto::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(30,27,46,.55),rgba(30,27,46,.1))}
 .v-foto p{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:0 max(20px,5vw);height:100%;display:flex;align-items:center;color:#fff;font-family:var(--baslik);font-size:clamp(22px,2.6vw,32px);font-weight:700;letter-spacing:-.01em}
 .adimlar li::before{border-color:var(--zar);color:var(--zar)}
@@ -325,7 +325,7 @@ dialog[open] .fis{animation:yazdir .55s cubic-bezier(.2,.8,.2,1)}
 .kural b{color:var(--murekkep)}
 .v-alt{background:var(--murekkep)}
 .giris-sol{position:relative;isolation:isolate;background:none;color:#E7E4F0}
-.giris-sol::before{content:'';position:absolute;inset:0;z-index:-2;background:url(FOTO:kare) center/cover}
+.giris-sol::before{content:'';position:absolute;inset:0;z-index:-2;background:var(--foto-kare) center/cover}
 .giris-sol::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(160deg,rgba(24,21,40,.92),rgba(24,21,40,.7))}
 .giris-sol .marka b{color:#fff}.giris-sol .marka small{color:#D8D4E6}
 .giris-sol .not{color:#BDB8CF!important}
@@ -523,7 +523,7 @@ button.ana,button.vurgu{background:var(--yesil);box-shadow:none;border-radius:10
 button.ana:hover,button.vurgu:hover{background:#4C761B;filter:none}
 /* Tanıtım: tam ekran fotoğraf, ortalanmış metin */
 .v-sahne{position:relative;isolation:isolate;color:#fff;min-height:min(86vh,760px);display:flex;flex-direction:column;background:var(--kahve)}
-.v-sahne::before{display:block;content:'';position:absolute;inset:0;z-index:-2;background:url(FOTO:kavrulmus) center 40%/cover no-repeat;animation:yakinlas 40s ease-in-out infinite alternate}
+.v-sahne::before{display:block;content:'';position:absolute;inset:0;z-index:-2;background:var(--foto-k) center 40%/cover no-repeat;animation:yakinlas 40s ease-in-out infinite alternate}
 .v-sahne::after{display:block;content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(24,16,9,.72) 0%,rgba(24,16,9,.5) 45%,rgba(24,16,9,.82) 100%)}
 .v-sahne .v-ust{border-bottom:1px solid rgba(255,255,255,.14)}
 .v-sahne .v-ust .marka,.v-sahne .v-ust nav a{color:#fff}
@@ -570,7 +570,7 @@ button.ana:hover,button.vurgu:hover{background:#4C761B;filter:none}
 .kilit{background:var(--yesil-a);color:var(--yesil)}
 /* Panel */
 .karsilama{background:var(--kahve);box-shadow:0 20px 40px -30px rgba(34,26,19,.8);isolation:isolate}
-.karsilama::before{content:'';position:absolute;inset:0;z-index:-2;width:auto;height:auto;border-radius:0;background:url(FOTO:kavrulmus) center 55%/cover}
+.karsilama::before{content:'';position:absolute;inset:0;z-index:-2;width:auto;height:auto;border-radius:0;background:var(--foto-k) center 55%/cover}
 .karsilama::after{content:'';position:absolute;inset:0;z-index:-1;width:auto;height:auto;border-radius:0;background:linear-gradient(90deg,rgba(24,16,9,.88) 0%,rgba(24,16,9,.66) 60%,rgba(24,16,9,.45) 100%)}
 .karsilama p{color:rgba(255,255,255,.82)}
 .kisayol a{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2)}
@@ -579,6 +579,138 @@ button.ana:hover,button.vurgu:hover{background:#4C761B;filter:none}
 nav a[aria-current=page]{background:var(--yesil-a);color:var(--yesil)}
 @media(max-width:760px){.fiyatlar-b{grid-template-columns:1fr}.fiyat-serit{margin-top:-80px}.v-hero{padding-bottom:120px}}
 @media (prefers-reduced-motion:reduce){.v-sahne::before{animation:none}}
+</style>
+<style>
+/* ==== Tema 5: fıstık bahçesi. Kabuk pembesi, iç yeşili, kabuk kumu; yumuşak geçişli zemin ==== */
+:root{
+  --foto-k:url(FOTO:kavrulmus); --foto-kare:url(FOTO:kare); --foto-s:url(FOTO:serit);
+  --pembe:#D9577F; --pembe-k:#B8406A; --pembe-a:#FCE6EE; --pembe-y:#F4B3C8;
+  --yesil:#5C9A2E; --yesil-k:#477A22; --yesil-p:#9DCB5C; --yesil-a:#EAF5DC;
+  --kum:#F3E2C8; --kum-a:#FFF8EF; --kahve:#8A5A3C;
+  --murekkep:#2F2522; --sessiz:#76665D; --cizgi:#EADCCB; --cizgi2:#F3EADF; --lila:#FFF6EF; --kagit:#FFFFFF;
+  --zar:var(--pembe); --zar-a:var(--pembe-a);
+  --yazi:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif; --baslik:'Bricolage Grotesque','Nunito',system-ui,sans-serif;
+  --zemin:linear-gradient(160deg,#FFF5EE 0%,#FDF0F4 38%,#F6F3E6 70%,#EFF7E4 100%);
+  --dugme:linear-gradient(135deg,#79B63E 0%,#4F8A25 100%);
+}
+html{height:auto;min-height:100%;background:#FFF5EE}
+body{font-family:var(--yazi);color:var(--murekkep);background:var(--zemin);height:auto;min-height:100vh;font-size:15.5px;letter-spacing:0}
+h1,h2,h3,.ekran-bas h2,.kart h3,.marka b{font-family:var(--baslik);letter-spacing:-.015em}
+button,input,select,textarea{font-family:var(--yazi)}
+button{border-radius:12px;font-weight:700}
+button.ana,button.vurgu{background:var(--dugme);border:0;color:#fff;box-shadow:0 10px 22px -12px rgba(79,138,37,.7);transition:transform .15s,box-shadow .15s}
+button.ana:hover,button.vurgu:hover{background:var(--dugme);transform:translateY(-1px);box-shadow:0 14px 26px -12px rgba(79,138,37,.75);filter:none}
+.kart,.ozet .kart{background:rgba(255,255,255,.82);border:1px solid rgba(234,220,203,.9);border-radius:20px;box-shadow:0 18px 40px -30px rgba(138,90,60,.45);backdrop-filter:blur(6px)}
+input,select,textarea{border-radius:12px;border-color:var(--cizgi);background:#fff}
+input:focus,select:focus,textarea:focus{border-color:var(--pembe);box-shadow:0 0 0 4px rgba(217,87,127,.15);outline:none}
+/* --- Tanıtım --- */
+.v-sahne{position:relative;isolation:isolate;overflow:hidden;color:var(--murekkep);min-height:0;display:block;background:transparent}
+.v-sahne::before{content:'';position:absolute;inset:-20%;z-index:-1;background:
+  radial-gradient(32% 38% at 18% 28%,rgba(244,179,200,.75),transparent 70%),
+  radial-gradient(30% 36% at 82% 22%,rgba(157,203,92,.55),transparent 70%),
+  radial-gradient(36% 40% at 60% 85%,rgba(243,226,200,.9),transparent 70%);
+  filter:blur(10px);animation:bulut 22s ease-in-out infinite alternate;-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent 82%);mask-image:linear-gradient(180deg,#000 55%,transparent 82%)}
+.v-sahne::after{display:none}
+@keyframes bulut{0%{transform:translate(0,0) scale(1)}50%{transform:translate(3%,-2%) scale(1.05)}100%{transform:translate(-3%,2%) scale(1)}}
+.v-sahne .v-ust{border-bottom:1px solid rgba(138,90,60,.12)}
+.v-sahne .v-ust .marka,.v-sahne .v-ust nav a{color:var(--murekkep)}
+.v-sahne .v-ust .marka small{color:var(--sessiz)}
+.v-sahne .v-ust nav a:hover{color:var(--pembe-k)}
+.v-hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(28px,5vw,72px);align-items:center;text-align:start;max-width:1240px;margin:0 auto;padding:clamp(40px,6vw,84px) max(20px,5vw) clamp(56px,7vw,96px);min-height:0}
+.v-hero h1{color:var(--murekkep);font-weight:800;font-size:clamp(40px,5vw,66px);line-height:1.05;letter-spacing:-.02em}
+.v-hero h1 .vurgu-y{display:inline;background:linear-gradient(90deg,var(--pembe) 0%,#E88A5B 50%,var(--yesil) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.v-hero p.giris-m{color:var(--sessiz);font-size:clamp(16.5px,1.5vw,19px);max-width:52ch;margin:22px 0 0;line-height:1.6}
+.v-hero .rozet-s{display:inline-flex;background:rgba(255,255,255,.8);border:1px solid var(--cizgi);color:var(--murekkep);margin-bottom:22px;box-shadow:0 6px 16px -10px rgba(138,90,60,.4)}
+.v-hero .rozet-s i{background:var(--yesil-p);box-shadow:0 0 0 4px rgba(157,203,92,.3);animation:nabiz 2.4s ease-in-out infinite}
+@keyframes nabiz{50%{box-shadow:0 0 0 7px rgba(157,203,92,.08)}}
+.v-hero .satir{justify-content:flex-start;margin-top:30px;gap:12px}
+.v-hero .satir button{min-height:50px;padding:0 24px;font-size:16px}
+.v-hero .satir button.hayalet{background:rgba(255,255,255,.75);color:var(--pembe-k);border:1.5px solid var(--pembe-y)}
+.v-hero .satir button.hayalet:hover{background:#fff;border-color:var(--pembe)}
+.guvenler{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 0;justify-content:flex-start}
+.guvenler li{display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:99px;background:rgba(255,255,255,.7);border:1px solid var(--cizgi);font-weight:700;font-size:13.5px;color:var(--murekkep)}
+.guvenler li::before{content:'';width:16px;height:16px;border-radius:50%;background:var(--yesil-a) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235C9A2E' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12l4 4 8-9'/%3E%3C/svg%3E") center/11px no-repeat}
+.h-sag{position:relative;aspect-ratio:1/1;max-width:520px;width:100%;justify-self:center}
+.foto-k{position:absolute;border-radius:28px;background-size:cover;background-position:center;box-shadow:0 30px 60px -30px rgba(90,50,30,.55);border:6px solid #fff}
+.f1{inset:0 18% 22% 0;background-image:var(--foto-k);transform:rotate(-3deg);animation:yuz5 9s ease-in-out infinite}
+.f2{inset:42% 0 0 34%;background-image:var(--foto-s);transform:rotate(4deg);animation:yuz5b 10s ease-in-out infinite}
+@keyframes yuz5{50%{transform:rotate(-3deg) translateY(-8px)}}
+@keyframes yuz5b{50%{transform:rotate(4deg) translateY(7px)}}
+.cip-f{position:absolute;background:rgba(255,255,255,.92);border:1px solid var(--cizgi);border-radius:16px;padding:12px 16px;box-shadow:0 18px 36px -20px rgba(90,50,30,.5);display:grid;gap:2px}
+.cip-f small{font-size:12px;font-weight:700;color:var(--sessiz)}
+.cip-f b{font-family:var(--baslik);font-size:22px;font-weight:800;color:var(--yesil-k)}
+.c1{top:58%;inset-inline-start:-6%;animation:yuz5 7s ease-in-out infinite}
+.c2{top:6%;inset-inline-end:2%;display:flex;align-items:center;gap:10px;animation:yuz5b 8s ease-in-out infinite}
+.c2 i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--pembe),#E88A5B)}
+.c2 span{font-size:14px;color:var(--sessiz)}.c2 b{font-size:18px;color:var(--murekkep)}
+/* fiyatlar */
+.fiyat-serit{max-width:1240px;margin:0 auto;padding:clamp(44px,6vw,72px) max(20px,5vw);text-align:center}
+.fiyat-serit h2{font-size:clamp(28px,3.2vw,40px);font-weight:800;margin-bottom:26px}
+.fiyatlar-b{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.f-kart{position:relative;overflow:hidden;background:rgba(255,255,255,.85);border:1px solid var(--cizgi);border-radius:22px;padding:26px 22px;box-shadow:0 22px 44px -32px rgba(90,50,30,.5);transition:transform .2s,box-shadow .2s}
+.f-kart:hover{transform:translateY(-4px);box-shadow:0 28px 50px -30px rgba(90,50,30,.55)}
+.f-kart::before{content:'';position:absolute;inset:0 0 auto;height:6px;background:linear-gradient(90deg,var(--yesil-p),var(--yesil))}
+.f-kart:nth-child(2)::before{background:linear-gradient(90deg,#F2C38A,#E88A5B)}
+.f-kart:nth-child(3)::before{background:linear-gradient(90deg,var(--pembe-y),var(--pembe))}
+.f-kart .tutar{font-family:var(--baslik)}
+.sinif.A{background:var(--yesil)}.sinif.B{background:#D98545}.sinif.C{background:var(--pembe)}
+.fiyat-not{color:var(--sessiz)}
+/* bölümler */
+.v-serit{background:rgba(255,255,255,.55);border-block:1px solid rgba(234,220,203,.8)}
+.v-bolum > h2{font-size:clamp(28px,3.2vw,40px);font-weight:800}
+.adimlar li::before{border-color:var(--pembe);color:var(--pembe-k)}
+.adimlar li.aktif::before{background:linear-gradient(135deg,var(--pembe),#E88A5B);color:#fff;border-color:transparent}
+#fisIlerleme{background:linear-gradient(90deg,var(--pembe),var(--yesil))}
+.kural{background:rgba(255,255,255,.85);border-color:var(--cizgi);border-radius:22px}
+.kural > div b{font-family:var(--baslik);color:var(--pembe-k)}
+.guvence{background:linear-gradient(135deg,#FDE3EC 0%,#FFF1E3 50%,#E7F4D6 100%);color:var(--murekkep)}
+.guvence::before{display:none}
+.guvence h2,.guvence .g-kart b{color:var(--murekkep)}
+.guvence p,.guvence .g-kart p,.guvence .g-kart span{color:var(--sessiz)}
+.g-kart{background:rgba(255,255,255,.8);border:1px solid var(--cizgi);border-radius:20px}
+.g-kart b{font-family:var(--baslik);background:linear-gradient(90deg,var(--pembe-k),var(--yesil-k));-webkit-background-clip:text;background-clip:text;color:transparent!important}
+.guvence a,.guvence .satir a{color:var(--pembe-k)}
+.guvence > .v-bolum > p{color:var(--sessiz)}
+.v-alt{background:#3A2C25;color:#E9DCD2}
+/* --- Giriş --- */
+.giris-sayfa{background:var(--zemin)}
+.giris-sol{position:relative;isolation:isolate;overflow:hidden;color:var(--murekkep);background:linear-gradient(150deg,#FBD5E1 0%,#FCE9DA 50%,#DDF0C8 100%)}
+.giris-sol::before{content:'';display:block;position:absolute;width:420px;height:420px;border-radius:50%;inset:auto -120px -140px auto;z-index:-1;background:radial-gradient(circle,rgba(255,255,255,.7),transparent 70%);animation:bulut 18s ease-in-out infinite alternate}
+.giris-sol::after{display:none}
+.giris-sol h1,.giris-sol .marka b{color:var(--murekkep)}
+.giris-sol p,.giris-sol .marka small,.giris-sol .not{color:var(--sessiz)!important}
+.roller-l div{background:rgba(255,255,255,.65);border:1px solid rgba(255,255,255,.9);color:var(--sessiz)}
+.roller-l b{color:var(--murekkep)}
+.giris-sag{background:transparent}
+.giris-kart{background:rgba(255,255,255,.9);border-color:var(--cizgi);border-radius:24px}
+.kilit{background:linear-gradient(135deg,var(--pembe-a),var(--yesil-a));color:var(--pembe-k)}
+/* --- Panel --- */
+.kabuk{background:transparent}
+.yan{background:rgba(255,255,255,.75);backdrop-filter:blur(8px);border-inline-end:1px solid var(--cizgi)}
+nav a{color:var(--sessiz)}
+nav a:hover{background:var(--pembe-a);color:var(--pembe-k)}
+nav a[aria-current=page]{background:linear-gradient(90deg,var(--yesil-a),rgba(234,245,220,.4));color:var(--yesil-k);font-weight:800}
+nav a .rozet{background:var(--pembe)}
+.ust-cubuk,.ustbar{background:rgba(255,255,255,.6);backdrop-filter:blur(8px)}
+.karsilama{background:linear-gradient(120deg,#C24A73 0%,#D45E78 45%,#DC7462 100%);box-shadow:0 24px 44px -30px rgba(184,64,106,.7)}
+.karsilama::before{content:'';position:absolute;inset:auto -60px -120px auto;width:340px;height:340px;border-radius:50%;z-index:0;background:radial-gradient(circle,rgba(255,255,255,.28),rgba(255,255,255,0) 70%);animation:bulut 16s ease-in-out infinite alternate}
+.karsilama::after{content:'';position:absolute;inset:-80px auto auto 40%;width:200px;height:200px;border-radius:50%;z-index:0;background:rgba(255,255,255,.1)}
+.karsilama > div{position:relative;z-index:1}
+.karsilama p{color:rgba(255,255,255,.92)}
+.kisayol a{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.35)}
+.kisayol a:hover{background:rgba(255,255,255,.3)}
+.kcip.sari{background:#FDEFD9!important;color:#B4672B!important}
+.gcubuk i{background:linear-gradient(180deg,var(--yesil-p),var(--yesil))}
+.gcubuk.bugun i{background:linear-gradient(180deg,var(--pembe-y),var(--pembe))}
+.yatay .dol{background:linear-gradient(90deg,var(--yesil),var(--yesil-p))}
+.yatay .dol.s-B{background:linear-gradient(90deg,#D98545,#F2C38A)}.yatay .dol.s-C{background:linear-gradient(90deg,var(--pembe),var(--pembe-y))}
+.yapilacak li{background:linear-gradient(90deg,var(--kum-a),#fff);border:1px solid var(--cizgi2)}
+.yapilacak a{color:var(--pembe-k)}
+a{color:var(--yesil-k)}
+.t{background:var(--murekkep)}
+@media(max-width:900px){.v-hero{grid-template-columns:minmax(0,1fr)}.h-sag{max-width:420px}.c1{inset-inline-start:0}}
+@media(max-width:760px){.fiyatlar-b{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.v-sahne::before,.f1,.f2,.cip-f,.giris-sol::before,.karsilama::before,.v-hero .rozet-s i{animation:none}}
 </style>
 
 <div class="kabuk">
@@ -1050,15 +1182,23 @@ V.anasayfa = () => {
   return `<div class="v-sahne">
   <header class="v-ust">${MARKA(false)}<nav aria-label="Sayfa"><a href="#fiyatlar">Günün fiyatları</a><a href="#nasil">Fişiniz nasıl hesaplanır</a><a href="#kurallar">Kesintiler</a><a href="#guvence">Neden güvenilir</a><button class="ana dugme" data-act="girisAc">Giriş yap</button></nav></header>
   <section class="v-hero">
-    <div class="rozet-s"><i></i>${S.sezon.yil} hasat sezonu ${S.sezon.kapali ? 'kapandı' : 'açık'}</div>
-    <h1>Kantardan bankaya,<br>kuruşu kuruşuna.</h1>
-    <p class="giris-m">Siirt fıstığınızı tartıyor, kalitesine göre sınıflıyor, getirdiğiniz andaki fiyatla hesaplıyor ve hesabınıza yatırıyoruz. Her kesinti fişinizde tek tek yazar.</p>
-    <div class="satir"><button class="vurgu" data-act="girisAc">Personel girişi</button><button class="hayalet" data-act="girisAc" data-sekme="uretici">Üretici dökümüm</button></div>
+    <div class="h-sol">
+      <div class="rozet-s"><i></i>${S.sezon.yil} hasat sezonu ${S.sezon.kapali ? 'kapandı' : 'açık'}</div>
+      <h1>Kantardan bankaya, <span class="vurgu-y">kuruşu kuruşuna.</span></h1>
+      <p class="giris-m">Siirt fıstığınızı tartıyor, kalitesine göre sınıflıyor, getirdiğiniz andaki fiyatla hesaplıyor ve hesabınıza yatırıyoruz. Her kesinti fişinizde tek tek yazar.</p>
+      <div class="satir"><button class="vurgu" data-act="girisAc">Personel girişi</button><button class="hayalet" data-act="girisAc" data-sekme="uretici">Üretici dökümüm</button></div>
+      <ul class="guvenler"><li>100 gram hassas tartı</li><li>Tartımda kilitlenen fiyat</li><li>Banka onaylı ödeme</li></ul>
+    </div>
+    <div class="h-sag" aria-hidden="true">
+      <div class="foto-k f1"></div><div class="foto-k f2"></div>
+      <div class="cip-f c1"><small>A sınıfı, bugün</small><b>${fA === null ? 'İlan bekleniyor' : C.tl(fA) + ' TL/kg'}</b></div>
+      <div class="cip-f c2"><i>✓</i><span><b>${ist.teslimat}</b> teslimat bu sezon</span></div>
+    </div>
   </section></div>
-  <section class="fiyat-serit" id="fiyatlar" aria-label="Bugünün alım fiyatları">
+  <section class="fiyat-serit" id="fiyatlar" aria-labelledby="fiyatBas">
+    <h2 id="fiyatBas">Bugünün alım fiyatları</h2>
     <div class="fiyatlar-b">${fiyat.map(([k, f]) => `<div class="f-kart"><div class="f-ust"><span class="sinif ${k}">${k}</span><span>${k} sınıfı</span></div><div class="tutar"><span ${f === null ? '' : `data-say="${f}"`}>${f === null ? '—' : C.tl(f)}</span><small>${f === null ? '' : 'TL / kg'}</small></div><p>${f === null ? 'Henüz ilan edilmedi.' : tanim[k][0].toUpperCase() + tanim[k].slice(1)}</p></div>`).join('')}</div>
     <p class="fiyat-not">${gunAdi(an)}. Fiyat, fıstığın tartıldığı anda kilitlenir; sonradan girilen fiyat önceki teslimatları değiştirmez.</p>
-    <ul class="guvenler"><li>100 gram hassas tartı</li><li>Tartım anında kilitlenen fiyat</li><li>Banka onaylı ödeme</li><li>Her işlem adıyla kayıtlı</li></ul>
   </section>
   <section class="v-serit" id="nasil"><div class="v-bolum">
     <h2>Fişinizdeki her satır nereden geliyor?</h2>
@@ -1078,7 +1218,6 @@ V.anasayfa = () => {
         </div></div>
     </div>
   </div></section>
-  <div class="v-foto" role="img" aria-label="Çıtlak Siirt fıstığı"><p>Çıtlağı bol fıstık, A sınıfında değerlenir.</p></div>
   <section class="v-bolum" id="kurallar">
     <h2>Kesintiler ve kurallar</h2>
     <p>Fişte burada yazanlar dışında hiçbir kesinti yoktur. Oranlar değişirse yalnızca değişiklikten sonra tartılan fıstığa uygulanır.</p>
