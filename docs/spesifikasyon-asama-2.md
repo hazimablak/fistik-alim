@@ -1,6 +1,6 @@
 # Fıstık Alım Sistemi — Spesifikasyon Paketi (Aşama 2)
 
-15 Aralık 2026 · Hazım Ablak · son güncelleme 19 Aralık 2026
+15 Aralık 2026 · Hazım Ablak · son güncelleme 22 Aralık 2026
 
 Bu paket, BMH-405 ara tesliminin (Hafta 9) bütün parçalarını içerir ve Aşama 1 belgesindeki belirsizlik kaydına (B-01…B-30) dayanır. Müşteriden henüz cevap gelmeyen her konu açıkça "önerilen karar" olarak işaretlidir; hiçbiri gizli varsayım değildir.
 
@@ -81,7 +81,7 @@ Belgedeki, testlerdeki ve koddaki her terim tam olarak bu anlamdadır. Bir terim
 
 ## Kullanıcı hikâyeleri ve kullanım senaryoları
 
-Dokuz hikâye sistemin bütün işlerini kapsar. Senaryolarda alternatif akışlar ana akışın adım numarasıyla adlandırılır (Cockburn: "3a", 3. adımdaki ilk alternatiftir).
+On hikâye sistemin bütün işlerini kapsar. Senaryolarda alternatif akışlar ana akışın adım numarasıyla adlandırılır (Cockburn: "3a", 3. adımdaki ilk alternatiftir).
 
 | No | Kullanıcı hikâyesi |
 | --- | --- |
@@ -176,7 +176,7 @@ Alternatif akışlar:
 
 ## Kabul kriterleri
 
-42 kriter, sistemin dışarıdan görülen davranışını somut değerlerle sabitler. Her kriter tek bir olayı sınar ve doğrudan bir teste dönüşür. Hata kodları Arayüz sözleşmesi bölümündeki kodlardır.
+51 kriter, sistemin dışarıdan görülen davranışını somut değerlerle sabitler. Her kriter tek bir olayı sınar ve doğrudan bir teste dönüşür. Hata kodları Arayüz sözleşmesi bölümündeki kodlardır.
 
 **Ortak başlangıç durumu (aksi yazılmadıkça):** Sezon 2026 açık. Üretici Ali Yılmaz kayıtlı, vergi durumu MÜSTAHSİL. 15.09.2026 08:00'den geçerli fiyatlar: A = 400,00, B = 350,00, C = 280,00 TL/kg. Parametreler Önerilen kararlar bölümündeki değerlerdir.
 
@@ -556,11 +556,11 @@ Hafta 11'deki değişiklik talebi için yapının hazır olduğunu bu tablo gös
 
 ### Teknoloji seçimleri
 
-Sunucu Python 3.12 ve FastAPI; veritabanı PostgreSQL; testler pytest, httpx ve Hypothesis; mutasyon testi mutmut; CI GitHub Actions; web arayüzü React. Agent'ın eklediği her yeni paket, kurulmadan önce gerçek olduğu doğrulanır (Hafta 15: uydurulmuş paket adları).
+Sunucu Python 3.12 ve FastAPI; veritabanı PostgreSQL; kalıcı veri için ayrıca SQLite (ADR-008); testler pytest, httpx ve Hypothesis; mutasyon testi kendi betiğimiz (`mutantlar/calistir.py`); CI GitHub Actions; web arayüzü çerçevesiz HTML, CSS ve JavaScript. Agent'ın eklediği her yeni paket, kurulmadan önce gerçek olduğu doğrulanır (Hafta 15: uydurulmuş paket adları).
 
 ## Karar kayıtları
 
-Yedi karar kaydı, koddan hiçbir zaman çıkarılamayacak iki şeyi saklar: reddedilen seçenekler ve bilerek kabul edilen olumsuz sonuçlar (Hafta 9). Bir karar değişirse kayıt silinmez; "yerini ADR-0xx aldı" diye işaretlenir.
+Dokuz karar kaydı, koddan hiçbir zaman çıkarılamayacak iki şeyi saklar: reddedilen seçenekler ve bilerek kabul edilen olumsuz sonuçlar (Hafta 9). Bir karar değişirse kayıt silinmez; "yerini ADR-0xx aldı" diye işaretlenir.
 
 ### ADR-001 İçi hexagonal düzenlenmiş modüler monolit
 
@@ -589,14 +589,14 @@ Yedi karar kaydı, koddan hiçbir zaman çıkarılamayacak iki şeyi saklar: red
 - **Gerekçe:** (a) her değişiklikte kod ve dağıtım ister. (b) geçmişte hangi değerin geçerli olduğunu saklamaz; eski bir teslimat yeniden hesaplanınca yanlış çıkar.
 - **Sonuçlar:** Olumlu: Oran değişikliği kod değişmeden yapılır (QS-5). Olumsuz: Geçmişe dönük değer girilemez (GECMIS\_FIYAT); her hesap doğru sürümü bulmak zorundadır.
 
-### ADR-004 Para ondalık tipte tutulur, her kalem ayrı yuvarlanır
+### ADR-004 Para kuruş cinsinden tam sayı tutulur, her kalem ayrı yuvarlanır
 
 - **Durum:** Kabul edildi
 - **Bağlam:** Kayan nokta (float) 0,1 + 0,2 gibi işlemlerde kuruş hatası üretir; müstahsil makbuzunda her kesinti ayrı satırdır.
 - **Seçenekler:** (a) float (b) Ondalık tip (Decimal) (c) Kuruş cinsinden tam sayı
-- **Karar:** (b). Brüt tutar ve her kesinti ayrı ayrı kuruşa, yarım yukarı yuvarlanır; API'de değerler metin olarak gider.
-- **Gerekçe:** (a) hatalıdır. (c) doğrudur ama ağırlık × fiyat çarpımında ara adımlar okunaksızlaşır.
-- **Sonuçlar:** Olumlu: Hesap belgedeki satırlarla birebir aynıdır. Olumsuz: Kesinti toplamı, toplam oranın brüte uygulanmasından 1 kuruş farklı olabilir; bu bilerek kabul edildi.
+- **Karar:** (c). Para kuruş, ağırlık 0,1 kg, oran baz puan olarak tam sayıdır. Brüt tutar ve her kesinti ayrı ayrı kuruşa, yarım yukarı yuvarlanır; API'de değerler metin olarak gider. (İlk taslakta (b) seçilmişti; kodlamada (c)'ye geçildi ve bu kayıt 22 Aralık 2026'da koda göre düzeltildi.)
+- **Gerekçe:** (a) hatalıdır. (b) doğrudur ama veritabanında, JSON'da ve tarayıcıda ayrı ayrı tip dönüşümü ister. (c) her katmanda aynı tam sayıdır; yuvarlama tek bir fonksiyonda (`yuvarla`) durur ve Lean'de doğal sayılarla kanıtlanabilir.
+- **Sonuçlar:** Olumlu: Hesap belgedeki satırlarla birebir aynıdır. Olumsuz: Ekranda ve API'de biçimlendirme gerekir; Kesinti toplamı, toplam oranın brüte uygulanmasından 1 kuruş farklı olabilir; bu bilerek kabul edildi.
 
 ### ADR-005 Ödenmiş teslimat değişmez; hata düzeltme kaydıyla yansır
 
@@ -684,7 +684,7 @@ Bu testler tek bir beklenen değer yerine her zaman geçerli olan kuralları kon
 
 ### Kendi hatalı sürümlerimiz
 
-Hoca final haftasında bilerek bozduğu sürümler getirecek (proje notunun %20'si). Aynı türde 15 hatayı kendimiz üretip paketimizin hepsini yakaladığını doğrulayacağız. Hedef: 15'te 15. Ayrıca kodun tamamında otomatik mutasyon aracıyla (mutmut) skor en az %80 olmalı.
+Hoca final haftasında bilerek bozduğu sürümler getirecek (proje notunun %20'si). Aynı türde 21 hatayı kendimiz ürettik ve paketimiz 21'ini de yakaladı. İlk 15'i aşağıda, sonradan eklenen altısı tablonun altındadır.
 
 | No | Bilerek eklenen hata | Yakalayan test |
 | --- | --- | --- |
@@ -704,7 +704,7 @@ Hoca final haftasında bilerek bozduğu sürümler getirecek (proje notunun %20'
 | M-14 | Tutarlar aşağı yuvarlanıyor (kesme) | T-YUV-1 |
 | M-15 | Kantarcı fiyat girebiliyor | AC-50 |
 
-Model denetiminin bulduğu iki hata için iki mutant daha eklendi: **M-16** süren ödemesi olan üreticiye avans verilebiliyor (HKA-07 geri gelir), **M-17** süren ödeme varken ödenmiş teslimat düzeltilebiliyor (HKA-08 geri gelir). Mutasyon skoru 17/17.
+Model denetiminin bulduğu iki hata için iki mutant daha eklendi: **M-16** süren ödemesi olan üreticiye avans verilebiliyor (HKA-07 geri gelir), **M-17** süren ödeme varken ödenmiş teslimat düzeltilebiliyor (HKA-08 geri gelir). Sonradan **M-18** (oran üst sınırı, HKA-09), **M-19**, **M-20** ve **M-21** (sistem yöneticisi kuralları) eklendi. Mutasyon skoru 21/21.
 
 ### Doğrulama hattı (CI)
 

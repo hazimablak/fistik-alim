@@ -2,11 +2,13 @@
 
 Siirt fıstığı alan bir firma için tartım, kalite sınıflandırma, günlük fiyat, avans, ödeme, depo stoku ve raporlama sistemi. BMH-405 Yazılım Mühendisliği dönem projesi (Dr. Musa Ataş, 2026–2027 Güz).
 
+**📄 [Proje raporu](RAPOR.md):** gereksinimler, belirsizlikler, kararlar, tasarım, testler ve sonuçlar tek belgede.
+
 Sistemin ne yapacağını anlatan belgeler her şeyin tek doğru kaynağıdır; testlerin beklenen değerleri buradan gelir:
 
 - [Spesifikasyon, Aşama 1](docs/spesifikasyon-asama-1.md): problem tanımı, alan bilgisi, paydaşlar, kapsam diyagramı, belirsizlik kaydı
-- [Spesifikasyon Paketi, Aşama 2](docs/spesifikasyon-asama-2.md): önerilen kararlar, ortak dil, kullanım senaryoları, 51 kabul kriteri, karar tabloları, durum makineleri, sözleşmeler, kalite senaryoları, arayüz sözleşmesi, mimari, karar kayıtları (ADR-001…007), doğrulama paketi
-- [Hata kaynağı analizi raporu](docs/hata-kaynagi-analizi.md): HKA-01…HKA-08
+- [Spesifikasyon Paketi, Aşama 2](docs/spesifikasyon-asama-2.md): önerilen kararlar, ortak dil, kullanım senaryoları, 51 kabul kriteri, karar tabloları, durum makineleri, sözleşmeler, kalite senaryoları, arayüz sözleşmesi, mimari, karar kayıtları (ADR-001…009), doğrulama paketi
+- [Hata kaynağı analizi raporu](docs/hata-kaynagi-analizi.md): HKA-01…HKA-09
 - [Savunma rehberi](docs/savunma-rehberi.md): dersin ve projenin sade anlatımı
 
 ## Canlı gösterim
