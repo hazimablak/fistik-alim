@@ -14,7 +14,7 @@ Sistemin ne yapacağını anlatan belgeler her şeyin tek doğru kaynağıdır; 
 - **Site:** https://fistik-alim.onrender.com (ilk açılış 30–60 saniye sürebilir; ücretsiz sunucu uykudan uyanır)
 - **API belgesi:** https://fistik-alim.onrender.com/docs
 
-Canlı sürüm gösterim içindir: test modu açıktır ve kayıtlar sunucu uyuyunca silinir. Kurulum ayarları `render.yaml` dosyasındadır.
+Canlı sürüm gösterim içindir: test modu açıktır. Kayıtlar Neon üzerindeki PostgreSQL veritabanında tutulur, sunucu uyuyup uyansa da kalır. Kurulum ayarları `render.yaml` dosyasındadır.
 
 ## Hızlı başlangıç
 
@@ -124,6 +124,6 @@ sqlite3 fistik.db "SELECT id, ad, soyad FROM uretici"
 ## Sınırlar
 
 - Bağımlılık taramasında tek bir istisna var: CVE-2026-137940 (Pillow). Pillow, PDF kütüphanesiyle gelir; uygulama resim işlemediği için açık tetiklenmez. Düzeltilmiş sürüm çıkınca istisna kaldırılacak.
-- Kayıtlar bellekte tutulur; sunucu yeniden başlayınca silinir. Test modunda sunucu her açılışta örnek veriyi yeniden yükler (`fistik/api/ornek_veri.py`; kapatmak için `FISTIK_ORNEK_VERI=0`). Kalıcı veritabanı (PostgreSQL) bağdaştırıcısı aynı `Depo` portunu gerçekleştirir.
+- Kayıtların kalıcılığı `FISTIK_VERITABANI` ayarına bağlıdır: PostgreSQL’de (canlı sürüm) ve SQLite dosyasında kalır; ayar verilmezse bellekte tutulur ve sunucu kapanınca silinir. Test modunda veritabanı boşsa örnek veri kendiliğinden yüklenir (`fistik/api/ornek_veri.py`; kapatmak için `FISTIK_ORNEK_VERI=0`). Admin ekranından sonradan eklenen personel hesapları veritabanına yazılmaz, sunucu yeniden açılınca silinir.
 - Banka, vergi dairesi (e-Müstahsil) ve ticaret borsası bağdaştırıcıları bu sürümde yoktur; banka sonucu `/odemeler/{id}/banka-sonucu` ucuna olay olarak gelir.
 - Stopaj, borsa ve Bağ-Kur oranları örnek değerlerdir ve müşteriyle doğrulanmalıdır (Ayarlar ekranından ya da `/parametreler` ucundan değiştirilir).

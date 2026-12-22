@@ -1,7 +1,6 @@
 """Gösterim sunucusu için örnek veri.
 
-Ücretsiz sunucu 15 dakika hareketsiz kalınca uyur; uyanınca bellek sıfırlanır.
-FISTIK_ORNEK_VERI=1 (ve test modu) ise sunucu açılırken arayüzdeki "örnek veri"
+FISTIK_ORNEK_VERI=1 (ve test modu) ise ve veritabanı boşsa sunucu açılırken arayüzdeki "örnek veri"
 düğmesinin yaptığını kendisi yapar: aynı adımlar, aynı REST API üzerinden.
 Böylece canlı sitede her zaman üreticiler, teslimatlar ve fiyatlar görünür.
 """

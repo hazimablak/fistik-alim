@@ -246,7 +246,7 @@ Bireysel soru kısmı 4 dakika. Hoca genelde “neden?” ve “şu değişse ne
 | CI’da test dosyası değişirse neden insan onayı isteniyor? | Agent ya da ben, geçmeyen testi gevşetip “yeşil” yapabiliriz. Testi değiştirmek, beklenen davranışı değiştirmek demek; bunu bir insan onaylamalı. |
 | Yapay zekâ kullandın mı? Nasıl denetledin? | Kullandım. Ona hep spesifikasyon parçasını verdim, beklenen değerleri ona bırakmadım, ürettiği kodu testlerle ve mutantlarla sınadım. HKA-06 bunun örneği: sonradan eklenen bir kolaylık ucu yetki kontrolü atlamıştı, belgeyi güncellerken yakaladım. |
 | Kesinti oranları gerçek mi? | Örnek değerler. Stopaj için kaynaklar %2 ile %4 arası farklı rakam veriyor; Aşama 1’de bu çelişkiyi yazdım. Hepsi parametre, müşteri doğrular. |
-| Sunucu çökerse veriler ne olur? | Şu an bellekte; sunucu kapanınca gider. Bu bilerek yapılmış bir sınır: `Depo` bir port, PostgreSQL bağlaştırıcısı yazınca çekirdek değişmeden kalıcı olur. |
+| Sunucu çökerse veriler ne olur? | Kaybolmaz: kayıtlar PostgreSQL veritabanında (Neon), her yazma tek bir işlem (transaction). Önce bellekteydi; `Depo` bir port olduğu için veritabanına geçerken çekirdek değişmedi (ADR-008). |
 | İki kişi aynı anda aynı üreticiye ödeme hazırlarsa? | Yalnızca biri geçer, diğeri 409 ODEME\_ZATEN\_VAR alır. Sunucudaki kilit bunu sağlıyor ve aynı anda iki istek gönderen bir test var (D-6). |
 | Neden ödemeyi hazırlayan onaylayamıyor? | Görevler ayrılığı: parayı tek kişi hem hazırlayıp hem onaylarsa hata ya da suçistimal kimseye takılmaz. Hazırlama muhasebede, onay yöneticide. |
 
@@ -312,7 +312,7 @@ Kodun tamamı GitHub’da, herkese açık depoda duruyor ve her gönderimde test
 **Canlı site hakkında bilmen gerekenler.**
 
 - Ücretsiz sunucu 15 dakika kimse girmezse uyur. İlk açılış 30–60 saniye sürebilir; savunmadan 2 dakika önce sayfayı bir kez aç.
-- Sunucu uyuyunca kayıtlar silinir. Gösterim için Ayarlar ekranındaki “Örnek veriyi yeniden yükle” düğmesini kullan.
+- Kayıtlar veritabanında kalır, sunucu uyuyunca silinmez. Gösterimden önce Ayarlar ekranındaki “Örnek veriyi yeniden yükle” düğmesini kullan.
 - Canlı sürüm test modunda: saati elle ileri alabilirsin, böylece “ertesi iş günü borsa tescili” gibi kuralları anında gösterirsin.
 - Kod GitHub’a her gönderildiğinde Render siteyi kendisi yeniden kurar.
 
