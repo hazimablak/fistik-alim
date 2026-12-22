@@ -1,9 +1,10 @@
-"""T-VT · Veritabanı (SQLite) bağdaştırıcısı (ADR-008).
+"""T-VT · Veritabanı bağdaştırıcıları: SQLite ve PostgreSQL (ADR-008).
 
-FISTIK_VERITABANI bir dosya yolu olduğunda kayıtlar SQLite'ta kalıcı tutulur.
+FISTIK_VERITABANI bir dosya yolu ise SQLite, postgresql:// adresi ise PostgreSQL (ör. Neon) kullanılır.
 Bu testler üç şeyi gösterir: (1) veri sunucu kapanıp açılınca kaybolmaz, (2) kayıtlar
 gerçek tablolarda, gerçek sütunlarda durur, (3) aynı anda gelen iki müşteri, iki ayrı
 sunucu sürecinden gelse bile, kuralı bozamaz (D-6: bir üreticinin tek süren ödemesi)."""
+import os
 import sqlite3
 import threading
 
@@ -16,16 +17,44 @@ ALI = "U-2026-000001"
 MUH = {"Authorization": "Bearer MUHASEBE"}
 
 
-@pytest.fixture
-def vt(tmp_path, monkeypatch):
-    yol = str(tmp_path / "fistik.db")
-    monkeypatch.setenv("FISTIK_VERITABANI", yol)
+TABLOLAR = ("stok_cikisi", "duzeltme", "odeme", "avans", "fiyat", "teslimat", "parametre", "uretici",
+            "islem_gunlugu", "sayac", "sezon")
+
+
+@pytest.fixture(params=["sqlite", "postgres"])
+def vt(request, tmp_path, monkeypatch):
+    """İki veritabanında da aynı testler: SQLite dosyası ve PostgreSQL sunucusu (ör. Neon).
+    PostgreSQL testleri FISTIK_TEST_PG=postgresql://... verilince çalışır (CI'da yerel sunucu)."""
+    if request.param == "sqlite":
+        adres = str(tmp_path / "fistik.db")
+    else:
+        adres = os.environ.get("FISTIK_TEST_PG", "")
+        if not adres:
+            pytest.skip("FISTIK_TEST_PG verilmedi")
+        import psycopg
+        with psycopg.connect(adres, autocommit=True) as b:
+            for t in TABLOLAR:
+                b.execute(f"DROP TABLE IF EXISTS {t} CASCADE")
+    monkeypatch.setenv("FISTIK_VERITABANI", adres)
     monkeypatch.setenv("FISTIK_ORNEK_VERI", "1")
-    return yol
+    return adres
+
+
+def sorgu(vt: str, sql: str, p=()) -> list[tuple]:
+    """Veritabanına uygulamayı aşarak doğrudan bakar (SQLite ya da PostgreSQL)."""
+    if vt.startswith("postgres"):
+        import psycopg
+        with psycopg.connect(vt) as b:
+            return b.execute(sql.replace("?", "%s"), p).fetchall()
+    b = sqlite3.connect(vt)
+    try:
+        return b.execute(sql, p).fetchall()
+    finally:
+        b.close()
 
 
 def sunucu() -> TestClient:
-    """Aynı veritabanı dosyasına bağlanan yeni bir sunucu süreci gibi davranır."""
+    """Aynı veritabanına bağlanan yeni bir sunucu süreci gibi davranır."""
     return TestClient(uygulama_olustur(test_modu=True))
 
 
@@ -43,26 +72,31 @@ def test_VT_veri_sunucu_yeniden_acilinca_kalir(vt):
 
 def test_VT_kayitlar_gercek_tablolarda(vt):
     sunucu()
-    b = sqlite3.connect(vt)
-    tablolar = {r[0] for r in b.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-    assert {"uretici", "teslimat", "fiyat", "avans", "odeme", "duzeltme", "stok_cikisi",
-            "parametre", "islem_gunlugu", "sayac", "sezon"} <= tablolar
-    assert b.execute("SELECT ad, soyad FROM uretici WHERE id = ?", (ALI,)).fetchone() == ("Ali", "Yılmaz")
+    if vt.startswith("postgres"):
+        tablolar = {r[0] for r in sorgu(vt, "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public'")}
+        sutun = dict(sorgu(vt, "SELECT column_name, data_type FROM information_schema.columns WHERE table_name = 'teslimat'"))
+        assert sutun["brut"] == "bigint" and sutun["durum"] == "text"
+    else:
+        tablolar = {r[0] for r in sorgu(vt, "SELECT name FROM sqlite_master WHERE type='table'")}
+        sutun = {r[1]: r[2] for r in sorgu(vt, "PRAGMA table_info(teslimat)")}
+        assert sutun["brut"] == "INTEGER" and sutun["durum"] == "TEXT"
+    assert set(TABLOLAR) <= tablolar
+    assert sorgu(vt, "SELECT ad, soyad FROM uretici WHERE id = ?", (ALI,)) == [("Ali", "Yılmaz")]
     # Ali'nin sabahki teslimatı: 1.000,0 kg brüt, 20 çuval; ağırlık 0,1 kg biriminde tam sayı (ADR-004)
-    brut, dara, net, durum = b.execute(
-        "SELECT brut, dara, net, durum FROM teslimat WHERE uretici_id = ? ORDER BY rowid LIMIT 1", (ALI,)).fetchone()
-    assert (brut, dara, net, durum) == (10000, 100, 9900, "SINIFLANDIRILDI")
-    sutun = {r[1]: r[2] for r in b.execute("PRAGMA table_info(teslimat)")}
-    assert sutun["brut"] == "INTEGER" and sutun["durum"] == "TEXT"
-    assert b.execute("SELECT tutar FROM avans WHERE uretici_id = ?", (ALI,)).fetchone() == (10000000,)  # kuruş
+    assert sorgu(vt, "SELECT brut, dara, net, durum FROM teslimat WHERE uretici_id = ? ORDER BY _sira LIMIT 1",
+                 (ALI,)) == [(10000, 100, 9900, "SINIFLANDIRILDI")]
+    assert sorgu(vt, "SELECT tutar FROM avans WHERE uretici_id = ?", (ALI,)) == [(10000000,)]   # kuruş
 
 
 def test_VT_yabanci_anahtar_kayitsiz_ureticiyi_reddeder(vt):
     sunucu()
-    b = sqlite3.connect(vt)
-    b.execute("PRAGMA foreign_keys = ON")
-    with pytest.raises(sqlite3.IntegrityError):
-        b.execute("INSERT INTO avans (id, uretici_id, tutar, an, durum) VALUES ('A-x', 'U-yok', 1, '', 'VERILDI')")
+    with pytest.raises(Exception, match="(?i)foreign key"):
+        if vt.startswith("postgres"):
+            sorgu(vt, "INSERT INTO avans (id, uretici_id, tutar, an, durum) VALUES ('A-x', 'U-yok', 1, '', 'VERILDI')")
+        else:
+            b = sqlite3.connect(vt)
+            b.execute("PRAGMA foreign_keys = ON")
+            b.execute("INSERT INTO avans (id, uretici_id, tutar, an, durum) VALUES ('A-x', 'U-yok', 1, '', 'VERILDI')")
 
 
 @pytest.mark.parametrize("n", [2, 6])
@@ -84,8 +118,7 @@ def test_VT_iki_sunucudan_ayni_anda_odeme_tek_odeme(vt, n):
     for t in ipler:
         t.join()
     assert sorted(sonuc) == [201] + [409] * (n - 1)
-    b = sqlite3.connect(vt)
-    assert b.execute("SELECT COUNT(*) FROM odeme WHERE uretici_id = ? AND durum = 'HAZIRLANDI'", (ALI,)).fetchone() == (1,)
+    assert sorgu(vt, "SELECT COUNT(*) FROM odeme WHERE uretici_id = ? AND durum = 'HAZIRLANDI'", (ALI,)) == [(1,)]
 
 
 def test_VT_ikinci_sunucu_birincinin_yazdigini_gorur(vt):
@@ -97,8 +130,8 @@ def test_VT_ikinci_sunucu_birincinin_yazdigini_gorur(vt):
 
 def test_VT_reddedilen_islem_veritabanini_bozmaz(vt):
     c = sunucu()
-    once = sqlite3.connect(vt).execute("SELECT COUNT(*) FROM avans").fetchone()
+    once = sorgu(vt, "SELECT COUNT(*) FROM avans")
     r = c.post("/api/v1/avanslar", json={"ureticiId": ALI, "tutar": "999999999.00"},
                headers={"Authorization": "Bearer YONETICI"})
     assert r.status_code == 422
-    assert sqlite3.connect(vt).execute("SELECT COUNT(*) FROM avans").fetchone() == once
+    assert sorgu(vt, "SELECT COUNT(*) FROM avans") == once

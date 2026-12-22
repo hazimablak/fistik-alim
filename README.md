@@ -35,7 +35,7 @@ Web arayüzü (`web/index.html`) iki modda çalışır. Sunucudan açılınca b�
 ## Testler
 
 ```bash
-pytest                                  # 276 test (yaklaşık 45 sn)
+pytest                                  # 276 test; FISTIK_TEST_PG=postgresql://... verilirse 283 (PostgreSQL testleriyle)
 FISTIK_OZELLIK_ORNEK=1000 pytest tests/test_ozellik.py   # uzun özellik testleri
 python mutantlar/calistir.py            # 21 kendi hatalı sürümümüz; beklenen 21/21
 python scripts/model_denetle.py 12      # model denetimi: 12 adıma kadar bütün işlem sıraları
@@ -62,7 +62,7 @@ FISTIK_URL=http://localhost:8000 pytest
 | T-ADM | `tests/test_kullanici_yonetimi.py` | Sistem yöneticisi, hesap ekleme/silme, sınır değerler, görevler ayrılığı | 21 |
 | T-ORN | `tests/test_ornek_veri.py` | Gösterim sunucusunun açılışta yüklediği örnek veri | 2 |
 | T-KAPI | `tests/test_kapi.py` | Site kapısı: FISTIK_SITE_SIFRE varken site yalnız şifreyi bilene açılır | 8 |
-| T-VT | `tests/test_veritabani.py` | SQLite veritabanı: kalıcılık, tablolar, yabancı anahtar, iki sunucudan aynı anda ödeme | 7 |
+| T-VT | `tests/test_veritabani.py` | SQLite ve PostgreSQL: kalıcılık, tablolar, yabancı anahtar, iki sunucudan aynı anda ödeme (PostgreSQL için +7, CI’da çalışır) | 7 |
 | | | **Toplam** | **276** |
 
 T-MD dışındaki testler sisteme yalnızca REST API üzerinden dokunur (`tests/istemci.py`); beklenen değerler spesifikasyondan gelir, koddan değil. T-MD tasarımı denetler: bir üretici ve iki teslimatlık küçük bir dünyada bütün işlem sıralarını dener ve her adımdan sonra değişmezleri kontrol eder. Rastgele testlerin kaçırdığı iki tasarım hatası (HKA-07, HKA-08) bu yolla bulundu.
@@ -109,7 +109,7 @@ Yalnızca test modunda (`FISTIK_TEST_MODU=1`) testlerin kullandığı basit toke
 
 ## Veritabanı
 
-`FISTIK_VERITABANI=fistik.db` verilirse kayıtlar SQLite veritabanında kalıcı tutulur (`fistik/baglastiricilar/sqlite_depo.py`, ADR-008); verilmezse bellekte. Tablolar: `uretici`, `teslimat`, `fiyat`, `avans`, `odeme`, `duzeltme`, `stok_cikisi`, `parametre`, `islem_gunlugu`, `sayac`, `sezon`. Her yazma tek bir işlemdir (`BEGIN IMMEDIATE … COMMIT`); aynı anda gelen ikinci istek birincinin bitmesini bekler. Çekirdek bu dosyayı tanımaz, yalnızca `Depo` arayüzünü bilir.
+`FISTIK_VERITABANI` bir dosya yolu ise kayıtlar SQLite’ta (`fistik/baglastiricilar/sqlite_depo.py`), `postgresql://...` adresi ise PostgreSQL’de, örneğin Neon’da (`fistik/baglastiricilar/postgres_depo.py`) kalıcı tutulur (ADR-008); verilmezse bellekte. PostgreSQL’de yazma kilidi `pg_advisory_xact_lock`, SQLite’ta `BEGIN IMMEDIATE`. Tablolar: `uretici`, `teslimat`, `fiyat`, `avans`, `odeme`, `duzeltme`, `stok_cikisi`, `parametre`, `islem_gunlugu`, `sayac`, `sezon`. Her yazma tek bir işlemdir (`BEGIN IMMEDIATE … COMMIT`); aynı anda gelen ikinci istek birincinin bitmesini bekler. Çekirdek bu dosyayı tanımaz, yalnızca `Depo` arayüzünü bilir.
 
 ```bash
 FISTIK_VERITABANI=fistik.db uvicorn fistik.api.uygulama:app

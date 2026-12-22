@@ -616,7 +616,7 @@ Yedi karar kaydı, koddan hiçbir zaman çıkarılamayacak iki şeyi saklar: red
 - **Durum:** Kabul edildi
 - **Bağlam:** Bellekteki veri sunucu kapanınca kaybolur. Aynı anda gelen iki müşteri (ya da iki sunucu süreci) aynı kaydı değiştirmeye çalışabilir; süreç içi kilit yalnız tek süreci korur.
 - **Seçenekler:** (a) Yalnız bellek (b) SQLite, Depo arayüzünün yeni bir bağdaştırıcısı (c) PostgreSQL sunucusu
-- **Karar:** (b); `FISTIK_VERITABANI` bir dosya yolu ise kullanılır, boşsa bellek (testler hızlı ve temiz başlar).
+- **Karar:** (b) ve (c) birlikte: `FISTIK_VERITABANI` bir dosya yolu ise SQLite, `postgresql://` adresi ise PostgreSQL (canlıda Neon); boşsa bellek (testler hızlı ve temiz başlar). Ortak mantık tek sınıfta (SqlDepo); iki bağdaştırıcı yalnız bağlantı, kilit ve SQL yazımında ayrılır. PostgreSQL’de kilit `pg_advisory_xact_lock`.
 - **Gerekçe:** Python'la birlikte gelir, ayrı sunucu istemez. Her yazma `BEGIN IMMEDIATE … COMMIT` içinde yürür: güncel kayıtlar okunur, kural uygulanır, değişiklik yazılır. İkinci istek birincinin COMMIT'ini bekler ve güncel durumu görür; D-6 süreçler arasında da korunur (T-VT). Çekirdek (fistik/alan) değişmedi; PostgreSQL'e geçiş aynı yolla, yeni bir bağdaştırıcıdır.
 - **Sonuçlar:** Olumlu: veri kalıcı; eşzamanlı yazmalar sıraya girer; tablolarda yabancı anahtar ve tam sayı para sütunları var. Olumsuz: her yazma ilgili tabloları baştan karşılaştırarak yazar, bu ölçekte (bir sezonda birkaç bin teslimat) yeterli, çok büyük veride satır bazlı yazma gerekir. Okumalar sürecin son yazdığı kopyadan yapılır. Ücretsiz sunucuda disk kalıcı değildir; gerçek kullanımda kalıcı disk ve QS-6 yedeği gerekir.
 

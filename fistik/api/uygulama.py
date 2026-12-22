@@ -138,12 +138,16 @@ def uygulama_olustur(test_modu: bool | None = None) -> FastAPI:
                   description="BMH-405 dönem projesi · Siirt fıstığı alım ve üretici ödeme sistemi")
     durum: dict[str, Any] = {"d": BellekDepo(), "saat": SahteSaat() if test_modu else SistemSaati()}
     kilit = threading.Lock()  # D-6: aynı anda gelen istekler sırayla işlenir
-    # Veritabanı (ADR-008): FISTIK_VERITABANI bir dosya yolu ise kayıtlar SQLite'ta kalıcı tutulur;
+    # Veritabanı (ADR-008): FISTIK_VERITABANI bir dosya yolu ise SQLite, postgresql:// adresi ise PostgreSQL;
     # boşsa bellekte (testler ve hızlı gösterim). Çekirdek iki durumda da aynı Depo arayüzünü görür.
     vt_yolu = os.environ.get("FISTIK_VERITABANI", "")
-    if vt_yolu:
+    if vt_yolu.startswith(("postgres://", "postgresql://")):   # ör. Neon
+        from fistik.baglastiricilar.postgres_depo import PostgresDepo
+        durum["vt"] = PostgresDepo(vt_yolu)
+    elif vt_yolu:
         from fistik.baglastiricilar.sqlite_depo import SqliteDepo
         durum["vt"] = SqliteDepo(vt_yolu)
+    if durum.get("vt"):
         durum["d"] = durum["vt"].oku()
 
     @contextmanager
