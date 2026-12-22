@@ -17,8 +17,8 @@ services:
         value: "3.12.8"
       - key: FISTIK_TEST_MODU
         value: "1"
-      - key: FISTIK_VERITABANI   # varsayılan geçici SQLite dosyası; canlıda değer Render panelinde Neon adresiyle değiştirilir (ADR-008)
-        value: "/tmp/fistik.db"
+      - key: FISTIK_VERITABANI   # veritabanı adresi (Neon) yalnız Render panelinde durur; bu dosya onu ezmez (ADR-008)
+        sync: false
       - key: FISTIK_SITE_SIFRE   # tanımlıysa site yalnız bu şifreyi bilene açılır (değer depoda değil, Render panelinde)
         sync: false
       - key: FISTIK_ORNEK_VERI   # 1: veritabanı boşsa açılışta örnek veri yüklenir; 0: kapalı
