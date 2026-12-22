@@ -19,11 +19,12 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, Request
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 
 from fistik.alan import avans, fiyat, kalite, odeme, rapor, stok, tartim, uretici, yetki
 from fistik.alan.temel import STOKTA, Hata, Teslimat, iz, kg, metin, sayi, tl
-from fistik.baglastiricilar import kullanicilar
+from fistik.api import ciktilar
+from fistik.baglastiricilar import belge_yazici, kullanicilar
 from fistik.baglastiricilar.bellek import BellekDepo, SahteSaat, SistemSaati
 
 TZ = "+03:00"
@@ -455,6 +456,44 @@ def uygulama_olustur(test_modu: bool | None = None) -> FastAPI:
         yetki.kontrol(rol, "personel_okuma")
         return [{**k, "an": zaman(k["an"])} for k in durum["d"].kayit[:500]]
 
+
+    # Çıktılar (K-21): PDF ve Excel'in açtığı CSV. Yalnızca okur; kayıtları değiştirmez.
+    @app.get(A + "/ciktilar/{tur}")
+    async def cikti(req: Request, tur: str, bicim: str = "pdf", kimlik: str = "", tarih: str | None = None):
+        rol, uid = oturum(req)
+        if bicim not in ("pdf", "csv"):
+            raise Hata(400, "GECERSIZ_ISTEK", "bicim pdf ya da csv olmalı")
+        d, an = durum["d"], durum["saat"].simdi()
+        gun_ = tarih or an[:10]
+        turler = {
+            "kantar-fisi": lambda: ciktilar.fis(d, rol, uid, kimlik),
+            "makbuz": lambda: ciktilar.makbuz(d, rol, uid, kimlik),
+            "dokum": lambda: ciktilar.dokum(d, rol, uid, kimlik),
+            "gunluk-alim": lambda: ciktilar.gunluk_alim(d, rol, gun_),
+            "borsa-tescil": lambda: ciktilar.borsa_tescil(d, rol, gun_),
+            "ureticiler": lambda: ciktilar.ureticiler(d, rol),
+            "teslimatlar": lambda: ciktilar.teslimatlar(d, rol),
+            "odemeler": lambda: ciktilar.odemeler(d, rol),
+            "avanslar": lambda: ciktilar.avanslar(d, rol),
+            "stok": lambda: ciktilar.stok_belgesi(d, rol),
+            "fiyatlar": lambda: ciktilar.fiyatlar(d, rol, an),
+            "islem-gunlugu": lambda: ciktilar.gunluk(d, rol),
+            "kullanicilar": lambda: ciktilar.kullanici_listesi(rol, durum["kimlik"].tum_liste()),
+        }
+        if tur not in turler:
+            raise Hata(404, "CIKTI_YOK", "Böyle bir çıktı yok")
+        with kilit:   # belge hazırlanırken kayıt değişmesin
+            b = turler[tur]()
+        if rol == "URETICI":
+            u = uretici.getir(d, uid)
+            b.hazirlayan = f"{u.ad} {u.soyad} (üretici)"
+        else:
+            b.hazirlayan = f"{KISI.get()} ({ciktilar.ROL_AD[rol]})" if KISI.get() else ciktilar.ROL_AD[rol]
+        b.an = ciktilar.gun(an)
+        icerik, tip = ((belge_yazici.pdf(b), "application/pdf") if bicim == "pdf"
+                       else (belge_yazici.csv_yaz(b), "text/csv; charset=utf-8"))
+        return Response(icerik, media_type=tip, headers={
+            "Content-Disposition": f'attachment; filename="{b.ad}.{bicim}"', "Cache-Control": "no-store"})
 
     @app.get(A + "/arayuz/ozet", include_in_schema=False)
     async def arayuz_ozet(req: Request):

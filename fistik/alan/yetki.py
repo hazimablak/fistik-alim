@@ -23,6 +23,7 @@ YETKI: dict[str, tuple[str, ...]] = {
     "stok_cikis": ("YONETICI",),
     "rapor": ("YONETICI", "MUHASEBE", "ADMIN"),
     "dokum": ("YONETICI", "MUHASEBE", "ADMIN", "URETICI"),
+    "belge": ("KANTARCI", "EKSPER", "MUHASEBE", "YONETICI", "ADMIN", "URETICI"),  # fiş ve makbuz (K-21)
     "personel_okuma": ("KANTARCI", "EKSPER", "MUHASEBE", "YONETICI", "ADMIN"),
     "sezon": ("YONETICI",),
     # Sistem yöneticisi her şeyi görür, hesap açar/kapatır; para ve tartım işlemi yapmaz (görevler ayrılığı)

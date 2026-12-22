@@ -6,7 +6,7 @@ Bu paket, BMH-405 ara tesliminin (Hafta 9) bütün parçalarını içerir ve Aş
 
 ## Önerilen kararlar
 
-Spesifikasyonun geri kalanı bu 20 karara dayanır. Hepsi "Önerildi" durumundadır: müşteri (hoca) onaylarsa "Kabul edildi" olur, farklı cevap verirse yalnızca ilgili satır ve ona bağlı parametre değişir. Sayısal değerlerin hepsi aşağıdaki parametre tablosundadır ve kodda sabit yazılmaz.
+Spesifikasyonun geri kalanı bu 21 karara dayanır. Hepsi "Önerildi" durumundadır: müşteri (hoca) onaylarsa "Kabul edildi" olur, farklı cevap verirse yalnızca ilgili satır ve ona bağlı parametre değişir. Sayısal değerlerin hepsi aşağıdaki parametre tablosundadır ve kodda sabit yazılmaz.
 
 | No | Belirsizlik | Önerilen karar | Durum |
 | --- | --- | --- | --- |
@@ -30,6 +30,7 @@ Spesifikasyonun geri kalanı bu 20 karara dayanır. Hepsi "Önerildi" durumundad
 | K-18 | B-23, B-24, B-25 | Tek depo vardır; stok sınıf ve sezon bazında tutulur. Fıstık sınıflandırma anında stoğa girer; tartılmış ama sınıflandırılmamış miktar "analiz bekleyen" olarak ayrı gösterilir. Stok çıkışı (satış, fire) kaydedilir; stok eksiye düşemez. | Önerildi |
 | K-19 | B-26, B-27, B-28 | Roller: KANTARCI, EKSPER, MUHASEBE, YÖNETİCİ, SİSTEM YÖNETİCİSİ (ADMIN), ÜRETİCİ. Her rol yalnızca kendi ekranlarını görür; üretici yalnızca kendi hesap dökümünü görür. Sistem yöneticisi her şeyi görür ve personel hesabı açar/kapatır, ama tartım, sınıflandırma, fiyat, avans ve ödeme onayı yapamaz (görevler ayrılığı); kendini ve son sistem yöneticisini silemez. Raporlar: günlük alım, üretici dökümü, borsa tescil listesi, stok. | Önerildi |
 | K-20 | B-29 | Teslimatlar açık sezona yazılır. Kapalı sezonda kayıt değiştirilemez; üretici bakiyesi yeni sezona devreder. | Önerildi |
+| K-21 | B-26, B-27 | Belgeler ve listeler PDF ve CSV olarak dışa aktarılır. Müstahsilden alımda makbuz, faturalı üreticide ödeme belgesi verilir; ikisi de yalnızca tamamlanmış ödeme için alınır. Herkes yalnızca görmeye yetkili olduğu belgeyi alır; listelerde TCKN maskelidir. Çıktı resmî e-Müstahsil makbuzu yerine geçmez. | Önerildi |
 
 **Parametreler.** Değerler örnek olarak seçildi ve müşteriyle doğrulanacak; değişiklik yalnızca bu tabloyu değiştirir.
 
@@ -92,6 +93,7 @@ Dokuz hikâye sistemin bütün işlerini kapsar. Senaryolarda alternatif akışl
 | US-07 | Bir yönetici olarak, hatalı tartımı gerekçesiyle düzeltmek istiyorum, böylece kayıt doğru olur ama eski değer kaybolmaz. |
 | US-08 | Bir depo sorumlusu olarak, stoktan çıkan fıstığı kaydetmek istiyorum, böylece stok gerçekle uyuşur. |
 | US-09 | Bir üretici olarak, teslimatlarımı, avansımı ve kalan alacağımı görmek istiyorum, böylece hesabımı takip ederim. |
+| US-10 | Bir muhasebeci olarak, tamamlanan ödemenin makbuzunu ve listeleri indirmek istiyorum, böylece üreticiye belge verir, kayıtları Excel'de kullanırım. |
 
 ### UC-01 Teslimatı tart ve kaydet
 
@@ -243,6 +245,12 @@ Alternatif akışlar:
 | AC-50 | Kantarcı giriş yapmış | Fiyat girmeye çalışır | 403 YETKI\_YOK |
 | AC-51 | Saat 15.09.2026 10:00 | Yönetici 15.09.2026 09:00'dan geçerli fiyat girer | 422 GECMIS\_FIYAT |
 | AC-52 | — | Yönetici 0,00 TL/kg fiyat girer | 422 GECERSIZ\_FIYAT |
+| AC-53 | Ali'nin 375.661,44 TL hakedişi ve 100.000,00 TL avansı var, ödemesi TAMAMLANDI | Muhasebe makbuzu PDF ister | PDF'te brüt 388.080,00, stopaj 7.761,60, borsa 776,16, Bağ-Kur 3.880,80, avans −100.000,00 ve ödenen 275.661,44 yazar |
+| AC-54 | Ödeme HAZIRLANDI ya da ONAYLANDI | Makbuz istenir | 409 GECERSIZ\_DURUM |
+| AC-55 | Veli giriş yapmış | Ali'nin fişini, makbuzunu ya da dökümünü ister | 403 YETKI\_YOK |
+| AC-56 | Beş personel hesabı var | Kullanıcı listesi istenir | ADMIN listeyi parolasız alır; diğer roller 403 YETKI\_YOK |
+| AC-57 | Ali'nin TCKN'si 12345678901 | Üretici listesi, döküm ya da fiş indirilir | TCKN 123\*\*\*\*\*901 görünür, tam numara belgede yoktur |
+| AC-58 | Ali'nin sınıflandırılmış teslimatı var | Teslimat listesi CSV istenir | Noktalı virgülle ayrılmış, UTF-8 BOM'lu dosya; hakediş 375661,44 |
 
 ### Sınır örnekleri
 
@@ -406,7 +414,7 @@ Yedi işlevsel olmayan gereksinim dört soruyla ölçülebilir hale getirildi (H
 
 ## Arayüz sözleşmesi
 
-Sunucu 39 uç noktalı bir REST API sunar (hesap yönetimi için `/yonetim/kullanicilar` dahil); web ekranları ve kara kutu testleri yalnızca bu sözleşme üzerinden konuşur. Hoca kendi sözleşmesini verirse uç noktalar ona göre yeniden adlandırılır; davranış ve hata kodları aynı kalır.
+Sunucu 40 uç noktalı bir REST API sunar (hesap yönetimi için `/yonetim/kullanicilar` dahil); web ekranları ve kara kutu testleri yalnızca bu sözleşme üzerinden konuşur. Hoca kendi sözleşmesini verirse uç noktalar ona göre yeniden adlandırılır; davranış ve hata kodları aynı kalır.
 
 **Genel kurallar.** Taban adres `/api/v1`. Her istek `Authorization: Bearer <token>` taşır; token kullanıcıyı ve rolünü belirler. Ondalık sayılar JSON'da metin olarak gider ("1000.0", "388080.00") ki kayan nokta hatası olmasın. Zamanlar ISO 8601, Türkiye saati (+03:00). Tartım anını istemci değil sunucu belirler. Listeler aksi yazılmadıkça en yeniden eskiye sıralanır; bu sıra sözleşmenin parçasıdır (Hyrum yasası, Hafta 9). İstemciler hata mesajının metnine değil, hata koduna bakar; metin değişebilir.
 
@@ -435,7 +443,7 @@ Sunucu 39 uç noktalı bir REST API sunar (hesap yönetimi için `/yonetim/kulla
 | POST /stok/cikislar | YÖNETİCİ | sinif, kg, neden | 201 {stok} | 422 YETERSIZ\_STOK |
 | GET /raporlar/gunluk-alim?tarih= ve /raporlar/borsa-tescil?tarih= | YÖNETİCİ, MUHASEBE | — | 200 {sinif bazında kg ve TL} / 200 \[tescil edilecek alımlar\] | — |
 
-**Okuma ve yönetim uçları.** Ekranların listeleri, ayarlar ve sezon yönetimi için on bir uç daha vardır.
+**Okuma ve yönetim uçları.** Ekranların listeleri, ayarlar ve sezon yönetimi için on iki uç daha vardır.
 
 | Yöntem ve yol | Rol | Başarılı cevap | Hatalar |
 | --- | --- | --- | --- |
@@ -447,6 +455,7 @@ Sunucu 39 uç noktalı bir REST API sunar (hesap yönetimi için `/yonetim/kulla
 | POST /sezon/kapat ve /sezon/ac | YÖNETİCİ | 200 {sezon, sezonKapali} | — |
 | GET /kayitlar | tüm personel | 200 \[işlem kaydı\], son 500 | — |
 | GET /arayuz/ozet | tüm personel | 200 {bütün kayıtlar}; yalnızca web arayüzü için | — |
+| GET /ciktilar/{tur}?bicim=pdf\|csv&kimlik=&tarih= | belgeye göre: fiş, makbuz ve döküm için personel ya da kendi için ÜRETİCİ; günlük, rapor ve borsa için YÖNETİCİ, MUHASEBE, ADMIN; kullanicilar için ADMIN; diğer listeler tüm personel | 200 dosya. tur: kantar-fisi, makbuz, dokum, gunluk-alim, borsa-tescil, ureticiler, teslimatlar, odemeler, avanslar, stok, fiyatlar, islem-gunlugu, kullanicilar | 403 YETKI\_YOK, 404 CIKTI\_YOK, 409 GECERSIZ\_DURUM (tamamlanmamış ödemenin makbuzu) |
 | GET /saat | herkes | 200 {an, testModu} | — |
 
 Test modunda (FISTIK\_TEST\_MODU=1) iki uç daha açılır: POST /\_test/saat saati ayarlar, POST /\_test/sifirla bütün kayıtları siler. Üretim modunda ikisi de yoktur (404). Kimlik doğrulama: personel POST /oturum {kullaniciAdi, parola} ile, üretici POST /oturum/uretici {tckn, telefonSon4} ile girer ve imzalı bir oturum tokenı alır (Bearer S.\<veri>.\<imza>, 12 saat). Parolalar tuzlanmış PBKDF2-SHA256 özetiyle saklanır; art arda 5 hatalı denemede 423 HESAP\_KILITLI, yanlış bilgide 401 HATALI\_GIRIS, değiştirilmiş ya da süresi dolmuş tokenda 401 OTURUM\_GECERSIZ döner. GET /vitrin herkese açıktır (fiyatlar, oranlar, sezon özeti; kişisel veri yok). Yalnızca test modunda basit tokenlar da geçerlidir: KANTARCI, EKSPER, MUHASEBE, YONETICI, BANKA, URETICI:\<id>, KISI:\<kullanici-id>. Rol yetkisi olmayan her uç 403 YETKI\_YOK verir.
@@ -620,9 +629,18 @@ Yedi karar kaydı, koddan hiçbir zaman çıkarılamayacak iki şeyi saklar: red
 - **Gerekçe:** Python'la birlikte gelir, ayrı sunucu istemez. Her yazma `BEGIN IMMEDIATE … COMMIT` içinde yürür: güncel kayıtlar okunur, kural uygulanır, değişiklik yazılır. İkinci istek birincinin COMMIT'ini bekler ve güncel durumu görür; D-6 süreçler arasında da korunur (T-VT). Çekirdek (fistik/alan) değişmedi; PostgreSQL'e geçiş aynı yolla, yeni bir bağdaştırıcıdır.
 - **Sonuçlar:** Olumlu: veri kalıcı; eşzamanlı yazmalar sıraya girer; tablolarda yabancı anahtar ve tam sayı para sütunları var. Olumsuz: her yazma ilgili tabloları baştan karşılaştırarak yazar, bu ölçekte (bir sezonda birkaç bin teslimat) yeterli, çok büyük veride satır bazlı yazma gerekir. Okumalar sürecin son yazdığı kopyadan yapılır. Ücretsiz sunucuda disk kalıcı değildir; gerçek kullanımda kalıcı disk ve QS-6 yedeği gerekir.
 
+### ADR-009 PDF'i sunucu üretir, içerik ile çizim ayrıdır
+
+- **Durum:** Kabul edildi
+- **Bağlam:** Üreticiye makbuz, muhasebeye liste verilmeli. Belgedeki rakam ekrandakiyle aynı olmalı ve yetki kuralları belgede de geçerli olmalı.
+- **Seçenekler:** (a) Tarayıcının yazdırma penceresi (b) Tarayıcıda PDF kütüphanesi (c) Sunucuda PDF
+- **Karar:** (c), fpdf2 ile. `fistik/api/ciktilar.py` belgede ne yazacağını ve kimin alabileceğini, `fistik/baglastiricilar/belge_yazici.py` PDF ve CSV çizimini bilir.
+- **Gerekçe:** Yetki kontrolü tek yerde, sunucuda kalır; belgenin içeriği otomatik testle okunabilir. PDF kütüphanesi değişirse yalnızca yazıcı dosyası değişir. Çekirdek (fistik/alan) PDF'i bilmez.
+- **Sonuçlar:** Olumlu: her belge aynı görünür, Türkçe harfler gömülü yazı tipiyle çıkar. Olumsuz: yeni bir bağımlılık; tek dosya (sunucusuz) sürümde yalnızca tarayıcının yazdırması vardır.
+
 ## Kara kutu doğrulama paketi
 
-Paket 276 testten oluşur; hepsi yazıldı ve geçiyor (hem süreç içinde hem ayrı çalışan bir sunucuya karşı), 21 kendi hatalı sürümümüzün 21’i yakalanıyor. Ayrıca \`lean/\` klasöründe Lean 4 ile 11 teorem kanıtlandı (para hesapları, avans ve D-1, durum makinesi); CI her değişiklikte kanıtları yeniden denetler. Buna ek olarak bir model denetleyicisi (Hafta 6), bir üretici ve iki teslimatlık küçük bir dünyada 12 adıma kadar bütün işlem sıralarını dener ve her adımdan sonra değişmezleri kontrol eder; rastgele testlerin kaçırdığı HKA-07 ve HKA-08 bu yolla bulundu. Paket sisteme yalnızca Arayüz sözleşmesi üzerinden dokunur; kodun içine hiç bakmaz. Beklenen değerlerin tek kaynağı bu belgedir (test kâhini, Hafta 10). Test kodunu bir agent yazabilir; beklenen değerleri asla agent belirlemez ve bir test başarısız olunca önce "spesifikasyon mu, test mi, ürün mü yanlış?" sorulur.
+Paket 314 testten oluşur; hepsi yazıldı ve geçiyor (hem süreç içinde hem ayrı çalışan bir sunucuya karşı), 21 kendi hatalı sürümümüzün 21’i yakalanıyor. Ayrıca \`lean/\` klasöründe Lean 4 ile 11 teorem kanıtlandı (para hesapları, avans ve D-1, durum makinesi); CI her değişiklikte kanıtları yeniden denetler. Buna ek olarak bir model denetleyicisi (Hafta 6), bir üretici ve iki teslimatlık küçük bir dünyada 12 adıma kadar bütün işlem sıralarını dener ve her adımdan sonra değişmezleri kontrol eder; rastgele testlerin kaçırdığı HKA-07 ve HKA-08 bu yolla bulundu. Paket sisteme yalnızca Arayüz sözleşmesi üzerinden dokunur; kodun içine hiç bakmaz. Beklenen değerlerin tek kaynağı bu belgedir (test kâhini, Hafta 10). Test kodunu bir agent yazabilir; beklenen değerleri asla agent belirlemez ve bir test başarısız olunca önce "spesifikasyon mu, test mi, ürün mü yanlış?" sorulur.
 
 ### Testlerin dağılımı
 
@@ -638,6 +656,7 @@ Paket 276 testten oluşur; hepsi yazıldı ve geçiyor (hem süreç içinde hem 
 | T-YET | Yetki | Her rol × para ve fiyat işlemleri | 15 |
 | T-ÖZ | Özellik tabanlı | P-1 … P-7, her biri 1.000 rastgele işlem dizisi | 7 |
 | T-ARC | Mimari kural | "İş kuralları bağdaştırıcıları import etmez" | 1 |
+| T-ÇK | Çıktılar: belgeyi indirip okuyan testler | AC-53 … AC-58, boş ve dolu sistem, yetki, çok sayfa | 38 |
 | Ek | Aynı anda iki ödeme isteği, aynı anda iki sınıflandırma; sözleşme biçimi; giriş ve günlükte kişi adı; gerileme testleri; model denetimi (T-MD, 2 test) | D-1…D-8, QS-3, HKA-01, HKA-06, HKA-07, HKA-08 | 21 + 2 |
 
 Durum makinelerinde hedef, hocanın önerdiği en güçlü düzeydir: her izinli geçiş ve her yasak hücre için birer test (Hafta 10, slayt 24).
@@ -715,3 +734,4 @@ Her önerilen karar en az bir kabul kriterine ve bir modüle bağlanır; müşte
 | K-18 | AC-47, AC-48 | D-2, D-3 | Stok |
 | K-19 | AC-49, AC-50 | — | Yetki |
 | K-20 | AC-07 | — | Tartım |
+| K-21 | AC-53, AC-54, AC-55, AC-56, AC-57, AC-58 | — | Çıktılar, Yetki |

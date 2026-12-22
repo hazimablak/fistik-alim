@@ -3,10 +3,11 @@ name = "fistik-alim"
 version = "1.0.0"
 description = "Siirt fıstığı alım ve üretici ödeme sistemi (BMH-405 dönem projesi)"
 requires-python = ">=3.11"
-dependencies = ["fastapi>=0.110", "uvicorn>=0.27", "httpx>=0.27", "psycopg[binary]>=3.2"]  # httpx: açılışta örnek veri yüklemesi (TestClient)
+dependencies = ["fastapi>=0.110", "uvicorn>=0.27", "httpx>=0.27", "psycopg[binary]>=3.2",
+                "fpdf2>=2.8"]  # httpx: açılışta örnek veri yüklemesi (TestClient); fpdf2: PDF çıktıları (ADR-009)
 
 [project.optional-dependencies]
-test = ["pytest>=8", "httpx>=0.27", "hypothesis>=6.100", "ruff>=0.4", "pip-audit>=2.7"]
+test = ["pytest>=8", "httpx>=0.27", "hypothesis>=6.100", "ruff>=0.4", "pip-audit>=2.7", "pypdf>=5"]
 
 [build-system]
 requires = ["setuptools>=68"]
@@ -14,6 +15,9 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 include = ["fistik*"]
+
+[tool.setuptools.package-data]
+"fistik.baglastiricilar" = ["fontlar/*.ttf"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
