@@ -5,3 +5,6 @@ __pycache__/
 .hypothesis/
 .venv/
 *.zip
+*.db
+*.db-wal
+*.db-shm

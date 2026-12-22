@@ -611,9 +611,18 @@ Yedi karar kaydı, koddan hiçbir zaman çıkarılamayacak iki şeyi saklar: red
 - **Gerekçe:** D-1 değişmezini kendiliğinden korur; oran parametre olduğu için "sınıfa göre farklı avans oranı" gibi bir talep yalnızca Avans modülünü değiştirir.
 - **Sonuçlar:** Olumlu: Firma alacağını aşan para ödemez. Olumsuz: Henüz teslimat yapmamış üretici avans alamaz; gerçek hayatta hasat öncesi avans isteniyorsa bu kayıt değişir.
 
+### ADR-008 Kalıcı veri SQLite'ta, her yazma tek bir veritabanı işlemi
+
+- **Durum:** Kabul edildi
+- **Bağlam:** Bellekteki veri sunucu kapanınca kaybolur. Aynı anda gelen iki müşteri (ya da iki sunucu süreci) aynı kaydı değiştirmeye çalışabilir; süreç içi kilit yalnız tek süreci korur.
+- **Seçenekler:** (a) Yalnız bellek (b) SQLite, Depo arayüzünün yeni bir bağdaştırıcısı (c) PostgreSQL sunucusu
+- **Karar:** (b); `FISTIK_VERITABANI` bir dosya yolu ise kullanılır, boşsa bellek (testler hızlı ve temiz başlar).
+- **Gerekçe:** Python'la birlikte gelir, ayrı sunucu istemez. Her yazma `BEGIN IMMEDIATE … COMMIT` içinde yürür: güncel kayıtlar okunur, kural uygulanır, değişiklik yazılır. İkinci istek birincinin COMMIT'ini bekler ve güncel durumu görür; D-6 süreçler arasında da korunur (T-VT). Çekirdek (fistik/alan) değişmedi; PostgreSQL'e geçiş aynı yolla, yeni bir bağdaştırıcıdır.
+- **Sonuçlar:** Olumlu: veri kalıcı; eşzamanlı yazmalar sıraya girer; tablolarda yabancı anahtar ve tam sayı para sütunları var. Olumsuz: her yazma ilgili tabloları baştan karşılaştırarak yazar, bu ölçekte (bir sezonda birkaç bin teslimat) yeterli, çok büyük veride satır bazlı yazma gerekir. Okumalar sürecin son yazdığı kopyadan yapılır. Ücretsiz sunucuda disk kalıcı değildir; gerçek kullanımda kalıcı disk ve QS-6 yedeği gerekir.
+
 ## Kara kutu doğrulama paketi
 
-Paket 269 testten oluşur; hepsi yazıldı ve geçiyor (hem süreç içinde hem ayrı çalışan bir sunucuya karşı), 21 kendi hatalı sürümümüzün 21’i yakalanıyor. Ayrıca \`lean/\` klasöründe Lean 4 ile 11 teorem kanıtlandı (para hesapları, avans ve D-1, durum makinesi); CI her değişiklikte kanıtları yeniden denetler. Buna ek olarak bir model denetleyicisi (Hafta 6), bir üretici ve iki teslimatlık küçük bir dünyada 12 adıma kadar bütün işlem sıralarını dener ve her adımdan sonra değişmezleri kontrol eder; rastgele testlerin kaçırdığı HKA-07 ve HKA-08 bu yolla bulundu. Paket sisteme yalnızca Arayüz sözleşmesi üzerinden dokunur; kodun içine hiç bakmaz. Beklenen değerlerin tek kaynağı bu belgedir (test kâhini, Hafta 10). Test kodunu bir agent yazabilir; beklenen değerleri asla agent belirlemez ve bir test başarısız olunca önce "spesifikasyon mu, test mi, ürün mü yanlış?" sorulur.
+Paket 276 testten oluşur; hepsi yazıldı ve geçiyor (hem süreç içinde hem ayrı çalışan bir sunucuya karşı), 21 kendi hatalı sürümümüzün 21’i yakalanıyor. Ayrıca \`lean/\` klasöründe Lean 4 ile 11 teorem kanıtlandı (para hesapları, avans ve D-1, durum makinesi); CI her değişiklikte kanıtları yeniden denetler. Buna ek olarak bir model denetleyicisi (Hafta 6), bir üretici ve iki teslimatlık küçük bir dünyada 12 adıma kadar bütün işlem sıralarını dener ve her adımdan sonra değişmezleri kontrol eder; rastgele testlerin kaçırdığı HKA-07 ve HKA-08 bu yolla bulundu. Paket sisteme yalnızca Arayüz sözleşmesi üzerinden dokunur; kodun içine hiç bakmaz. Beklenen değerlerin tek kaynağı bu belgedir (test kâhini, Hafta 10). Test kodunu bir agent yazabilir; beklenen değerleri asla agent belirlemez ve bir test başarısız olunca önce "spesifikasyon mu, test mi, ürün mü yanlış?" sorulur.
 
 ### Testlerin dağılımı
 

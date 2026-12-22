@@ -14,6 +14,7 @@ from __future__ import annotations
 import contextvars
 import os
 import threading
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
@@ -137,6 +138,27 @@ def uygulama_olustur(test_modu: bool | None = None) -> FastAPI:
                   description="BMH-405 dönem projesi · Siirt fıstığı alım ve üretici ödeme sistemi")
     durum: dict[str, Any] = {"d": BellekDepo(), "saat": SahteSaat() if test_modu else SistemSaati()}
     kilit = threading.Lock()  # D-6: aynı anda gelen istekler sırayla işlenir
+    # Veritabanı (ADR-008): FISTIK_VERITABANI bir dosya yolu ise kayıtlar SQLite'ta kalıcı tutulur;
+    # boşsa bellekte (testler ve hızlı gösterim). Çekirdek iki durumda da aynı Depo arayüzünü görür.
+    vt_yolu = os.environ.get("FISTIK_VERITABANI", "")
+    if vt_yolu:
+        from fistik.baglastiricilar.sqlite_depo import SqliteDepo
+        durum["vt"] = SqliteDepo(vt_yolu)
+        durum["d"] = durum["vt"].oku()
+
+    @contextmanager
+    def yazma():
+        """Bir yazma işlemi: süreç içinde kilit + veritabanında tek işlem (BEGIN IMMEDIATE ... COMMIT).
+        İki istek aynı anda gelirse ikincisi birincinin COMMIT'ini bekler ve güncel durumu görür."""
+        with kilit:
+            vt = durum.get("vt")
+            if vt:
+                durum["d"] = vt.basla()
+            try:
+                yield durum["d"]
+            finally:
+                if vt:
+                    vt.bitir(durum["d"])
     durum["kimlik"] = kullanicilar.Kimlik()
     banka_anahtari = os.environ.get("FISTIK_BANKA_ANAHTARI")
 
@@ -192,8 +214,7 @@ def uygulama_olustur(test_modu: bool | None = None) -> FastAPI:
                 k["kisi"] = kisi
 
     def islem(f):
-        with kilit:
-            d = durum["d"]
+        with yazma() as d:
             once = len(d.kayit)
             try:
                 return f(d, durum["saat"].simdi())
@@ -474,9 +495,9 @@ def uygulama_olustur(test_modu: bool | None = None) -> FastAPI:
         if r == "HATALI":
             raise Hata(401, "HATALI_GIRIS", "Kullanıcı adı ya da parola yanlış")
         token, k = r
-        with kilit:
-            iz(durum["d"], durum["saat"].simdi(), k["rol"], "Giriş", k["ad"])
-            durum["d"].kayit[0]["kisi"] = k["ad"]
+        with yazma() as d:
+            iz(d, durum["saat"].simdi(), k["rol"], "Giriş", k["ad"])
+            d.kayit[0]["kisi"] = k["ad"]
         return {"token": token, "kullanici": k}
 
     @app.post(A + "/oturum/uretici")
@@ -525,9 +546,9 @@ def uygulama_olustur(test_modu: bool | None = None) -> FastAPI:
         b = await govde(req)
         k = _sonuc(durum["kimlik"].ekle(b.get("kullaniciId"), b.get("ad"), b.get("rol"), b.get("parola"),
                                         yetki.PERSONEL_ROLLERI))
-        with kilit:
-            iz(durum["d"], durum["saat"].simdi(), rol, "Kullanıcı eklendi", f"{k['ad']} ({k['kullaniciId']}, {k['rol']})")
-            durum["d"].kayit[0]["kisi"] = KISI.get()
+        with yazma() as d:
+            iz(d, durum["saat"].simdi(), rol, "Kullanıcı eklendi", f"{k['ad']} ({k['kullaniciId']}, {k['rol']})")
+            d.kayit[0]["kisi"] = KISI.get()
         return k
 
     @app.delete(A + "/yonetim/kullanicilar/{kid}")
@@ -535,9 +556,9 @@ def uygulama_olustur(test_modu: bool | None = None) -> FastAPI:
         rol, _ = oturum(req)
         yetki.kontrol(rol, "kullanici_yonet")
         k = _sonuc(durum["kimlik"].sil(kid, KULLANICI.get()))
-        with kilit:
-            iz(durum["d"], durum["saat"].simdi(), rol, "Kullanıcı silindi", f"{k['ad']} ({k['kullaniciId']}, {k['rol']})")
-            durum["d"].kayit[0]["kisi"] = KISI.get()
+        with yazma() as d:
+            iz(d, durum["saat"].simdi(), rol, "Kullanıcı silindi", f"{k['ad']} ({k['kullaniciId']}, {k['rol']})")
+            d.kayit[0]["kisi"] = KISI.get()
         return {"silindi": k["kullaniciId"]}
 
     @app.get(A + "/saat")
@@ -555,6 +576,8 @@ def uygulama_olustur(test_modu: bool | None = None) -> FastAPI:
         async def _sifirla():
             with kilit:
                 durum["d"] = BellekDepo()
+                if durum.get("vt"):
+                    durum["vt"].bosalt()
                 durum["saat"] = SahteSaat()
                 durum["kimlik"].sayaclari_sifirla()  # açık oturumlar geçerli kalır
                 durum["kimlik"].hesaplari_sifirla()
@@ -574,7 +597,7 @@ def uygulama_olustur(test_modu: bool | None = None) -> FastAPI:
 
     # Gösterim sunucusu: test modunda açılışta örnek veri yüklenir (FISTIK_ORNEK_VERI=0 ile kapatılır).
     ornek = os.environ.get("FISTIK_ORNEK_VERI", "1" if ortamdan else "0") == "1"
-    if test_modu and ornek:
+    if test_modu and ornek and not durum["d"].ureticiler:   # veritabanı doluysa yeniden yükleme
         from fistik.api import ornek_veri
         durum["tohumlaniyor"] = True
         try:
