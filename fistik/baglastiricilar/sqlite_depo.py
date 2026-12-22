@@ -132,7 +132,7 @@ class SqlDepo:
     def _upsert(self, tablo: str, adlar: list[str], anahtar: str) -> str:
         raise NotImplementedError
 
-    def _sutun_ekle(self, b, tablo: str) -> None:
+    def _sutunlar(self, b, tablo: str) -> set[str]:
         raise NotImplementedError
 
     def _calistir(self, b, sql: str, p=()):
@@ -156,11 +156,22 @@ class SqlDepo:
             if "uretici_id" in hs and sinif is not Uretici:
                 sutunlar.append("FOREIGN KEY (uretici_id) REFERENCES uretici(id)")
             self._calistir(b, f"CREATE TABLE IF NOT EXISTS {tablo} ({', '.join(sutunlar)})")
-            self._sutun_ekle(b, tablo)
+            self._eksik_sutunlari_ekle(b, tablo, sinif)
         self._calistir(b, "CREATE TABLE IF NOT EXISTS islem_gunlugu (sira INTEGER PRIMARY KEY, veri TEXT NOT NULL)")
         self._calistir(b, f"CREATE TABLE IF NOT EXISTS sayac (harf TEXT PRIMARY KEY, deger {self.TAMSAYI} NOT NULL)")
         self._calistir(b, f"CREATE TABLE IF NOT EXISTS sezon (tek INTEGER PRIMARY KEY CHECK (tek = 1), "
                           f"yil {self.TAMSAYI} NOT NULL, kapali {self.TAMSAYI} NOT NULL)")
+
+    def _eksik_sutunlari_ekle(self, b, tablo: str, sinif: type) -> None:
+        """Veri modeline alan eklenince eski veritabanı bozulmaz: sütun, alanın varsayılan değeriyle eklenir."""
+        var, hs = self._sutunlar(b, tablo), _turler(sinif)
+        if "_sira" not in var:
+            self._calistir(b, f"ALTER TABLE {tablo} ADD COLUMN _sira {self.TAMSAYI}")
+        for f in dataclasses.fields(sinif):
+            if f.name not in var:
+                v = _yaz(f.default) if f.default is not dataclasses.MISSING else None
+                varsayilan = "" if v is None else f" DEFAULT {v}" if isinstance(v, int) else f" DEFAULT '{v}'"
+                self._calistir(b, f"ALTER TABLE {tablo} ADD COLUMN {f.name} {self._sql_turu(hs[f.name])}{varsayilan}")
 
     # ---- okuma ------------------------------------------------------------
     def _depo_oku(self, b) -> BellekDepo:
@@ -257,6 +268,5 @@ class SqliteDepo(SqlDepo):
     def _upsert(self, tablo, adlar, anahtar) -> str:
         return f"INSERT OR REPLACE INTO {tablo} ({', '.join(adlar)}) VALUES ({', '.join('?' for _ in adlar)})"
 
-    def _sutun_ekle(self, b, tablo) -> None:
-        if "_sira" not in {r[1] for r in b.execute(f"PRAGMA table_info({tablo})")}:
-            b.execute(f"ALTER TABLE {tablo} ADD COLUMN _sira INTEGER")   # eski dosyalar için
+    def _sutunlar(self, b, tablo) -> set[str]:
+        return {r[1] for r in b.execute(f"PRAGMA table_info({tablo})")}

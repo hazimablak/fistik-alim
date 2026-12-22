@@ -196,8 +196,11 @@ class Cikis:
     id: str
     sinif: str
     kg: int
-    neden: str
+    neden: str  # SATIS | FIRE
     an: str
+    alici: str = ""        # satışta: kime
+    birim_fiyat: int = 0   # satışta: kuruş/kg
+    tutar: int = 0         # satışta: kuruş
 
 
 @dataclass

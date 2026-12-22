@@ -5,7 +5,7 @@ Siirt fıstığı alan bir firma için tartım, kalite sınıflandırma, günlü
 Sistemin ne yapacağını anlatan belgeler her şeyin tek doğru kaynağıdır; testlerin beklenen değerleri buradan gelir:
 
 - [Spesifikasyon, Aşama 1](docs/spesifikasyon-asama-1.md): problem tanımı, alan bilgisi, paydaşlar, kapsam diyagramı, belirsizlik kaydı
-- [Spesifikasyon Paketi, Aşama 2](docs/spesifikasyon-asama-2.md): önerilen kararlar, ortak dil, kullanım senaryoları, 48 kabul kriteri, karar tabloları, durum makineleri, sözleşmeler, kalite senaryoları, arayüz sözleşmesi, mimari, karar kayıtları (ADR-001…007), doğrulama paketi
+- [Spesifikasyon Paketi, Aşama 2](docs/spesifikasyon-asama-2.md): önerilen kararlar, ortak dil, kullanım senaryoları, 51 kabul kriteri, karar tabloları, durum makineleri, sözleşmeler, kalite senaryoları, arayüz sözleşmesi, mimari, karar kayıtları (ADR-001…007), doğrulama paketi
 - [Hata kaynağı analizi raporu](docs/hata-kaynagi-analizi.md): HKA-01…HKA-08
 - [Savunma rehberi](docs/savunma-rehberi.md): dersin ve projenin sade anlatımı
 
@@ -35,7 +35,7 @@ Web arayüzü (`web/index.html`) iki modda çalışır. Sunucudan açılınca b�
 ## Testler
 
 ```bash
-pytest                                  # 314 test; FISTIK_TEST_PG=postgresql://... verilirse 321 (PostgreSQL testleriyle)
+pytest                                  # 324 test; FISTIK_TEST_PG=postgresql://... verilirse 332 (PostgreSQL testleriyle)
 FISTIK_OZELLIK_ORNEK=1000 pytest tests/test_ozellik.py   # uzun özellik testleri
 python mutantlar/calistir.py            # 21 kendi hatalı sürümümüz; beklenen 21/21
 python scripts/model_denetle.py 12      # model denetimi: 12 adıma kadar bütün işlem sıraları
@@ -62,9 +62,9 @@ FISTIK_URL=http://localhost:8000 pytest
 | T-ADM | `tests/test_kullanici_yonetimi.py` | Sistem yöneticisi, hesap ekleme/silme, sınır değerler, görevler ayrılığı | 21 |
 | T-ORN | `tests/test_ornek_veri.py` | Gösterim sunucusunun açılışta yüklediği örnek veri | 2 |
 | T-KAPI | `tests/test_kapi.py` | Site kapısı: FISTIK_SITE_SIFRE varken site yalnız şifreyi bilene açılır | 8 |
-| T-VT | `tests/test_veritabani.py` | SQLite ve PostgreSQL: kalıcılık, tablolar, yabancı anahtar, iki sunucudan aynı anda ödeme (PostgreSQL için +7, CI’da çalışır) | 7 |
-| T-ÇK | `tests/test_ciktilar.py` | PDF ve CSV çıktıları: makbuz tutarları, yetki, maskeli TCKN, Excel biçimi, çok sayfa | 38 |
-| | | **Toplam** | **314** |
+| T-VT | `tests/test_veritabani.py` | SQLite ve PostgreSQL: kalıcılık, tablolar, yabancı anahtar, iki sunucudan aynı anda ödeme (PostgreSQL için +8, CI’da çalışır), eski veritabanına yeni sütun | 8 |
+| T-ÇK | `tests/test_ciktilar.py` | PDF ve CSV çıktıları: makbuz tutarları, yetki, maskeli TCKN, Excel biçimi, çok sayfa, depo satışı | 47 |
+| | | **Toplam** | **324** |
 
 T-MD dışındaki testler sisteme yalnızca REST API üzerinden dokunur (`tests/istemci.py`); beklenen değerler spesifikasyondan gelir, koddan değil. T-MD tasarımı denetler: bir üretici ve iki teslimatlık küçük bir dünyada bütün işlem sıralarını dener ve her adımdan sonra değişmezleri kontrol eder. Rastgele testlerin kaçırdığı iki tasarım hatası (HKA-07, HKA-08) bu yolla bulundu.
 

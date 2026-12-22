@@ -8,7 +8,7 @@ from __future__ import annotations
 import re
 
 from fistik.alan import fiyat, odeme, rapor, stok, tartim, uretici, yetki
-from fistik.alan.temel import Hata, OdemeDurumu, Teslimat, TeslimatDurumu, kg, metin, tl
+from fistik.alan.temel import Hata, OdemeDurumu, Teslimat, TeslimatDurumu, bul, kg, metin, tl
 from fistik.baglastiricilar.belge_yazici import Belge, Tablo
 from fistik.portlar import Depo
 
@@ -438,10 +438,48 @@ def stok_belgesi(d: Depo, rol: str) -> Belge:
         ),
         Tablo(
             "Çıkışlar",
-            [("Tarih", 28, False), ("Sınıf", 20, False), ("Miktar kg", 26, True), ("Neden", 26, False)],
-            [[gun(c.an), c.sinif, agirlik(c.kg), "Satış" if c.neden == "SATIS" else "Fire"] for c in reversed(d.cikislar)],
+            [
+                ("Tarih", 21, False),
+                ("Neden", 10, False),
+                ("Alıcı", 32, False),
+                ("Sınıf", 9, False),
+                ("Miktar kg", 14, True),
+                ("TL/kg", 13, True),
+                ("Tutar TL", 18, True),
+            ],
+            [
+                [
+                    gun(c.an),
+                    "Satış" if c.neden == "SATIS" else "Fire",
+                    c.alici or "—",
+                    c.sinif,
+                    agirlik(c.kg),
+                    para(c.birim_fiyat) if c.alici else "",
+                    para(c.tutar) if c.alici else "",
+                ]
+                for c in reversed(d.cikislar)
+            ],
         ),
     ]
+    return b
+
+
+def satis_fisi(d: Depo, rol: str, id_: str) -> Belge:
+    yetki.kontrol(rol, "personel_okuma")
+    c = bul(d.cikislar, id_, "CIKIS_YOK", "Stok çıkışı")
+    if not c.alici:
+        raise Hata(409, "GECERSIZ_DURUM", "Satış fişi yalnızca alıcısı yazılı satış için alınır")
+    b = Belge("satis-fisi-" + c.id, "Depo satış fişi", f"{c.id} · {gun(c.an)}", imzalar=["Teslim eden", "Teslim alan"])
+    b.bilgiler = [("Alıcı", c.alici)]
+    b.tablolar = [
+        Tablo(
+            "",
+            [("Ürün", 40, False), ("Miktar kg", 20, True), ("TL/kg", 18, True), ("Tutar TL", 22, True)],
+            [[f"Siirt fıstığı, {c.sinif} sınıfı", agirlik(c.kg), para(c.birim_fiyat), para(c.tutar)]],
+        )
+    ]
+    b.ozet = [("Toplam", para(c.tutar) + " TL")]
+    b.dipnot = "KDV ve tahsilat bu sistemin kapsamı dışındadır. Ders projesi çıktısıdır; fatura ya da irsaliye yerine geçmez."
     return b
 
 

@@ -38,8 +38,9 @@ class PostgresDepo(SqlDepo):
         return (f"INSERT INTO {tablo} ({', '.join(adlar)}) VALUES ({', '.join('%s' for _ in adlar)}) "
                 f"ON CONFLICT ({anahtar}) DO UPDATE SET {guncelle}")
 
-    def _sutun_ekle(self, b, tablo) -> None:
-        b.execute(f"ALTER TABLE {tablo} ADD COLUMN IF NOT EXISTS _sira BIGINT")
+    def _sutunlar(self, b, tablo) -> set[str]:
+        return {r[0] for r in b.execute("SELECT column_name FROM information_schema.columns "
+                                        "WHERE table_schema = current_schema() AND table_name = %s", (tablo,))}
 
     def _hepsini_calistir(self, b, sql, satirlar) -> None:
         if satirlar:

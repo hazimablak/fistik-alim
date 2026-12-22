@@ -416,10 +416,19 @@
     if (!['A', 'B', 'C'].includes(g.sinif) || !['SATIS', 'FIRE'].includes(g.neden)) hata(400, 'GECERSIZ_ISTEK', 'Sınıf ve neden zorunlu');
     const m = sayi(g.kg, 1);
     if (m === null || m <= 0) hata(422, 'GECERSIZ_AGIRLIK', 'Miktar sıfırdan büyük ve en fazla 1 ondalıklı olmalı');
+    // K-22: alıcı ve fiyat birlikte, yalnızca satışta
+    const alici = String(g.alici || '').trim().replace(/\s+/g, ' '), fiyatYok = g.satisTlKg === undefined || g.satisTlKg === null || g.satisTlKg === '';
+    let fiyat = 0;
+    if (alici || !fiyatYok) {
+      if (g.neden !== 'SATIS' || !alici || fiyatYok) hata(400, 'GECERSIZ_ISTEK', 'Alıcı ve satış fiyatı birlikte ve yalnızca satışta girilir');
+      if (alici.length > 80) hata(422, 'GECERSIZ_ALICI', 'Alıcı adı en fazla 80 karakter olmalı');
+      fiyat = sayi(g.satisTlKg, 2);
+      if (fiyat === null || fiyat <= 0) hata(422, 'GECERSIZ_FIYAT', 'Satış fiyatı sıfırdan büyük ve en fazla 2 ondalıklı olmalı');
+    }
     if (m > stok(s)[g.sinif]) hata(422, 'YETERSIZ_STOK', g.sinif + ' stoğu yetersiz', { mevcut: stok(s)[g.sinif] });
-    const c = { id: yeniId(s, 'C'), sinif: g.sinif, kg: m, neden: g.neden, an };
+    const c = { id: yeniId(s, 'C'), sinif: g.sinif, kg: m, neden: g.neden, an, alici, birimFiyat: fiyat, tutar: yuvarla(m * fiyat, 10) };
     s.cikislar.push(c);
-    iz(s, an, rol, 'Stok çıkışı', g.sinif + ' · ' + kg(m) + ' kg · ' + g.neden);
+    iz(s, an, rol, 'Stok çıkışı', g.sinif + ' · ' + kg(m) + ' kg · ' + (alici ? alici + ' · ' + tl(c.tutar) + ' TL' : g.neden));
     return stok(s);
   }
 

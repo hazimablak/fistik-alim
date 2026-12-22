@@ -15,6 +15,7 @@ from fistik.api.uygulama import uygulama_olustur
 
 ALI = "U-2026-000001"
 MUH = {"Authorization": "Bearer MUHASEBE"}
+YON = {"Authorization": "Bearer YONETICI"}
 
 
 TABLOLAR = ("stok_cikisi", "duzeltme", "odeme", "avans", "fiyat", "teslimat", "parametre", "uretici",
@@ -51,6 +52,18 @@ def sorgu(vt: str, sql: str, p=()) -> list[tuple]:
         return b.execute(sql, p).fetchall()
     finally:
         b.close()
+
+
+def yaz(vt: str, sql: str) -> None:
+    if vt.startswith("postgres"):
+        import psycopg
+        with psycopg.connect(vt, autocommit=True) as b:
+            b.execute(sql)
+        return
+    b = sqlite3.connect(vt)
+    b.execute(sql)
+    b.commit()
+    b.close()
 
 
 def sunucu() -> TestClient:
@@ -136,3 +149,18 @@ def test_VT_reddedilen_islem_veritabanini_bozmaz(vt):
                headers={"Authorization": "Bearer YONETICI"})
     assert r.status_code == 422
     assert sorgu(vt, "SELECT COUNT(*) FROM avans") == once
+
+
+def test_VT_eski_veritabanina_yeni_sutunlar_eklenir_kayit_kaybolmaz(vt):
+    """Canlıdaki veritabanı satış alanlarından (alici, birim_fiyat, tutar) önce kurulmuş olabilir."""
+    ilk = sunucu()
+    ilk.post("/api/v1/stok/cikislar", json={"sinif": "A", "kg": "100.0", "neden": "SATIS"}, headers=YON)
+    for s in ("alici", "birim_fiyat", "tutar"):
+        yaz(vt, f"ALTER TABLE stok_cikisi DROP COLUMN {s}")
+    yeni = sunucu()
+    c = yeni.get("/api/v1/stok/cikislar", headers=YON).json()
+    assert [(x["kg"], x["alici"]) for x in c] == [("100.0", None), ("200.0", None)]
+    r = yeni.post("/api/v1/stok/cikislar", headers=YON,
+                  json={"sinif": "A", "kg": "10.0", "neden": "SATIS", "alici": "Selim", "satisTlKg": "500"})
+    assert r.status_code == 201
+    assert sorgu(vt, "SELECT alici, tutar FROM stok_cikisi WHERE alici = ?", ("Selim",)) == [("Selim", 500000)]

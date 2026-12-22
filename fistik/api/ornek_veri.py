@@ -29,6 +29,7 @@ ADIMLAR = [
     ("11:30", "KISI:fatma", "POST", "/api/v1/avanslar", {"ureticiId": U1, "tutar": "100000,00"}),
     ("12:10", "KISI:hasan", "POST", "/api/v1/teslimatlar", {"ureticiId": U3, "brutKg": "455,0", "cuvalSayisi": 9}),
     ("12:40", "KISI:hasan", "POST", "/api/v1/teslimatlar", {"ureticiId": U2, "brutKg": "300,0", "cuvalSayisi": 6}),
+    ("12:50", "KISI:fatma", "POST", "/api/v1/stok/cikislar", {"sinif": "B", "kg": "200,0", "neden": "SATIS", "alici": "Toptancı Kemal Aydın, Gaziantep", "satisTlKg": "465,00"}),
 ]
 
 

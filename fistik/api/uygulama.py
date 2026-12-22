@@ -409,8 +409,17 @@ def uygulama_olustur(test_modu: bool | None = None) -> FastAPI:
     async def stok_cikis(req: Request):
         rol, _ = oturum(req)
         b = await govde(req)
-        islem(lambda d, an: stok.cikis(d, rol, an, b.get("sinif"), b.get("kg"), b.get("neden")))
+        islem(lambda d, an: stok.cikis(d, rol, an, b.get("sinif"), b.get("kg"), b.get("neden"),
+                                          b.get("alici"), b.get("satisTlKg")))
         return j_stok(durum["d"])
+
+    @app.get(A + "/stok/cikislar")
+    async def stok_cikislari(req: Request):
+        rol, _ = oturum(req)
+        yetki.kontrol(rol, "personel_okuma")
+        return [{"cikisId": c.id, "sinif": c.sinif, "kg": kg(c.kg), "neden": c.neden, "an": zaman(c.an), "alici": c.alici or None,
+                 "satisTlKg": tl(c.birim_fiyat) if c.alici else None, "tutar": tl(c.tutar) if c.alici else None}
+                for c in reversed(durum["d"].cikislar)]
 
     @app.get(A + "/raporlar/gunluk-alim")
     async def rapor_gunluk(req: Request, tarih: str | None = None):
@@ -476,6 +485,7 @@ def uygulama_olustur(test_modu: bool | None = None) -> FastAPI:
             "odemeler": lambda: ciktilar.odemeler(d, rol),
             "avanslar": lambda: ciktilar.avanslar(d, rol),
             "stok": lambda: ciktilar.stok_belgesi(d, rol),
+            "satis-fisi": lambda: ciktilar.satis_fisi(d, rol, kimlik),
             "fiyatlar": lambda: ciktilar.fiyatlar(d, rol, an),
             "islem-gunlugu": lambda: ciktilar.gunluk(d, rol),
             "kullanicilar": lambda: ciktilar.kullanici_listesi(rol, durum["kimlik"].tum_liste()),

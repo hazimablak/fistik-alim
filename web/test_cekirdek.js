@@ -131,6 +131,8 @@ t('AC-46', () => {
   esit(x.brut, 10000); esit(x.durum, 'ODENDI'); esit(r.duzeltmeKaydi.tutar < 0, true); esit(C.bakiye(s, ali.id), r.duzeltmeKaydi.tutar); esit(x.sonuc.hakedis, eski);
 });
 t('AC-47', () => { const { s } = ac10(); C.stokCikis(s, 'YONETICI', AN, { sinif: 'A', kg: '970,2', neden: 'SATIS' }); esit(C.stok(s).A, 0); });
+t('AC-59', () => { const { s } = ac10(); C.stokCikis(s, 'YONETICI', AN, { sinif: 'A', kg: '100,5', neden: 'SATIS', alici: 'Toptancı Kemal Aydın', satisTlKg: '525,25' }); esit(s.cikislar[0].tutar, 5278763); });
+t('AC-60', () => { const { s } = ac10(); hataBekle(() => C.stokCikis(s, 'YONETICI', AN, { sinif: 'A', kg: '1', neden: 'FIRE', alici: 'X', satisTlKg: '1' }), 400, 'GECERSIZ_ISTEK'); });
 t('AC-48', () => { const { s } = ac10(); hataBekle(() => C.stokCikis(s, 'YONETICI', AN, { sinif: 'A', kg: '970,3', neden: 'SATIS' }), 422, 'YETERSIZ_STOK'); esit(C.stok(s).A, 9702); });
 t('AC-49', () => { const { s, ali } = kur(); const v = C.ureticiKaydet(s, 'KANTARCI', AN, { ad: 'Veli', soyad: 'K', tckn: '22345678901', telefon: '1', iban: 'TR' + '3'.repeat(24), vergiDurumu: 'MUSTAHSIL' }); hataBekle(() => C.dokum(s, 'URETICI', ali.id, v.id), 403, 'YETKI_YOK'); C.dokum(s, 'URETICI', ali.id, ali.id); });
 t('AC-50', () => { const { s } = kur(); hataBekle(() => C.fiyatGir(s, 'KANTARCI', AN, { sinif: 'A', tlKg: '400', baslangic: AN }), 403, 'YETKI_YOK'); });

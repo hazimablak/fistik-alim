@@ -18,7 +18,7 @@ def test_ORN_sunucu_acilista_ornek_veriyi_yukler(monkeypatch):
     t = c.get("/api/v1/teslimatlar", headers={"Authorization": "Bearer YONETICI"}).json()
     assert [x["durum"] for x in t].count("SINIFLANDIRILDI") == 2 and [x["durum"] for x in t].count("REDDEDILDI") == 1
     assert c.get("/api/v1/saat").json()["an"].startswith("2026-09-15T13:00:00")
-    assert len(ornek_veri.ADIMLAR) == 15
+    assert len(ornek_veri.ADIMLAR) == 16
 
 
 def test_ORN_uretim_modunda_ornek_veri_yuklenmez(monkeypatch):

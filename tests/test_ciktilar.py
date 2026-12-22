@@ -143,3 +143,43 @@ def test_CK_cikti_almak_kaydi_degistirmez(api):
     indir(api, "makbuz", kimlik=oid)
     indir(api, "kantar-fisi", kimlik=tid)
     assert api.istek("GET", "/arayuz/ozet", "YONETICI").json == once
+
+
+# ---- Depodan satış (K-22, AC-59…AC-61) ----
+
+SATIS = {"sinif": "A", "kg": "100.5", "neden": "SATIS", "alici": "Toptancı Kemal Aydın", "satisTlKg": "525.25"}
+
+
+def sat(api, **degisen):
+    return api.istek("POST", "/stok/cikislar", "YONETICI", json={**SATIS, **degisen})
+
+
+def test_AC59_satis_alici_fiyat_ve_tutariyla_kaydedilir(api):
+    olculmus(api)
+    r = sat(api)
+    assert r.status == 201 and r.json["siniflar"]["A"] == "869.7"           # 970,2 − 100,5
+    c = api.istek("GET", "/stok/cikislar", "YONETICI").json[0]
+    assert (c["alici"], c["satisTlKg"], c["tutar"]) == ("Toptancı Kemal Aydın", "525.25", "52787.63")   # 52.787,625 yarım yukarı
+
+
+@pytest.mark.parametrize("degisen,status,kod", [
+    ({"satisTlKg": None}, 400, "GECERSIZ_ISTEK"), ({"alici": " "}, 400, "GECERSIZ_ISTEK"),
+    ({"neden": "FIRE"}, 400, "GECERSIZ_ISTEK"),
+    ({"satisTlKg": "0.00"}, 422, "GECERSIZ_FIYAT"), ({"satisTlKg": "1.005"}, 422, "GECERSIZ_FIYAT"),
+    ({"alici": "x" * 81}, 422, "GECERSIZ_ALICI"), ({"kg": "970.3"}, 422, "YETERSIZ_STOK")])
+def test_AC60_eksik_ya_da_gecersiz_satis_reddedilir_stok_degismez(api, degisen, status, kod):
+    olculmus(api)
+    r = sat(api, **degisen)
+    assert (r.status, r.hata) == (status, kod)
+    assert api.stok()["siniflar"]["A"] == "970.2"
+
+
+def test_AC61_satis_fisi_yalniz_alicili_satis_icin(api):
+    olculmus(api)
+    sat(api)
+    api.stok_cikis("A", "5.0", "FIRE")
+    fire, satis = [c["cikisId"] for c in api.istek("GET", "/stok/cikislar", "YONETICI").json]
+    m = metin(indir(api, "satis-fisi", kimlik=satis))
+    for x in ("Toptancı Kemal Aydın", "100,5", "525,25", "52.787,63", "yerine geçmez"):
+        assert x in m, x
+    assert indir(api, "satis-fisi", kimlik=fire).status_code == 409

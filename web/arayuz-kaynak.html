@@ -45,6 +45,12 @@ tbody tr:hover td{background:#F7F9F5}
 td.n,th.n{text-align:end;white-space:nowrap}
 .scroll{overflow-x:auto}
 details summary{cursor:pointer}
+.ozet .kart.buyuk.stok-k{grid-template-columns:auto 1fr;grid-template-rows:auto}
+.ozet .kart.buyuk.stok-k .sinif{width:44px;height:44px;border-radius:13px;font-size:19px;font-weight:800;color:#fff}
+.stok-k .cubuk{margin-top:9px}
+@media(min-width:900px){#fCikis label:has(#cAlici){grid-column:span 2}}
+.stok-k small{display:block}
+.form [hidden]{display:none}
 .cikti{display:inline-flex;flex-wrap:wrap;gap:8px}
 .cikti button{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
 .cikti svg{width:16px;height:16px}
@@ -792,12 +798,12 @@ const ikon = k => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" s
 // [ekran, menüdeki adı, grup]. Sunucu da aynı kuralı uygular (403 YETKI_YOK): menü yalnızca kolaylıktır.
 const MENU = {
   KANTARCI: [['ozet', 'Bugün', ''], ['kantar', 'Yeni tartım', 'Kantar'], ['tartilanlar', 'Tartılanlar', 'Kantar'], ['ureticiler', 'Üreticiler', 'Üretici']],
-  EKSPER: [['ozet', 'Bugün', ''], ['kalite', 'Ölçüm bekleyenler', 'Kalite'], ['olcumler', 'Ölçüm geçmişi', 'Kalite'], ['stok', 'Depo stoku', 'Depo']],
+  EKSPER: [['ozet', 'Bugün', ''], ['kalite', 'Ölçüm bekleyenler', 'Kalite'], ['olcumler', 'Ölçüm geçmişi', 'Kalite'], ['stok', 'Depo ve satış', 'Depo']],
   MUHASEBE: [['ozet', 'Bugün', ''], ['odeme', 'Ödeme hazırlama', 'Ödeme'], ['avans', 'Avanslar', 'Ödeme'], ['dokum', 'Üretici dökümü', 'Rapor'], ['rapor', 'Raporlar', 'Rapor'], ['ciktilar', 'Dışa aktar', 'Rapor'], ['ureticiler', 'Üreticiler', 'Rapor']],
   YONETICI: [['ozet', 'Bugün', ''], ['fiyat', 'Günlük fiyat', 'Alım'], ['tartilanlar', 'Teslimatlar', 'Alım'], ['avans', 'Avans ver', 'Para'], ['odeme', 'Ödeme onayı', 'Para'],
-    ['stok', 'Depo stoku', 'Depo ve rapor'], ['rapor', 'Raporlar', 'Depo ve rapor'], ['dokum', 'Üretici dökümü', 'Depo ve rapor'], ['ciktilar', 'Dışa aktar', 'Depo ve rapor'], ['ureticiler', 'Üreticiler', 'Yönetim'], ['gunluk', 'İşlem günlüğü', 'Yönetim'], ['ayar', 'Ayarlar', 'Yönetim']],
+    ['stok', 'Depo ve satış', 'Depo ve rapor'], ['rapor', 'Raporlar', 'Depo ve rapor'], ['dokum', 'Üretici dökümü', 'Depo ve rapor'], ['ciktilar', 'Dışa aktar', 'Depo ve rapor'], ['ureticiler', 'Üreticiler', 'Yönetim'], ['gunluk', 'İşlem günlüğü', 'Yönetim'], ['ayar', 'Ayarlar', 'Yönetim']],
   ADMIN: [['ozet', 'Bugün', ''], ['kantar', 'Kantar', 'Alım'], ['tartilanlar', 'Teslimatlar', 'Alım'], ['kalite', 'Kalite', 'Alım'], ['olcumler', 'Ölçüm geçmişi', 'Alım'], ['ureticiler', 'Üreticiler', 'Alım'],
-    ['fiyat', 'Fiyatlar', 'Para'], ['avans', 'Avans', 'Para'], ['odeme', 'Ödemeler', 'Para'], ['stok', 'Depo stoku', 'Depo ve rapor'], ['rapor', 'Raporlar', 'Depo ve rapor'], ['dokum', 'Üretici dökümü', 'Depo ve rapor'], ['ciktilar', 'Dışa aktar', 'Depo ve rapor'],
+    ['fiyat', 'Fiyatlar', 'Para'], ['avans', 'Avans', 'Para'], ['odeme', 'Ödemeler', 'Para'], ['stok', 'Depo ve satış', 'Depo ve rapor'], ['rapor', 'Raporlar', 'Depo ve rapor'], ['dokum', 'Üretici dökümü', 'Depo ve rapor'], ['ciktilar', 'Dışa aktar', 'Depo ve rapor'],
     ['kullanicilar', 'Kullanıcılar', 'Sistem'], ['gunluk', 'İşlem günlüğü', 'Sistem'], ['ayar', 'Ayarlar', 'Sistem'], ['proje', 'Proje belgeleri', 'Sistem']],
   URETICI: [['dokum', 'Dökümüm', '']]
 };
@@ -890,7 +896,8 @@ const ORNEK = [
   ['siniflandir', '11:20', 'EKSPER', ['T-2026-000003', { citlakOrani: '70,00', nemOrani: '16,0' }]],
   ['avansVer', '11:30', 'YONETICI', { ureticiId: U1, tutar: '100000,00' }],
   ['tartim', '12:10', 'KANTARCI', { ureticiId: U3, brutKg: '455,0', cuvalSayisi: 9 }],
-  ['tartim', '12:40', 'KANTARCI', { ureticiId: U2, brutKg: '300,0', cuvalSayisi: 6 }]
+  ['tartim', '12:40', 'KANTARCI', { ureticiId: U2, brutKg: '300,0', cuvalSayisi: 6 }],
+  ['stokCikis', '12:50', 'YONETICI', { sinif: 'B', kg: '200,0', neden: 'SATIS', alici: 'Toptancı Kemal Aydın, Gaziantep', satisTlKg: '465,00' }]
 ];
 const yeniArayuz = () => ({ rol: null, kullanici: null, token: null, saat: { mod: 'elle', deger: '2026-09-15T13:00:00' }, oturumUretici: U1, seciliUretici: U1, raporTarih: '2026-09-15' });
 function ornekVeri() {
@@ -1202,18 +1209,38 @@ V.odeme = () => {
   </section>`;
 };
 
+// Alıcı önerileri: daha önce satış yapılanlar + örnek kişiler (uydurma). Listede olmayan ad da yazılabilir.
+const ORNEK_ALICI = ['Toptancı Kemal Aydın, Gaziantep', 'Kuruyemişçi Selim Koç, Siirt', 'Baklavacı Nuri Demirel, Diyarbakır', 'İhracatçı Leyla Aksoy, Mersin'];
+const cikisOzeti = () => {
+  const el = document.getElementById('cOzet'); if (!el) return;
+  const fire = val('cNeden') === 'FIRE', k = val('cSinif');
+  document.querySelectorAll('[data-satis]').forEach(x => { x.hidden = fire; x.querySelector('input').required = !fire; });
+  document.getElementById('cDugme').textContent = fire ? 'Fireyi stoktan düş' : 'Satışı kaydet';
+  const m = C.sayi(val('cKg'), 1), f = C.sayi(val('cFiyat'), 2), var_ = C.stok(S)[k], alis = C.gecerliFiyat(S, k, simdi());
+  const not = `Depoda ${kg(var_)} ${k} sınıfı var.` + (alis && !fire ? ` Bugünkü alış fiyatı ${C.tl(alis)} TL/kg.` : '');
+  if (m !== null && m > var_) el.innerHTML = `<b style="color:var(--kirmizi)">Depoda bu kadar yok.</b> ${not}`;
+  else if (m > 0 && !fire && f > 0) el.innerHTML = `Satış tutarı <b>${tl(C.yuvarla(m * f, 10))}</b>, depoda kalacak ${kg(var_ - m)}.` + (alis && f < alis ? ' <b style="color:var(--kirmizi)">Alış fiyatının altında satıyorsun.</b>' : '');
+  else el.textContent = not;
+};
 V.stok = () => {
   const st = C.stok(S), top = Math.max(1, st.A + st.B + st.C + st.analizBekleyen);
-  const cik = S.cikislar.slice().reverse();
-  return bas('Depo stoku', 'Fıstık sınıflandırıldığı anda kendi sınıfının stoğuna girer. Tartılmış ama ölçülmemiş miktar ayrı tutulur. Stok eksiye düşemez.', 'YONETICI', cikti('stok')) + `
-  <div class="ozet">${[['A', st.A], ['B', st.B], ['C', st.C]].map(([k, v]) => `<div class="kart buyuk">${sinifRozet(k)}<b>${C.kg(v)}</b><span>kg</span><div class="cubuk"><i style="width:${(v / top * 100).toFixed(1)}%"></i></div></div>`).join('')}
-  <div class="kart buyuk"><span class="cip c-TARTILDI" style="justify-self:start">Analiz bekleyen</span><b>${C.kg(st.analizBekleyen)}</b><span>kg</span><div class="cubuk"><i style="width:${(st.analizBekleyen / top * 100).toFixed(1)}%;background:var(--mute)"></i></div></div></div>
-  <div class="${yapar('stok_cikis') || U.rol === 'ADMIN' ? 'izgara' : ''}">
-    ${yapar('stok_cikis') || U.rol === 'ADMIN' ? `<section class="kart"><h3>Stok çıkışı</h3>
-      <form class="form" id="fCikis"><label>Sınıf<select id="cSinif"><option>A</option><option>B</option><option>C</option></select></label><label>Miktar (kg)<input id="cKg" inputmode="decimal" autocomplete="off"></label>
-      <label>Neden<select id="cNeden"><option value="SATIS">Satış</option><option value="FIRE">Fire</option></select></label><button class="ana" type="submit">Çıkışı kaydet</button></form></section>` : ''}
-    <section class="kart"><h3>Çıkışlar</h3>${cik.length ? `<div class="scroll"><table><thead><tr><th>Tarih</th><th>Sınıf</th><th class="n">Miktar</th><th>Neden</th></tr></thead><tbody>${cik.map(c => `<tr><td>${tarih(c.an)}</td><td>${sinifRozet(c.sinif)}</td><td class="n">${kg(c.kg)}</td><td>${c.neden === 'SATIS' ? 'Satış' : 'Fire'}</td></tr>`).join('')}</tbody></table></div>` : '<div class="bos">Çıkış yok.</div>'}</section>
-  </div>`;
+  const cik = S.cikislar.slice().reverse(), satis = cik.filter(c => c.neden === 'SATIS'), yetkili = yapar('stok_cikis') || U.rol === 'ADMIN';
+  const alicilar = [...new Set([...satis.map(c => c.alici).filter(Boolean), ...ORNEK_ALICI])];
+  const kutu = (rozet, ad, v, renk) => `<div class="kart buyuk stok-k">${rozet}<div><b>${kg(v)}</b><small>${ad}</small><div class="cubuk"><i style="width:${(v / top * 100).toFixed(1)}%;background:${renk}"></i></div></div></div>`;
+  return bas('Depo ve satış', 'Üreticiden alınan fıstık ölçülünce kendi sınıfının stoğuna girer, toptancıya ya da kuruyemişçiye satılınca buradan çıkar. Stok eksiye düşemez.', 'YONETICI', cikti('stok')) + `
+  <div class="ozet">${kutu(sinifRozet('A'), 'A sınıfı', st.A, 'var(--yesil)')}${kutu(sinifRozet('B'), 'B sınıfı', st.B, '#D98545')}${kutu(sinifRozet('C'), 'C sınıfı', st.C, 'var(--pembe)')}${kutu('<span class="sinif" style="background:#8A7B70">?</span>', 'Ölçüm bekliyor, satılamaz', st.analizBekleyen, '#8A7B70')}</div>
+  ${yetkili ? `<section class="kart"><h3>Depodan çıkış</h3>
+      <form class="form" id="fCikis">
+        <label>Neden<select id="cNeden"><option value="SATIS">Satış</option><option value="FIRE">Fire (kırık, nem, bozulma)</option></select></label>
+        <label data-satis>Alıcı<input id="cAlici" list="cAliciler" maxlength="80" autocomplete="off" placeholder="Toptancı, kuruyemişçi, baklavacı…" required></label><datalist id="cAliciler">${alicilar.map(a => `<option value="${esc(a)}"></option>`).join('')}</datalist>
+        <label>Sınıf<select id="cSinif"><option>A</option><option>B</option><option>C</option></select></label>
+        <label>Miktar (kg)<input id="cKg" inputmode="decimal" autocomplete="off" placeholder="100,0" required></label>
+        <label data-satis>Satış fiyatı (TL/kg)<input id="cFiyat" inputmode="decimal" autocomplete="off" placeholder="525,00" required></label>
+        <button class="ana" type="submit" id="cDugme">Satışı kaydet</button>
+        <div class="tam not" id="cOzet" aria-live="polite"></div>
+      </form></section>` : ''}
+  <section class="kart"><h3>Satışlar ve fireler</h3>${satis.length ? `<div class="not">${satis.length} satış, toplam ${kg(satis.reduce((a, c) => a + c.kg, 0))} ve ${tl(satis.reduce((a, c) => a + (c.tutar || 0), 0))}.</div>` : ''}
+    ${cik.length ? `<div class="scroll"><table class="stack"><thead><tr><th>Tarih</th><th>Alıcı</th><th>Sınıf</th><th class="n">Miktar</th><th class="n">TL/kg</th><th class="n">Tutar</th><th></th></tr></thead><tbody>${cik.map(c => `<tr><td>${tarih(c.an)}</td><td>${c.neden === 'FIRE' ? '<span class="not">Fire</span>' : c.alici ? `<b>${esc(c.alici)}</b>` : '<span class="not">Satış, alıcı yazılmamış</span>'}</td><td>${sinifRozet(c.sinif)}</td><td class="n">${kg(c.kg)}</td><td class="n">${c.alici ? C.tl(c.birimFiyat) : '—'}</td><td class="n">${c.alici ? `<b>${tl(c.tutar)}</b>` : '—'}</td><td>${c.alici && MOD === 'sunucu' ? cikti('satis-fisi', { id: c.id, ad: 'Satış fişi', yalnizPdf: true }) : ''}</td></tr>`).join('')}</tbody></table></div>` : '<div class="bos">Henüz satış ya da fire yok.</div>'}</section>`;
 };
 
 V.dokum = () => {
@@ -1268,7 +1295,7 @@ V.ciktilar = () => {
       <ul class="yapilacak">${satir('Günlük alım raporu', 'Sınıflara göre kilo ve tutar', cikti('gunluk-alim', { tarih: gun }))}${satir('Borsa tescil listesi', 'Son tescil günüyle', cikti('borsa-tescil', { tarih: gun }))}</ul></section>
   </div>
   <section class="kart"><h3>Listeler</h3><ul class="yapilacak">
-    ${satir('Üreticiler', 'TCKN maskeli, bakiyeleriyle', cikti('ureticiler'))}${satir('Teslimatlar', 'Bütün fişler ve durumları', cikti('teslimatlar'))}${satir('Ödemeler', 'Hakediş, avans ve ödenecek tutar', cikti('odemeler'))}${satir('Avanslar', 'Kime, ne zaman, ne kadar', cikti('avanslar'))}${satir('Depo stoku', 'Sınıflar ve çıkışlar', cikti('stok'))}${satir('Fiyat geçmişi', 'Geçerlilik başlangıçlarıyla', cikti('fiyatlar'))}${satir('İşlem günlüğü', 'Son 500 kayıt', cikti('islem-gunlugu'))}${U.rol === 'ADMIN' ? satir('Kullanıcılar', 'Personel hesapları, parolasız', cikti('kullanicilar')) : ''}
+    ${satir('Üreticiler', 'TCKN maskeli, bakiyeleriyle', cikti('ureticiler'))}${satir('Teslimatlar', 'Bütün fişler ve durumları', cikti('teslimatlar'))}${satir('Ödemeler', 'Hakediş, avans ve ödenecek tutar', cikti('odemeler'))}${satir('Avanslar', 'Kime, ne zaman, ne kadar', cikti('avanslar'))}${satir('Depo ve satış', 'Sınıflar ve çıkışlar', cikti('stok'))}${satir('Fiyat geçmişi', 'Geçerlilik başlangıçlarıyla', cikti('fiyatlar'))}${satir('İşlem günlüğü', 'Son 500 kayıt', cikti('islem-gunlugu'))}${U.rol === 'ADMIN' ? satir('Kullanıcılar', 'Personel hesapları, parolasız', cikti('kullanicilar')) : ''}
   </ul></section>`);
 };
 
@@ -1299,7 +1326,7 @@ V.ayar = () => {
 
 
 const ROL_ACIKLAMA = { KANTARCI: 'tartım ve üretici kaydı', EKSPER: 'kalite ölçümü', MUHASEBE: 'ödeme hazırlama', YONETICI: 'fiyat, avans, onay ve ayarlar', ADMIN: 'her şeyi görür, kullanıcı ekler ve siler' };
-const PROJE = { test: 314, cekirdekTest: 61, mutant: '21/21', lean: 11, model: '12 adıma kadar bütün sıralar, 31.424 farklı durum' };
+const PROJE = { test: 324, cekirdekTest: 63, mutant: '21/21', lean: 11, model: '12 adıma kadar bütün sıralar, 31.424 farklı durum' };
 
 const LOGO = `<svg width="42" height="42" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lgZ" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E7769A"/><stop offset=".55" stop-color="#EE9A7C"/><stop offset="1" stop-color="#8CC152"/></linearGradient><linearGradient id="lgK" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFDF8"/><stop offset="1" stop-color="#F3E3C6"/></linearGradient><linearGradient id="lgI" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B9E06E"/><stop offset="1" stop-color="#5E9A2A"/></linearGradient></defs><rect width="48" height="48" rx="14" fill="url(#lgZ)"/><path d="M33 9c4.5-2.4 8.4-1.6 9.8-.6-1.2 3.4-5 5.6-9.8.6z" fill="#fff" opacity=".9"/><path d="M33 9c-1.6 1.2-2.6 3-3 5" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".9"/><g transform="translate(23 27) scale(1.32) translate(-24 -24) rotate(-24 24 24)"><path d="M24 14c-4 2.4-5.6 7-4.8 11.8.6 3.4 2.2 6 4.8 7.6 2.6-1.6 4.2-4.2 4.8-7.6.8-4.8-.8-9.4-4.8-11.8z" fill="url(#lgI)"/><path d="M21 23c.6 3.8 1.4 6.4 3 8.6 1.6-2.2 2.4-4.8 3-8.6-1 1.6-2 2.4-3 2.4s-2-.8-3-2.4z" fill="#A23E66"/><g transform="rotate(-12 24 40)"><path d="M24 10.5c-5.6 2.8-8.4 9-7.6 15.4.6 5 3.4 8.8 7.6 10.6z" fill="url(#lgK)"/></g><g transform="rotate(11 24 40)"><path d="M24 10.5c5.6 2.8 8.4 9 7.6 15.4-.6 5-3.4 8.8-7.6 10.6z" fill="url(#lgK)"/></g></g></svg>`;
 const MARKA = (koyu) => `<a class="marka" href="#anasayfa">${LOGO}<span><b>Siirt Fıstık</b><small>Alım merkezi</small></span></a>`;
@@ -1495,7 +1522,7 @@ V.proje = () => {
     ['2 · Program bir teoridir', 'Teori yapanın kafasındadır (Naur)', 'Karar kayıtları, savunma rehberi', 'docs/savunma-rehberi.md'],
     ['3 · Süreç', 'Problem tanımı, aşamalar', 'Aşama 1 ve Aşama 2 belgeleri', 'docs/spesifikasyon-asama-2.md'],
     ['4 · Belirsizlik avı', 'Belirsizlik türleri, müşteriye soru', 'B-01…B-31, müşteriye 7 soru', 'docs/spesifikasyon-asama-1.md'],
-    ['5 · Sınırlar ve kabul kriterleri', 'Kapsam, Given-When-Then, sınır örnekleri', '48 kabul kriteri, her birine bir kabul testi', 'tests/test_kabul.py'],
+    ['5 · Sınırlar ve kabul kriterleri', 'Kapsam, Given-When-Then, sınır örnekleri', '51 kabul kriteri, her birine bir kabul testi', 'tests/test_kabul.py'],
     ['6 · Formale doğru', 'Durum makinesi, sözleşme, değişmez, model denetimi', 'Geçiş tabloları, D-1…D-8, model denetleyicisi', 'scripts/model_denetle.py'],
     ['6 · Formal yöntemler', 'Kanıt: bütün girdiler için doğru', 'Lean 4 ile 11 teorem: para hesapları, avans, durum makinesi', 'lean/README.md'],
     ['7 · Modülerlik', 'Bilgi gizleme (Parnas), derin modül', 'Her modül bir kararı gizler', 'fistik/alan'],
@@ -1512,7 +1539,7 @@ V.proje = () => {
   <div class="ozet">
     <div class="kart buyuk"><b>${PROJE.test}</b><span>otomatik test, hepsi geçiyor</span></div>
     <div class="kart buyuk"><b>${PROJE.mutant}</b><span>kendi hatalı sürümümüz yakalanıyor</span></div>
-    <div class="kart buyuk"><b>48</b><span>kabul kriteri, her biri bir test</span></div>
+    <div class="kart buyuk"><b>51</b><span>kabul kriteri, her biri bir test</span></div>
     <div class="kart buyuk"><b>${PROJE.lean}</b><span>teorem Lean 4 ile kanıtlandı</span></div>
   </div>
   <div class="izgara">
@@ -1589,6 +1616,7 @@ function ciz() {
   if (ekran !== sonEkran && document.body.dataset.mod === 'panel') { ana.classList.remove('gecis'); void ana.offsetWidth; ana.classList.add('gecis'); }
   sonEkran = ekran;
   if (bolum) { const h = document.getElementById(bolum); if (h) h.scrollIntoView(); } else window.scrollTo(0, 0);
+  if (ekran === 'stok') cikisOzeti();
   if (ekran === 'anasayfa') { sayiSay(); hikayeBagla(); } else if (hikayeGozcu) hikayeGozcu.disconnect();
 }
 const hareketYok = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1730,7 +1758,7 @@ document.addEventListener('submit', async e => {
   } else if (f.id === 'fAvans') {
     await yap('avansVer', { ureticiId: val('aUretici'), tutar: val('aTutar') }, 'Avans verildi');
   } else if (f.id === 'fCikis') {
-    await yap('stokCikis', { sinif: val('cSinif'), kg: val('cKg'), neden: val('cNeden') }, 'Stok çıkışı kaydedildi');
+    await yap('stokCikis', val('cNeden') === 'FIRE' ? { sinif: val('cSinif'), kg: val('cKg'), neden: 'FIRE' } : { sinif: val('cSinif'), kg: val('cKg'), neden: 'SATIS', alici: val('cAlici'), satisTlKg: val('cFiyat') }, val('cNeden') === 'FIRE' ? 'Fire stoktan düşüldü' : 'Satış kaydedildi');
   } else if (f.id === 'fDuzelt') {
     const id = f.dataset.id; if (await yap('duzelt', [id, { brutKg: val('dBrut'), cuvalSayisi: Number(val('dCuval')), gerekce: val('dGerekce') }], 'Düzeltme kaydedildi')) detay(id);
   } else if (f.id === 'fIptal') {
@@ -1745,6 +1773,7 @@ document.addEventListener('submit', async e => {
 
 document.addEventListener('input', e => {
   if (e.target.id === 'uAra') { U.ara = e.target.value; const pos = e.target.selectionStart; ciz(); const el = document.getElementById('uAra'); el.focus(); el.setSelectionRange(pos, pos); return; }
+  if (['cKg', 'cFiyat'].includes(e.target.id)) cikisOzeti();
   const f = e.target.closest('[data-form="olcum"]');
   if (f) { const t = S.teslimatlar.find(x => x.id === f.dataset.id); f.querySelector('[data-onizle]').innerHTML = onizle(t, f.citlak.value, f.nem.value); }
   if (e.target.id === 'tBrut' || e.target.id === 'tCuval') {
@@ -1760,6 +1789,7 @@ document.addEventListener('input', e => {
 document.addEventListener('change', async e => {
   const id = e.target.id;
   if (['tUretici', 'aUretici', 'dUretici'].includes(id)) { U.seciliUretici = e.target.value || null; kaydet(); ciz(); }
+  else if (id === 'cNeden' || id === 'cSinif') cikisOzeti();
   else if (id === 'oUretici') { U.oturumUretici = e.target.value; kaydet(); ciz(); }
   else if (id === 'rTarih') { U.raporTarih = e.target.value; kaydet(); ciz(); }
   else if (id === 'saatGir' && e.target.value) await saatAyarla(e.target.value.slice(0, 16) + ':00');
