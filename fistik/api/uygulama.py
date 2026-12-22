@@ -601,6 +601,11 @@ def uygulama_olustur(test_modu: bool | None = None) -> FastAPI:
 
     # Gösterim sunucusu: test modunda açılışta örnek veri yüklenir (FISTIK_ORNEK_VERI=0 ile kapatılır).
     ornek = os.environ.get("FISTIK_ORNEK_VERI", "1" if ortamdan else "0") == "1"
+    if test_modu and ornek and durum["d"].ureticiler:
+        # Veritabanında örnek gün zaten var (sunucu yeniden açıldı): sahte saat o günün 13.00'ünden sürer,
+        # yoksa 08.00'e dönen saat sabahki kayıtların gerisinde kalırdı.
+        from fistik.api import ornek_veri
+        durum["saat"].an = ornek_veri.GUN + "13:00:00"
     if test_modu and ornek and not durum["d"].ureticiler:   # veritabanı doluysa yeniden yükleme
         from fistik.api import ornek_veri
         durum["tohumlaniyor"] = True

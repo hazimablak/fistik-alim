@@ -66,6 +66,7 @@ def test_VT_veri_sunucu_yeniden_acilinca_kalir(vt):
     yeni = sunucu()                                    # yeniden açıldı: örnek veri yeniden yüklenmez
     v = yeni.get("/api/v1/vitrin").json()["istatistik"]
     assert v == {"teslimat": 5, "kg": v["kg"], "uretici": 3}
+    assert yeni.get("/api/v1/saat").json()["an"].startswith("2026-09-15T13:00:00")   # gün kaldığı yerden sürer
     o = yeni.get("/api/v1/odemeler", headers=MUH).json()
     assert len(o) == 1 and o[0]["ureticiId"] == ALI and o[0]["durum"] == "HAZIRLANDI"
 
