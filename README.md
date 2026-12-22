@@ -9,7 +9,6 @@ Sistemin ne yapacağını anlatan belgeler her şeyin tek doğru kaynağıdır; 
 - [Spesifikasyon, Aşama 1](docs/spesifikasyon-asama-1.md): problem tanımı, alan bilgisi, paydaşlar, kapsam diyagramı, belirsizlik kaydı
 - [Spesifikasyon Paketi, Aşama 2](docs/spesifikasyon-asama-2.md): önerilen kararlar, ortak dil, kullanım senaryoları, 51 kabul kriteri, karar tabloları, durum makineleri, sözleşmeler, kalite senaryoları, arayüz sözleşmesi, mimari, karar kayıtları (ADR-001…009), doğrulama paketi
 - [Hata kaynağı analizi raporu](docs/hata-kaynagi-analizi.md): HKA-01…HKA-09
-- [Savunma rehberi](docs/savunma-rehberi.md): dersin ve projenin sade anlatımı
 
 ## Canlı gösterim
 
@@ -83,7 +82,7 @@ T-MD dışındaki testler sisteme yalnızca REST API üzerinden dokunur (`tests/
 | `tests/` | Kara kutu doğrulama paketi | Kara kutu doğrulama paketi |
 | `mutantlar/` | Kendi hatalı sürümlerimiz | Kendi hatalı sürümlerimiz |
 | `.github/workflows/` | Doğrulama hattı ve gece hattı | Doğrulama hattı (CI) |
-| `docs/` | Spesifikasyon (Aşama 1 ve 2), hata kaynağı analizi, savunma rehberi | Bütün belgeler |
+| `docs/` | Spesifikasyon (Aşama 1 ve 2), hata kaynağı analizi, ekran görüntüleri | Bütün belgeler |
 | `scripts/model_denetle.py` | Model denetleyicisi | Hafta 6, formal yöntemler |
 | `lean/` | Lean 4 kanıtları: para hesapları, avans (D-1), durum makinesi | Hafta 6, formal yöntemler |
 
