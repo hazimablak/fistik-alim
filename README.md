@@ -123,6 +123,7 @@ sqlite3 fistik.db "SELECT id, ad, soyad FROM uretici"
 
 ## Sınırlar
 
+- Bağımlılık taramasında tek bir istisna var: CVE-2026-137940 (Pillow). Pillow, PDF kütüphanesiyle gelir; uygulama resim işlemediği için açık tetiklenmez. Düzeltilmiş sürüm çıkınca istisna kaldırılacak.
 - Kayıtlar bellekte tutulur; sunucu yeniden başlayınca silinir. Test modunda sunucu her açılışta örnek veriyi yeniden yükler (`fistik/api/ornek_veri.py`; kapatmak için `FISTIK_ORNEK_VERI=0`). Kalıcı veritabanı (PostgreSQL) bağdaştırıcısı aynı `Depo` portunu gerçekleştirir.
 - Banka, vergi dairesi (e-Müstahsil) ve ticaret borsası bağdaştırıcıları bu sürümde yoktur; banka sonucu `/odemeler/{id}/banka-sonucu` ucuna olay olarak gelir.
 - Stopaj, borsa ve Bağ-Kur oranları örnek değerlerdir ve müşteriyle doğrulanmalıdır (Ayarlar ekranından ya da `/parametreler` ucundan değiştirilir).

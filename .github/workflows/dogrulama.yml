@@ -46,7 +46,10 @@ jobs:
           python scripts/web_derle.py
           git diff --exit-code web/index.html
       - name: "6 · Bağımlılık taraması (bilinen açıklar, uydurulmuş paketler)"
-        run: pip-audit --skip-editable
+        # Tek istisna: CVE-2026-137940 (Pillow, ImageMath bölmesi; 22.12.2026'da düzeltilmiş sürüm PyPI'da yok).
+        # Pillow yalnız fpdf2 ile gelir; uygulama resim almaz, PDF'e resim koymaz, ImageMath çağırmaz.
+        # Pillow'un düzeltilmiş sürümü çıkınca bu istisna silinir. Başka her açık taramayı yine durdurur.
+        run: pip-audit --skip-editable --ignore-vuln CVE-2026-137940
 
   test-dosyasi-kapisi:
     # Agent ya da biri test dosyasını değiştirdiyse insan onayı (etiket) olmadan birleştirilmez (Hafta 11–12).
